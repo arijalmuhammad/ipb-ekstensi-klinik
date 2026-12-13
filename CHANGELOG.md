@@ -2,6 +2,7 @@
 
 ## v3.8.12 - 2026-12-13
 - **Dokter bisa menyimpan CPPT dan resep sebelum form Informasi Rencana Asuhan ditandatangani.** Pasien menandatangani form itu di akhir, saat menerima asuhan keperawatan, jadi peringatan "Formulir informasi rencana asuhan wajib diisi terlebih dahulu" tidak lagi menahan Simpan dokter. Hanya pemeriksaan di peramban yang dilepas, dan hanya untuk profesi Dokter. Tidak ada tanda tangan yang dibuat atau dikirim: form tetap tercatat belum TTD (lencana "Belum TTD" tetap tampil), dan perawat tetap meminta tanda tangan di akhir.
+- **Kotak tanda tangan form asuhan di CPPT disembunyikan** untuk Dokter (dulu terbuka sendiri bila tablet tidak terhubung). Untuk menampilkannya: klik lencana "Belum TTD" di kepala kartu CPPT, lalu **Tanda tangan di PC**.
 
 ## v3.8.11 - 2026-12-13
 - **TTD tablet bawaannya kini Tunggu klik**: form tidak langsung tampil di tablet saat dibuka, supaya salah buka pasien tidak sampai ke pasien. PC yang sudah memilih Otomatis di popup Tablet TTD tetap Otomatis.

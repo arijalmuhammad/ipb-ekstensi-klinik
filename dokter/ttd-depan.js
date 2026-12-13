@@ -213,10 +213,10 @@
     const c = s.ttdTablet || {};
     if (c.peran === 'pc' && POLA_URL.test(c.url || '') && POLA_T.test(c.t || '')) { cfg = c; S.tablet = true; }
     barisPanel.hidden = true;
-    const hasil = await bacaCcare();
+    await bacaCcare();
     if (cfg) {
       kirim(false);                                                   // tablet ikut membuka kunjungan ini (bila sudah ditandatangani: tablet menampilkan "Sudah ditandatangani")
       if (S.ccare === 'sudah') { const r = await relay('get'); if (r && r.ok) { S.relay = r; if (String(r.signed) === idK && r.signedW && !S.jam) { S.jam = r.signedW; S.perangkat = 'Tablet'; } render(); } }
-    } else if (hasil !== 'sudah') bukaPanel();                         // tanpa tablet: form langsung siap di PC seperti sebelumnya
+    }   // tanpa tablet: panel tetap tersembunyi (v3.8.12, TTD asuhan digores di akhir oleh perawat); dibuka dari lencana → "Tanda tangan di PC"
   });
 })();
