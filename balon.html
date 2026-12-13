@@ -13,13 +13,13 @@
   /* kartu profesi: ikon | nama + status | sakelar, gaya Pusat Kontrol iPhone */
   .balon{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.04),0 4px 12px rgba(15,23,42,.03)}
   .profesi{display:contents}
-  .ik{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--aksen);color:#fff;box-shadow:0 4px 12px rgba(47,85,151,.28);transition:background 220ms cubic-bezier(.32,.72,0,1),box-shadow 220ms cubic-bezier(.32,.72,0,1)}
+  .ik{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--aksen);color:#fff;transition:background 220ms cubic-bezier(.32,.72,0,1)}
   .ik svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
   .tx{min-width:0}
   .profesi b{display:block;font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .st{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--teks-2);white-space:nowrap}
   .st::before{content:"";width:8px;height:8px;border-radius:50%;background:#2E7D32;box-shadow:0 0 0 3px rgba(46,125,50,.16);flex:none}
-  .mati .ik{background:var(--isian);color:var(--pasif);box-shadow:none}
+  .mati .ik{background:var(--isian);color:var(--pasif)}
   .mati .st::before{background:var(--pasif);box-shadow:0 0 0 3px rgba(148,163,184,.2)}
   .sw{display:grid;place-items:center;width:52px;height:44px}
   .sw i{position:relative;display:block;width:44px;height:26px;border-radius:13px;background:var(--pasif);transition:background 220ms cubic-bezier(.32,.72,0,1)}

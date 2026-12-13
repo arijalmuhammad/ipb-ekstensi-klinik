@@ -5,7 +5,7 @@
 (async () => {
   if (window.__ccpTtd) return; window.__ccpTtd = true;
   const { peran, ttdMode } = await chrome.storage.local.get(['peran', 'ttdMode']);
-  const KLIK = ttdMode === 'klik';   // Tunggu klik (popup Tablet TTD): tidak kirim otomatis, tombol Kirim ke tablet tetap ada
+  const KLIK = ttdMode !== 'otomatis';   // bawaan Tunggu klik (v3.8.11): salah buka pasien tidak langsung tampil di tablet; Otomatis dipilih per PC di popup Tablet TTD
   const RE_GC = /general\s*consent|persetujuan\s*umum/i;
   const RE_BUKAN = /badan|tubuh|gigi|odonto|gambar|lokasi/i;   // kanvas penanda lokasi tubuh/gigi (Surgical Safety Checklist umum & gigi), bukan TTD
   const NAMA = { canvasPasienKeluarga: 'Pasien/Keluarga', canvasSaksi1: 'Saksi 1', canvasSaksi2: 'Saksi 2', canvasWali: 'Wali', canvasPetugas: 'Petugas', canvasParaf: 'Paraf pasien' };
@@ -37,6 +37,12 @@
   const tutupKartu = () => { if (kartu) { kartu.remove(); kartu = null; } };
   function berhenti() { clearInterval(tPantau); tPantau = null; jobAktif = null; document.querySelectorAll('.ccp-ttd-btn').forEach((b) => { b.disabled = false; }); }
 
+  /* nama pasien di halaman ini (identitas CPPT / tabel form) supaya kartu menyebut siapa yang sedang dikirim; tidak ketemu = kosong */
+  const namaPasien = () => {
+    const l = [...document.querySelectorAll('#IdentitasPasien_tab p.media-body, #IdentitasPasien_tab .text-bold, td, th, label')].find((e) => /^nama( pasien)?\s*:?$/i.test(e.textContent.trim()));
+    const v = l && (l.closest('[class*="col-md-"]') || l).nextElementSibling;
+    return v ? v.textContent.replace(/\s+/g, ' ').replace(/^[\s:]+/, '').trim().slice(0, 40) : '';
+  };
   const idKunjungan = (u) => ((String(u || '').split(/[?#]/)[0].match(/\/(\d+)\/?$/)) || [])[1] || '';
   /* TTD tersimpan → muat ulang agar tanda tangan tampil; isian yang belum disimpan tidak dibuang */
   function segarkan(label) {
@@ -65,7 +71,8 @@
 
   async function kirimKeTablet(kv, btn, u, muatUlang = true) {
     if (muatUlang && kotor) return tampilKartu('awas', 'Simpan isian dulu', 'Ada isian yang belum disimpan. Tablet membuka form dari server, jadi tekan Simpan di halaman ini lalu kirim ulang.', [['Mengerti', tutupKartu]]);
-    const label = kv.label || NAMA[kv.id] || kv.id.replace(/^canvas/, '');
+    const nama = kv.nama || namaPasien();
+    const label = (nama ? nama + ' · ' : '') + (kv.label || NAMA[kv.id] || kv.id.replace(/^canvas/, ''));
     document.querySelectorAll('.ccp-ttd-btn').forEach((b) => { b.disabled = true; });
     tampilKartu('tunggu', 'Mengirim ke tablet…', label);
     u = u || location.href.split('#')[0];
@@ -99,7 +106,7 @@
       b.innerHTML = IKON + '<span class="ccp-sr">Kirim General Consent ke tablet</span>';
       b.title = 'Kirim General Consent ke tablet' + (nama ? ' — ' + nama : '');
       b.setAttribute('aria-label', 'Kirim General Consent ke tablet');
-      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); kirimKeTablet({ id: 'canvasPasienKeluarga', label: 'General Consent' }, b, new URL(a.getAttribute('href'), location.origin).href, false); });
+      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); kirimKeTablet({ id: 'canvasPasienKeluarga', label: 'General Consent', nama }, b, new URL(a.getAttribute('href'), location.origin).href, false); });
       (a.closest('td') || a.parentElement).appendChild(b);   // paling kanan di kolom Aksi, setelah tombol cetak
     });
   }

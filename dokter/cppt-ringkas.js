@@ -33,7 +33,7 @@
   window.addEventListener('resize', () => { if (aktif) document.querySelectorAll('textarea.sjc-cr-tumbuh').forEach(tumbuh); });
   document.addEventListener('input', e => { if (aktif && e.target.tagName === 'TEXTAREA') tumbuh(e.target); }, true);
   // isi dari Auto Fill / ganti tab: ukur ulang (kotak di tab tersembunyi tingginya 0 sampai tabnya dibuka)
-  setInterval(() => { if (aktif) document.querySelectorAll('textarea.sjc-cr-tumbuh').forEach(t => { const h = t.style.height; tumbuh(t); if (t.style.height !== h) {} }); }, 800);
+  setInterval(() => { if (aktif && !document.hidden) document.querySelectorAll('textarea.sjc-cr-tumbuh').forEach(tumbuh); }, 800);
   const aktifDari = ic => !(ic || {}).mati && !(ic || {}).cpptBiasa;
   chrome.storage.local.get('isiCepat', s => terapkan(aktifDari(s.isiCepat)));
   chrome.storage.onChanged.addListener((u, a) => { if (a === 'local' && u.isiCepat) terapkan(aktifDari(u.isiCepat.newValue)); });

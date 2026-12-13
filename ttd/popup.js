@@ -29,8 +29,8 @@ async function muat() {
   else status('stTablet', 'kuning', 'Tablet terakhir terlihat ' + new Date(r.tablet.w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
 }
 
-/* Saat form dibuka di PC: Otomatis (bawaan) atau Tunggu klik — per PC */
-function tandaMode(m) { $('modeOto').setAttribute('aria-pressed', String(m !== 'klik')); $('modeKlik').setAttribute('aria-pressed', String(m === 'klik')); }
+/* Saat form dibuka di PC: Tunggu klik (bawaan sejak v3.8.11) atau Otomatis — per PC */
+function tandaMode(m) { $('modeOto').setAttribute('aria-pressed', String(m === 'otomatis')); $('modeKlik').setAttribute('aria-pressed', String(m !== 'otomatis')); }
 ['modeOto', 'modeKlik'].forEach((id) => { $(id).onclick = async () => { const m = id === 'modeKlik' ? 'klik' : 'otomatis'; await chrome.storage.local.set({ ttdMode: m }); tandaMode(m); pesan(m === 'klik' ? 'Form dikirim saat tombol Kirim ke tablet diklik.' : 'Form langsung tampil di tablet saat dibuka.'); }; });
 
 function gambarQr(tautan) {

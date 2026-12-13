@@ -132,6 +132,7 @@
 
   /* ---------- tanda "sudah dihitung" (tombol di kolom Aksi) ---------- */
   function tandai(id) {
+    if (HITUNG[id] && !confirm('Batalkan tanda "sudah dihitung" untuk pasien ini?')) return;   // cegah salah klik membatalkan hitungan morbiditas
     if (HITUNG[id]) delete HITUNG[id]; else HITUNG[id] = C.tglHariIni();
     simpanHitung(); render();
   }
@@ -360,6 +361,7 @@
     });
     lebarKiri();
     menggambar = false;
+    document.dispatchEvent(new Event('ccp-render'));   // daftar-tahap & daftar-balon Dokter menata ulang dari sini, tanpa pengamat sendiri
   }
 
   const CSS = '.ccp-gulir{overflow-x:auto;max-width:100%}' +
@@ -386,6 +388,7 @@
     '#datatable-poli tbody tr.ccp-tanda>td.ccp-k2,#datatable-poli tbody tr:hover>td.ccp-k2{font-weight:600;color:#1E3A6B}' +
     '.ccp-cek{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;vertical-align:middle;border-radius:6px;border:1.5px solid #94A3B8;background:#fff;color:#9FB3BC;cursor:pointer}' +
     '.ccp-cek:hover{border-color:#2F5597;color:#2F5597}.ccp-cek svg{width:14px;height:14px}' +
+    '#datatable-poli td.ccp-ka>button.ccp-cek{margin-left:8px!important}' +   // jarak lebih lebar dari Cetak/GC: anti salah klik
     'tr.ccp-tanda .ccp-cek{background:#2F5597;border-color:#2F5597;color:#fff}' +
     '.ccp-cek:focus-visible,.ccp-cetak:focus-visible{outline:3px solid #94A3B8;outline-offset:2px}' +
     '.ccp-cetak:hover{background:#1E3A6B}.ccp-toast.tampil{opacity:1;transform:none}.ccp-toast.galat{background:#B42318}' +
@@ -408,7 +411,7 @@
     '.ccp-aksi{display:flex;justify-content:flex-end;padding:4px 12px 8px}.ccp-aksi .ccp-utama{padding:0 20px;border-radius:20px}' +
     '.ccp-st{font-size:12px;font-weight:600;color:#2E7D32;white-space:nowrap}.ccp-st.mati{color:#586579}' +
     '.ccp-menu :focus-visible{outline:2px solid #2F5597;outline-offset:-2px;border-radius:6px}' +
-    '#datatable-poli td.ccp-ka .ccp-gc{width:25px!important;height:25px!important;margin-left:0!important;background:#2F5597;color:#fff;border:0}#datatable-poli td.ccp-ka .ccp-gc:hover{background:#1E3A6B;color:#fff}' +   // 1 px lebih besar dari aksi lain (permintaan pemilik)
+    '#datatable-poli td.ccp-ka .ccp-gc{margin-left:0!important;background:#2F5597;color:#fff;border:0}#datatable-poli td.ccp-ka .ccp-gc:hover{background:#1E3A6B;color:#fff}' +   // 24 px seperti aksi lain; dibedakan lewat warna isi
     '.ccp-cetak{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:4px;vertical-align:middle;border:0;border-radius:6px;background:#2F5597;color:#fff;cursor:pointer}' +
     '.ccp-toast{position:fixed;right:16px;bottom:16px;z-index:2147483646;max-width:380px;padding:10px 14px;border-radius:10px;background:#0F172A;color:#fff;font:13px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(15,23,42,.25);opacity:0;transform:translateY(8px);transition:opacity .15s,transform .15s;pointer-events:none}' +
     '@media (prefers-reduced-motion:reduce){.ccp-toast{transition:none}}';

@@ -1,5 +1,13 @@
 # Catatan perubahan CCare Klinik
 
+## v3.8.11 - 2026-12-13
+- **TTD tablet bawaannya kini Tunggu klik**: form tidak langsung tampil di tablet saat dibuka, supaya salah buka pasien tidak sampai ke pasien. PC yang sudah memilih Otomatis di popup Tablet TTD tetap Otomatis.
+- **Kartu TTD menyebut nama pasien** (bila terbaca di halaman), dan tidak lagi menutupi bilah Simpan CPPT.
+- **Bilah bawah CPPT**: Kembali dipindah ke kiri, jauh dari tombol tindak lanjut dan Simpan.
+- **Tabel Data Pasien**: membatalkan tanda "sudah dihitung" minta konfirmasi, jarak tombolnya dari Cetak/GC dilebarkan; tombol General Consent kembali 24 px seperti ikon lain.
+- **CPPT dan daftar pasien Dokter lebih ringan**: pemeriksaan berkala berhenti saat tab tidak dilihat, satu jam pemeriksaan bocor saat beralih Tampilan asli diperbaiki, dan daftar-tahap/balon mengikuti tabel Data Pasien alih-alih memantau sendiri.
+- Tampilan: jarak popup Rujuk dan kartu TTD mengikuti kelipatan 4 px, efek kaca buram dan bayangan dekoratif ikon balon dihapus.
+
 ## v3.8.10 - 2026-12-09
 - **Pilihan kirim TTD per PC: Otomatis atau Tunggu klik** di popup Tablet TTD (di atas Lepas tablet). Bawaannya Otomatis, seperti sebelumnya. Bila Tunggu klik, form tidak langsung tampil di tablet; petugas menekan **Kirim ke tablet**. Tombol ini juga muncul di CPPT di samping tautan Informasi Rencana Asuhan.
 
