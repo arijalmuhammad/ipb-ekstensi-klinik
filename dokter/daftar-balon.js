@@ -137,7 +137,9 @@
     document.querySelectorAll('table tbody td').forEach(td => { if (!td.hasAttribute('tabindex') && selNama(td)) td.setAttribute('tabindex', '0'); });
   }
   let tundaTanda = null;
-  new MutationObserver(() => { clearTimeout(tundaTanda); tundaTanda = setTimeout(tandaiFokus, 300); }).observe(document.body, { childList: true, subtree: true });
+  const tandaiNanti = () => { clearTimeout(tundaTanda); tundaTanda = setTimeout(tandaiFokus, 300); };
+  new MutationObserver(() => { if (!document.documentElement.dataset.ccpDaftar) tandaiNanti(); }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('ccp-render', tandaiNanti);   // tabel Data Pasien (ccare-list) aktif: ikut kabar render-nya
   tandaiFokus();
 
   function minta(sel) {

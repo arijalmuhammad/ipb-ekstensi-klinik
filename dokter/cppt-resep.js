@@ -144,7 +144,7 @@
   (function pasangJaga() {
     const grup = document.getElementById('GrupResep'); if (!grup) { setTimeout(pasangJaga, 500); return; }
     new MutationObserver(nantiJaga).observe(grup, { childList: true });  // baris ditambah/dihapus
-    setInterval(jagaKosong, 2000);                                        // cadangan: jembatan dunia-utama belum siap saat halaman baru dibuka
+    setInterval(() => { if (!document.hidden) jagaKosong(); }, 2000);                                        // cadangan: jembatan dunia-utama belum siap saat halaman baru dibuka
     nantiJaga();
   })();
   document.addEventListener('change', e => { if (e.target && /^obat_\d+$/.test(e.target.id || '')) nantiJaga(); }, true);   // baris kosong terisi → siapkan yang baru

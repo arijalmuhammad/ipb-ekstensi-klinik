@@ -103,6 +103,6 @@
   kp.addEventListener('change', nanti);
   document.addEventListener('isicepat-ubah', nanti);
   ['Keluhan', 'AmnesaDokter'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', nanti); });
-  setInterval(cek, 3000);   // select2 kadang tidak memicu 'change' di dunia ekstensi
+  setInterval(() => { if (!document.hidden) cek(); }, 3000);   // select2 kadang tidak memicu 'change' di dunia ekstensi
   chrome.storage.onChanged.addListener((c, a) => { if (a === 'local' && (c.isiCepat || c.cekIcd)) chrome.storage.local.get(['isiCepat', 'cekIcd'], s => { aktif = !((s.isiCepat || {}).mati) && s.cekIcd !== false; cek(); }); });
 })();

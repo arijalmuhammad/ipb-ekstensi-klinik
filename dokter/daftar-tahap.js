@@ -225,7 +225,9 @@
   }
   /* tabel C-CARE berubah (pembaruan senyap, Semua poli, ringkas) → gambar ulang */
   let tunda = 0;
-  new MutationObserver(() => { clearTimeout(tunda); tunda = setTimeout(gambar, 120); }).observe(tabel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-sjc-asli', 'data-sjc-poli'] });
+  const segar = () => { clearTimeout(tunda); tunda = setTimeout(gambar, 120); };
+  new MutationObserver(() => { if (!document.documentElement.dataset.ccpDaftar) segar(); }).observe(tabel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-sjc-asli', 'data-sjc-poli'] });
+  document.addEventListener('ccp-render', segar);   // tabel Data Pasien (ccare-list) aktif: ikut kabar render-nya, tidak menata ganda
   /* sakelar di samping Tampilkan */
   function sakelar(on) {
     const form = (document.querySelector('input[name=Tanggal]') || {}).form, kirim = form && form.querySelector('[type=submit], button:not([type=button])');

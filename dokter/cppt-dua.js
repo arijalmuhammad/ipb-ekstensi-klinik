@@ -118,14 +118,14 @@
   .sjc-bilah .tl{display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 0;border-right:1px solid #E2E8F0;margin-right:4px}
   .sjc-bilah button.pilih{background:#E8F0FE;color:#1E3A6B}
   .sjc-bilah button.pilih.kurang{background:#FFF4E5;color:#B45309}
-  .sjc-bilah button.utama{height:36px;padding:0 16px;background:#2F5597;color:#fff}.sjc-bilah button.utama:hover{background:#24467F;color:#fff}
+  .sjc-bilah button.utama{margin-left:4px;height:36px;padding:0 16px;background:#2F5597;color:#fff}.sjc-bilah button.utama:hover{background:#24467F;color:#fff}
   .sjc-pop-wadah{position:relative;display:inline-flex}
-  .sjc-pop{position:absolute;right:0;bottom:calc(100% + 10px);z-index:1030;width:min(560px,90vw);max-height:70vh;overflow:auto;padding:14px 16px;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(15,23,42,.08);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.14);text-align:left}
-  .sjc-pop h4{margin:0 0 10px;font-size:15px;font-weight:700}
-  .sjc-pop .sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px 8px;margin:0 0 12px}
-  .sjc-pop .sp button{height:30px;padding:0 10px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:#0F172A;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
+  .sjc-pop{position:absolute;right:0;bottom:calc(100% + 8px);z-index:1030;width:min(560px,90vw);max-height:70vh;overflow:auto;padding:16px;background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.14);text-align:left}
+  .sjc-pop h4{margin:0 0 8px;font-size:15px;font-weight:700}
+  .sjc-pop .sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:0 0 12px}
+  .sjc-pop .sp button{height:32px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#0F172A;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
   .sjc-pop .sp button[aria-pressed=true]{border-color:#2F5597;background:#E8F0FE;color:#2F5597}
-  .sjc-pop .isi{border-top:1px solid #EEF2F6;padding-top:10px}
+  .sjc-pop .isi{border-top:1px solid #EEF2F6;padding-top:8px}
   .sjc-pop .isi .form-group{margin:0 0 8px!important;display:block}.sjc-pop .isi [class*="col-md-"]{width:100%!important;padding:0!important;float:none!important}
   .sjc-pop .kaki{display:flex;justify-content:flex-end}.sjc-pop .kaki button{height:32px;border-color:#E2E8F0;color:#0F172A;font-size:13px}
   .sjc-sorot{outline:3px solid #E9B872!important;outline-offset:2px;transition:outline-color .2s}
@@ -209,7 +209,7 @@
     setTimeout(() => window.dispatchEvent(new Event('resize')), 50);              // select2 & kotak teks menyesuaikan lebar baru
   }
   /* ---------- bilah bawah (ikut bergulir): isian wajib · Ctrl+S · aksi Simpan di kanan ---------- */
-  let bilah = null, jamWajib = 0;
+  let bilah = null, jamWajib = 0;   // jamWajib: satu jam untuk tanda tombol + isian wajib
   const IKB = {
     simpan: '<svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z"/></svg>'
   };
@@ -270,7 +270,7 @@
     const kembali = [...(form.querySelector('.box-footer') || form).querySelectorAll('a[href]')].find(a => /kembali/i.test(a.textContent));
     bilah.innerHTML = `<button type="button" class="wajib" data-a="wajib"></button>
       <button type="button" data-a="autofill" title="Buka ringkasan Auto Fill">Auto Fill</button>
-      <span class="spasi"></span>${kembali ? `<a class="kembali" href="${esc(kembali.getAttribute('href'))}">Kembali</a>` : ''}
+      ${kembali ? `<a class="kembali" href="${esc(kembali.getAttribute('href'))}">Kembali</a>` : ''}<span class="spasi"></span>
       <span class="tl" role="group" aria-label="Tindak lanjut">
       <button type="button" data-a="obat" data-pilih="obat" title="Pulang + status Menunggu Obat (belum disimpan)">Menunggu obat</button>
       <span class="sjc-pop-wadah"><button type="button" data-a="rujuk" data-pilih="rujuk" aria-haspopup="dialog" title="Tindak lanjut Rujuk eksternal">Rujuk</button>
@@ -307,11 +307,10 @@
         pop.hidden = !pop.hidden; setTimeout(() => { ['rujukanEksternal', 'keteranganRujukan'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = ''; }); tandaiTombol(); perbaruiWajib(); }, 300);
       }
     });
-    tandaiTombol(); setInterval(tandaiTombol, 1000);
-    perbaruiWajib();
+    tandaiTombol(); perbaruiWajib();
     document.addEventListener('input', perbaruiWajib, true); document.addEventListener('change', perbaruiWajib, true);
     document.addEventListener('isicepat-ubah', perbaruiWajib);
-    jamWajib = setInterval(perbaruiWajib, 1500);
+    clearInterval(jamWajib); jamWajib = setInterval(() => { if (!document.hidden) { tandaiTombol(); perbaruiWajib(); } }, 1000);   // select2 tidak selalu memicu 'change' di dunia ekstensi
   }
   function lepas() {
     if (!aktif) return; aktif = false;
