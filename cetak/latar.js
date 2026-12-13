@@ -1,0 +1,87 @@
+/* CCare Klinik — Cetak lewat server (service worker).
+ * Dokumen disandi AES-GCM di sini dengan Kunci Cetak (hanya di PC klinik), lalu dikirim ke server
+ * Cloudflare Unit Kesehatan; halaman PC printer membuka sandinya dan mencetak. Format sandi HARUS sama
+ * dengan halaman printer di cetak-server/worker.js (diuji bersama di uji-cetak). */
+(() => {
+  const SERVER_BAWAAN = 'https://cetak.unitkesehatan.workers.dev';
+  const KUNCI_BAWAAN = 'IPB123';          // kunci klinik, sama di semua PC
+  const SAH_SERVER = /^(https:\/\/[a-z0-9.-]+|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)$/i;
+  const MAKS_PDF_B64 = 1_700_000;        // batas server ±1,8 MB setelah sandi
+  const TUNGGU_STATUS_MS = 30_000;
+  const enc = new TextEncoder();
+  let cache = { kunci: null, grup: null, aes: null };
+
+  async function setelan() {
+    // kunci & server sengaja tidak dibaca dari penyimpanan: nilai lama di PC membuat daftar lokasi berbeda-beda
+    const s = await chrome.storage.local.get('cetakPrinter');
+    return { server: SERVER_BAWAAN, kunci: KUNCI_BAWAAN, printer: s.cetakPrinter || '' };
+  }
+  async function siapkan(kunci) {
+    if (cache.kunci === kunci) return cache;
+    const g = await crypto.subtle.digest('SHA-256', enc.encode('unitkesehatan-ipb|grup|' + kunci));
+    const grup = [...new Uint8Array(g)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    const bahan = await crypto.subtle.importKey('raw', enc.encode(kunci), 'PBKDF2', false, ['deriveKey']);
+    const aes = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode('unitkesehatan-ipb|kunci'), iterations: 150000, hash: 'SHA-256' },
+      bahan, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    cache = { kunci, grup, aes };
+    return cache;
+  }
+  function keB64(u8) {
+    let s = '';
+    for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function sandi(aes, obj) {
+    const gz = new Uint8Array(await new Response(new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, gz));
+    return { iv: keB64(iv), data: keB64(data) };
+  }
+  async function api(server, jalur, opsi) {
+    const r = await fetch(server + jalur, { cache: 'no-store', ...opsi });
+    const j = await r.json().catch(() => null);
+    if (!j) throw new Error('Server cetak tidak menjawab dengan benar (' + r.status + ').');
+    if (!j.ok) throw new Error((j.error && j.error.message) || 'Server cetak menolak.');
+    return j.data;
+  }
+  async function siap() {
+    const s = await setelan();
+    if (!SAH_SERVER.test(s.server)) throw new Error('Alamat server cetak tidak sah.');
+    if (!s.kunci) throw new Error('Kunci cetak belum diisi.');
+    return { ...s, ...(await siapkan(s.kunci)) };
+  }
+
+  async function daftarPrinter() {
+    const s = await siap();
+    return api(s.server, '/api/printer?grup=' + s.grup);
+  }
+  async function kirim(m) {
+    const s = await siap();
+    const printer = m.printer || s.printer;
+    if (!printer) throw new Error('Pilih printer tujuan dulu.');
+    if (typeof m.pdf !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(m.pdf)) throw new Error('PDF kosong atau rusak.');
+    if (m.pdf.length > MAKS_PDF_B64) throw new Error('PDF terlalu besar untuk dikirim.');
+    const isi = await sandi(s.aes, { judul: String(m.judul || 'Surat').slice(0, 120), pdf: m.pdf, waktu: new Date().toISOString() });
+    const k = await api(s.server, '/api/kirim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grup: s.grup, printer, ...isi }) });
+    const akhir = Date.now() + TUNGGU_STATUS_MS;
+    while (Date.now() < akhir) {
+      await new Promise((r) => setTimeout(r, 1500));
+      const st = await api(s.server, '/api/status?grup=' + s.grup + '&id=' + k.id).catch(() => null);
+      if (st && (st.status === 'selesai' || st.status === 'gagal')) return { status: st.status, pesan: st.pesan || '', printer };
+    }
+    return { status: 'antre', online: k.printer_online, printer };
+  }
+
+  chrome.runtime.onMessage.addListener((m, _s, balas) => {
+    if (!m || !m.cetak) return;
+    (async () => {
+      try {
+        if (m.cetak === 'printer') return balas({ ok: true, data: await daftarPrinter() });
+        if (m.cetak === 'kirim') return balas({ ok: true, data: await kirim(m) });
+        if (m.cetak === 'atur') { await chrome.tabs.create({ url: chrome.runtime.getURL('cetak/pengaturan.html') }); return balas({ ok: true }); }
+        balas({ ok: false, galat: 'perintah cetak tidak dikenal' });
+      } catch (e) { balas({ ok: false, galat: String(e.message || e) }); }
+    })();
+    return true;
+  });
+})();

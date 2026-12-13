@@ -1,0 +1,85 @@
+/* Khusus dokter. Tata letak dan token bersama ada di ../ui/pengaturan.css */
+@import url("../ui/pengaturan.css");
+
+/* arah "Panel terpadu" (v4.9): logo IPB, cari, ubin kelompok */
+.judul .merek img{display:block;height:36px;width:auto;max-width:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cari{position:relative;display:flex;align-items:center;margin-top:16px;max-width:560px}
+.cari svg{position:absolute;left:12px;width:20px;height:20px;color:var(--teks-2)}
+.cari input#cari{width:100%;height:44px;padding:0 120px 0 42px;border:1px solid var(--garis);border-radius:8px;background:var(--isian);color:var(--teks);font:inherit;font-size:15px}
+.cari input#cari:focus{outline:2px solid var(--utama);outline-offset:1px;background:var(--putih)}
+.hasil-cari{position:absolute;right:12px;font-size:13px;color:var(--teks-2);font-variant-numeric:tabular-nums}
+@media (min-width:1200px){.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.kosong-cari{margin:0 0 16px;padding:16px 20px;border:1px dashed var(--garis);border-radius:12px;color:var(--teks-2)}
+mark.cari-tanda{background:var(--ubah);color:inherit;border-radius:3px;padding:0 1px}
+@media (prefers-reduced-motion:reduce){.tabs button,.tabs button svg{transition:none}}
+@media (max-width:640px){.judul h1{display:none}.tabs{grid-template-columns:repeat(2,1fr)}.cari input#cari{padding-right:12px}.hasil-cari{display:none}}
+/* Alvisya Dokter — selaras CCare Farmasi */
+.judul img{width:32px;height:32px;border-radius:8px}
+.bunyi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:0 20px 16px}
+.bunyi-grid h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--teks-2);font-weight:600}
+.snd{display:flex;align-items:center;gap:8px;border:1px solid var(--garis);border-radius:10px;padding:8px 8px 8px 10px;background:var(--putih);cursor:pointer;margin:0;color:var(--teks)}
+.snd:hover{border-color:var(--utama)}
+.snd input[type=radio]{accent-color:var(--utama);margin:0;width:16px;height:16px;flex:none}
+.snd .nm{flex:1;min-width:0}.snd .nm b{display:block;font-size:14px}.snd .nm small{display:block;font-size:12px;color:var(--teks-2);font-weight:400}
+.snd:has(input:checked){border-color:var(--utama);background:var(--utama-tipis)}
+.snd:has(input:disabled){opacity:.6}
+.putar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--garis);background:var(--putih);color:var(--utama);padding:0;flex:none}
+.putar:hover{border-color:var(--utama)}.putar svg{width:16px;height:16px}
+.vol{display:flex;align-items:center;gap:10px}
+.vol input[type=range]{width:180px;accent-color:var(--utama);padding:0;background:none;border:0}
+.vol output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--teks-2)}
+.baris .seg2{flex:none}
+@media (max-width:640px){.baris .seg2{order:3;flex-basis:100%;display:flex}.baris .seg2 button{flex:1;padding:8px 4px}.vol{order:3;flex-basis:100%}.vol input[type=range]{flex:1;width:auto}}
+/* Periksa di C-CARE */
+.periksa{list-style:none;margin:0;padding:0}
+.periksa li{display:grid;grid-template-columns:18px 1fr auto;gap:4px 10px;align-items:start;padding:10px 20px;border-top:1px solid var(--pemisah);font-size:14px}
+.periksa li svg{width:18px;height:18px;margin-top:1px}
+.periksa li b{font-weight:600}.periksa li span{grid-column:2/4;color:var(--teks-2);font-size:13px}
+.periksa li em{font-style:normal;font-size:13px;font-weight:600}
+.periksa li.p-ok svg,.periksa li.p-ok em{color:var(--hijau);fill:var(--hijau)}.periksa li.p-awas svg,.periksa li.p-awas em{color:var(--kuning);fill:var(--kuning)}
+.periksa li.p-galat svg,.periksa li.p-galat em{color:var(--merah);fill:var(--merah)}.periksa li.p-info svg,.periksa li.p-info em{color:var(--teks-2);fill:var(--teks-2)}
+/* ICD-10 favorit 1–10 */
+.icd-atur{padding:0 20px 16px}
+.icd-atur ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:8px 24px}   /* kiri 1–6, kanan 7–12 */
+.icd-atur li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) 32px 32px 32px;gap:6px;align-items:center}
+.icd-atur .sel{min-width:0;display:block}
+.icd-atur .isi{width:100%;min-height:36px;display:flex;align-items:baseline;gap:8px;text-align:left;border:1px solid var(--garis);border-radius:8px;background:var(--putih,#fff);padding:7px 10px;font:inherit;font-size:14px;line-height:1.35;color:var(--teks);cursor:text}
+.icd-atur .isi b{font-weight:700;font-variant-numeric:tabular-nums;flex:none;min-width:44px}
+.icd-atur .isi span{min-width:0;overflow-wrap:break-word;hyphens:auto}
+.icd-atur .isi:hover{border-color:var(--utama)}
+.icd-atur .isi:focus-visible{outline:2px solid var(--utama);outline-offset:1px}
+.icd-atur .no{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--isian);color:var(--teks-2);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.icd-atur li.ada .no{background:var(--utama);color:#fff}
+.icd-atur input{width:100%;height:36px;border:1px solid var(--garis);border-radius:8px;background:var(--isian);padding:0 10px;font:inherit;font-size:14px;color:var(--teks)}
+.icd-atur li.ada input{background:#fff;font-weight:600}
+.icd-atur .ib{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--garis);border-radius:8px;background:#fff;color:var(--teks-2);cursor:pointer;padding:0}
+.icd-atur .ib svg{width:16px;height:16px;fill:currentColor}.icd-atur .ib:disabled{opacity:.35;cursor:default}
+.icd-hasil{position:absolute;left:34px;right:108px;top:40px;z-index:20;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--garis);border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.16);max-height:260px;overflow:auto}
+.icd-hasil button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:6px;font:inherit;font-size:13px;color:var(--teks);cursor:pointer}
+.icd-hasil button:hover,.icd-hasil button:focus-visible{background:var(--isian);outline:none}.icd-hasil .k{color:var(--teks-2);padding:8px;font-size:13px}
+.icd-aksi{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}.icd-aksi span{margin-right:auto;color:var(--teks-2);font-size:13px}
+@media (max-width:720px){.icd-atur ol{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
+@media (max-width:480px){.icd-atur{padding:0 12px 16px}.icd-atur li{grid-template-columns:24px minmax(0,1fr) 28px 28px 28px;gap:4px}.icd-atur .ib{width:28px;height:28px}.icd-atur .isi{font-size:13px;padding:6px 8px;gap:6px}.icd-atur .isi b{min-width:38px}}
+/* ---------- tab PCare ---------- */
+.pc-sandi{position:relative}.pc-sandi input{padding-right:84px}
+.pc-sandi button{position:absolute;right:4px;top:50%;transform:translateY(-50%);height:30px;padding:0 10px;border:0;background:none;color:var(--utama);font-weight:600}
+.pc-status{display:flex;align-items:center;gap:8px;font-size:13px;padding:10px 20px;border-top:1px solid var(--pemisah)}
+.pc-status svg{width:16px;height:16px;fill:currentColor;flex:none}
+.pc-status.ok{color:var(--hijau)}.pc-status.awas{color:var(--kuning)}.pc-status.galat{color:var(--merah)}
+.pc-status button{margin-left:auto}
+.pc-jam{display:flex;align-items:center;gap:8px;flex:none}.pc-jam input[type=time]{width:144px}.pc-jam input[type=number]{width:80px;text-align:right;font-variant-numeric:tabular-nums}
+textarea.pc-kecuali{overflow:auto;min-height:168px;font-size:13px}
+.pc-catatan{margin:0 20px 16px;padding:10px 12px;border-radius:8px;background:var(--isian);border:1px solid var(--garis);font-size:13px;color:var(--teks-2)}
+.pc-catatan b{color:var(--teks)}
+@media (max-width:640px){.pc-jam{order:3;flex-basis:100%;min-width:0}.pc-jam input[type=time]{flex:1 1 0;width:auto;min-width:0}.pc-status{padding:10px 16px;flex-wrap:wrap}.pc-catatan{margin:0 16px 16px}}
+#svKet:empty{display:none}
+#svKet[data-jenis=hijau]{color:var(--hijau)}
+#svKet[data-jenis=kuning]{color:var(--kuning)}
+#svKet[data-jenis=merah]{color:var(--merah)}
+
+/* pencarian pengaturan (pengaturan-cari.js) */
+.mencari .tabs button{opacity:.55}
+.mencari main>section[hidden]{display:grid!important}
+.mencari .kartu.tak-cocok,.mencari .baris.tak-cocok,.mencari .kartu>.ki.tak-cocok{display:none!important}
+.mencari main>section.tak-cocok{display:none!important}

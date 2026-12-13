@@ -1,0 +1,196 @@
+﻿jenis;kode;kategori;nama;teks;sdki;rencana;tindakan
+VERSI;;;;2026-11-10 14:15;;;
+LABEL;D.0077;;Nyeri Akut;;;;
+LABEL;D.0078;;Nyeri Kronis;;;;
+LABEL;D.0074;;Gangguan Rasa Nyaman;;;;
+LABEL;D.0076;;Nausea;;;;
+LABEL;D.0079;;Nyeri Melahirkan;;;;
+LABEL;D.0075;;Ketidaknyamanan Pasca Partum;;;;
+LABEL;D.0001;;Bersihan Jalan Napas Tidak Efektif;;;;
+LABEL;D.0005;;Pola Napas Tidak Efektif;;;;
+LABEL;D.0056;;Intoleransi Aktivitas;;;;
+LABEL;D.0008;;Penurunan Curah Jantung;;;;
+LABEL;D.0014;;Risiko Perfusi Miokard Tidak Efektif;;;;
+LABEL;D.0022;;Hipervolemia;;;;
+LABEL;D.0009;;Perfusi Perifer Tidak Efektif;;;;
+LABEL;D.0017;;Risiko Perfusi Serebral Tidak Efektif;;;;
+LABEL;D.0012;;Risiko Perdarahan;;;;
+LABEL;D.0032;;Risiko Defisit Nutrisi;;;;
+LABEL;D.0019;;Defisit Nutrisi;;;;
+LABEL;D.0023;;Hipovolemia;;;;
+LABEL;D.0034;;Risiko Hipovolemia;;;;
+LABEL;D.0027;;Ketidakstabilan Kadar Glukosa Darah;;;;
+LABEL;D.0021;;Disfungsi Motilitas Gastrointestinal;;;;
+LABEL;D.0029;;Menyusui Tidak Efektif;;;;
+LABEL;D.0024;;Ikterik Neonatus;;;;
+LABEL;D.0020;;Diare;;;;
+LABEL;D.0049;;Konstipasi;;;;
+LABEL;D.0040;;Gangguan Eliminasi Urin;;;;
+LABEL;D.0050;;Retensi Urin;;;;
+LABEL;D.0046;;Inkontinensia Urin Stres;;;;
+LABEL;D.0013;;Risiko Perfusi Gastrointestinal Tidak Efektif;;;;
+LABEL;D.0057;;Keletihan;;;;
+LABEL;D.0055;;Gangguan Pola Tidur;;;;
+LABEL;D.0054;;Gangguan Mobilitas Fisik;;;;
+LABEL;D.0143;;Risiko Jatuh;;;;
+LABEL;D.0063;;Gangguan Menelan;;;;
+LABEL;D.0062;;Gangguan Memori;;;;
+LABEL;D.0085;;Gangguan Persepsi Sensori;;;;
+LABEL;D.0070;;Kesiapan Persalinan;;;;
+LABEL;D.0137;;Risiko Cedera pada Ibu;;;;
+LABEL;D.0138;;Risiko Cedera pada Janin;;;;
+LABEL;D.0073;;Risiko Kehamilan Tidak Dikehendaki;;;;
+LABEL;D.0080;;Ansietas;;;;
+LABEL;D.0081;;Berduka;;;;
+LABEL;D.0083;;Gangguan Citra Tubuh;;;;
+LABEL;D.0088;;Keputusasaan;;;;
+LABEL;D.0111;;Defisit Pengetahuan;;;;
+LABEL;D.0114;;Ketidakpatuhan;;;;
+LABEL;D.0116;;Manajemen Kesehatan Tidak Efektif;;;;
+LABEL;D.0099;;Perilaku Kesehatan Cenderung Berisiko;;;;
+LABEL;D.0112;;Kesiapan Peningkatan Manajemen Kesehatan;;;;
+LABEL;D.0130;;Hipertermia;;;;
+LABEL;D.0129;;Gangguan Integritas Kulit/Jaringan;;;;
+LABEL;D.0142;;Risiko Infeksi;;;;
+LABEL;D.0134;;Risiko Alergi;;;;
+LABEL;D.0136;;Risiko Cedera;;;;
+LABEL;D.0003;;Gangguan Pertukaran Gas;;;;
+LABEL;D.0039;;Risiko Syok;;;;
+LABEL;D.0144;;Risiko Luka Tekan;;;;
+LABEL;D.0064;;Konfusi Akut;;;;
+DIAGNOSA;D.0001;;Bersihan Jalan Napas Tidak Efektif;;;"Bersihan jalan napas meningkat | Produksi sputum menurun, frekuensi napas membaik";"Monitor pola napas & bunyi napas tambahan | Posisikan semi-Fowler/Fowler | Ajarkan batuk efektif, anjurkan minum hangat | Kolaborasi bronkodilator/mukolitik bila perlu"
+DIAGNOSA;D.0003;;Gangguan Pertukaran Gas;;;Pertukaran gas meningkat | SpO₂ & warna kulit membaik;"Monitor SpO₂, pola napas, tanda sianosis | Berikan posisi yang memaksimalkan ventilasi | Kolaborasi pemberian oksigen | Rujuk/kolaborasi segera bila distres berat"
+DIAGNOSA;D.0005;;Pola Napas Tidak Efektif;;;Pola napas membaik | Dispnea & penggunaan otot bantu napas menurun;"Monitor frekuensi, irama, kedalaman napas & SpO₂ | Posisikan semi-Fowler | Ajarkan teknik napas dalam | Kolaborasi pemberian oksigen bila perlu"
+DIAGNOSA;D.0008;;Penurunan Curah Jantung;;;Curah jantung meningkat | Tanda vital dalam batas normal;"Monitor TD, nadi, perfusi perifer | Batasi aktivitas berlebih, anjurkan istirahat | Kolaborasi terapi sesuai advis dokter"
+DIAGNOSA;D.0009;;Perfusi Perifer Tidak Efektif;;;Perfusi perifer meningkat | CRT & warna akral membaik;"Periksa nadi perifer, CRT, akral | Anjurkan hindari rokok & rawat kaki | Kolaborasi penanganan penyebab"
+DIAGNOSA;D.0012;;Risiko Perdarahan;;;Tingkat perdarahan menurun;"Monitor tanda perdarahan (mimisan, gusi, memar) | Anjurkan hindari trauma & obat pengencer tanpa anjuran | Kolaborasi pemeriksaan bila perlu"
+DIAGNOSA;D.0013;;Risiko Perfusi Gastrointestinal Tidak Efektif;;;Perfusi gastrointestinal meningkat / risiko menurun;Monitor tanda perdarahan saluran cerna (BAB hitam) | Rujuk/kolaborasi bila ada perdarahan | Edukasi hindari pemicu
+DIAGNOSA;D.0014;;Risiko Perfusi Miokard Tidak Efektif;;;Perfusi miokard meningkat / risiko menurun;"Monitor nyeri dada & TTV | Anjurkan istirahat, hindari pemicu | Rujuk/kolaborasi segera bila nyeri dada khas"
+DIAGNOSA;D.0017;;Risiko Perfusi Serebral Tidak Efektif;;;Perfusi serebral meningkat / risiko menurun;"Monitor TD, kesadaran, keluhan pusing | Anjurkan kontrol tekanan darah | Kolaborasi penanganan hipertensi"
+DIAGNOSA;D.0019;;Defisit Nutrisi;;;Status nutrisi membaik | Berat badan & asupan membaik;Identifikasi status gizi & kebutuhan kalori | Anjurkan makan porsi kecil tapi sering | Edukasi gizi seimbang | Kolaborasi dengan poli gizi bila perlu
+DIAGNOSA;D.0020;;Diare;;;Eliminasi fekal membaik | Frekuensi & konsistensi BAB membaik;Monitor frekuensi/konsistensi feses & tanda dehidrasi | Anjurkan oralit & cairan cukup | Edukasi higiene makanan | Kolaborasi terapi bila perlu
+DIAGNOSA;D.0021;;Disfungsi Motilitas Gastrointestinal;;;Motilitas gastrointestinal membaik;"Kaji keluhan kembung/mual & bising usus | Anjurkan makan teratur, hindari pemicu | Kolaborasi terapi bila perlu"
+DIAGNOSA;D.0022;;Hipervolemia;;;Keseimbangan cairan membaik | Edema menurun;"Monitor edema, berat badan, asupan cairan | Batasi cairan & garam sesuai anjuran | Kolaborasi diuretik bila perlu"
+DIAGNOSA;D.0023;;Hipovolemia;;;Status cairan membaik | Turgor & membran mukosa membaik;Monitor tanda dehidrasi & TTV | Anjurkan minum sesuai kebutuhan | Kolaborasi terapi cairan bila perlu
+DIAGNOSA;D.0024;;Ikterik Neonatus;;;Adaptasi neonatus membaik / ikterik menurun;Monitor derajat ikterik & asupan ASI | Anjurkan menyusui lebih sering | Rujuk/kolaborasi bila ikterik meluas
+DIAGNOSA;D.0027;;Ketidakstabilan Kadar Glukosa Darah;;;Kestabilan kadar glukosa darah meningkat;"Monitor gejala hipo/hiperglikemia & GDS | Edukasi diet, obat, dan aktivitas | Kolaborasi penyesuaian terapi"
+DIAGNOSA;D.0029;;Menyusui Tidak Efektif;;;Status menyusui membaik;"Kaji teknik & pelekatan menyusui | Ajarkan posisi & pelekatan yang benar | Dukung ibu, anjurkan menyusui on demand"
+DIAGNOSA;D.0032;;Risiko Defisit Nutrisi;;;Status nutrisi membaik / risiko menurun;Monitor asupan & berat badan | Edukasi pola makan sehat | Kolaborasi gizi bila perlu
+DIAGNOSA;D.0034;;Risiko Hipovolemia;;;Status cairan membaik / risiko menurun;Monitor asupan–keluaran & tanda dehidrasi | Anjurkan hidrasi cukup
+DIAGNOSA;D.0039;;Risiko Syok;;;Tingkat syok menurun / risiko menurun;"Monitor TTV, akral, CRT, kesadaran | Siapkan tindakan kegawatan & rujuk segera | Kolaborasi terapi cairan"
+DIAGNOSA;D.0040;;Gangguan Eliminasi Urin;;;Eliminasi urin membaik;Kaji pola berkemih & keluhan | Anjurkan hidrasi cukup & higiene perineal | Kolaborasi bila ada infeksi
+DIAGNOSA;D.0046;;Inkontinensia Urin Stres;;;Kontinensia urin membaik;Edukasi latihan otot dasar panggul (Kegel) | Anjurkan jadwal berkemih | Kolaborasi bila perlu
+DIAGNOSA;D.0049;;Konstipasi;;;Eliminasi fekal membaik;"Kaji pola BAB & asupan serat/cairan | Anjurkan tingkatkan serat, cairan, aktivitas | Kolaborasi laksatif bila perlu"
+DIAGNOSA;D.0050;;Retensi Urin;;;Eliminasi urin membaik;Kaji distensi kandung kemih | Bantu rangsang berkemih | Rujuk/kolaborasi bila perlu kateterisasi
+DIAGNOSA;D.0054;;Gangguan Mobilitas Fisik;;;Mobilitas fisik meningkat;Kaji kemampuan & rentang gerak | Latih mobilisasi bertahap / ROM | Libatkan keluarga & cegah jatuh
+DIAGNOSA;D.0055;;Gangguan Pola Tidur;;;Pola tidur membaik;"Kaji pola & hambatan tidur | Edukasi higiene tidur (jadwal, lingkungan) | Anjurkan kurangi kafein & gawai sebelum tidur"
+DIAGNOSA;D.0056;;Intoleransi Aktivitas;;;Toleransi aktivitas meningkat;"Monitor respons aktivitas (nadi, napas) | Anjurkan aktivitas bertahap & istirahat cukup"
+DIAGNOSA;D.0057;;Keletihan;;;Tingkat keletihan menurun;Identifikasi penyebab keletihan | Anjurkan istirahat & aktivitas seimbang | Edukasi nutrisi adekuat
+DIAGNOSA;D.0062;;Gangguan Memori;;;Memori meningkat;Kaji tingkat gangguan memori | Gunakan alat bantu ingat & rutinitas | Libatkan keluarga
+DIAGNOSA;D.0063;;Gangguan Menelan;;;Status menelan membaik;"Kaji kemampuan menelan & risiko aspirasi | Anjurkan posisi tegak saat makan, tekstur sesuai | Rujuk bila berat"
+DIAGNOSA;D.0064;;Konfusi Akut;;;Tingkat konfusi menurun / orientasi membaik;Kaji tingkat kesadaran & orientasi | Orientasikan waktu/tempat/orang | Rujuk/kolaborasi bila memburuk
+DIAGNOSA;D.0070;;Kesiapan Persalinan;;;Kesiapan persalinan meningkat;Kaji tanda persalinan & kesiapan ibu | Edukasi proses & tanda bahaya persalinan | Dukung rencana persalinan
+DIAGNOSA;D.0073;;Risiko Kehamilan Tidak Dikehendaki;;;Pengetahuan kontrasepsi meningkat;Kaji kebutuhan kontrasepsi | Edukasi pilihan metode KB | Fasilitasi rujukan layanan KB
+DIAGNOSA;D.0074;;Gangguan Rasa Nyaman;;;Status kenyamanan meningkat;"Identifikasi penyebab ketidaknyamanan | Berikan tindakan kenyamanan (lingkungan, posisi) | Edukasi teknik relaksasi"
+DIAGNOSA;D.0075;;Ketidaknyamanan Pasca Partum;;;Status kenyamanan pascapartum meningkat;Kaji nyeri/afterpain & luka perineum | Ajarkan perawatan perineum & kompres | Edukasi tanda bahaya nifas
+DIAGNOSA;D.0076;;Nausea;;;Tingkat nausea menurun;"Identifikasi pemicu mual | Anjurkan makan porsi kecil, hindari bau pemicu | Kolaborasi antiemetik bila perlu"
+DIAGNOSA;D.0077;;Nyeri Akut;;;Tingkat nyeri menurun | Pasien mampu mengontrol nyeri;"Identifikasi nyeri (PQRST) & skala | Ajarkan teknik nonfarmakologis (napas dalam, distraksi) | Kolaborasi analgetik bila perlu | Evaluasi ulang skala nyeri"
+DIAGNOSA;D.0078;;Nyeri Kronis;;;Tingkat nyeri menurun / kontrol nyeri meningkat;Kaji karakteristik & dampak nyeri kronis | Ajarkan manajemen nyeri nonfarmakologis | Kolaborasi terapi jangka panjang
+DIAGNOSA;D.0079;;Nyeri Melahirkan;;;Nyeri melahirkan terkontrol;Kaji kontraksi & skala nyeri | Ajarkan teknik napas & posisi nyaman | Dampingi & dukung ibu
+DIAGNOSA;D.0080;;Ansietas;;;Tingkat ansietas menurun;"Kaji tingkat & penyebab cemas | Bangun hubungan saling percaya, beri informasi jelas | Ajarkan teknik relaksasi"
+DIAGNOSA;D.0081;;Berduka;;;Proses berduka adaptif;Fasilitasi ekspresi perasaan | Beri dukungan & dengarkan empatik | Libatkan dukungan sosial
+DIAGNOSA;D.0083;;Gangguan Citra Tubuh;;;Citra tubuh membaik;Kaji persepsi terhadap perubahan tubuh | Dorong ekspresi perasaan & adaptasi | Libatkan keluarga
+DIAGNOSA;D.0085;;Gangguan Persepsi Sensori;;;Persepsi sensori membaik;Kaji gangguan penglihatan/pendengaran | Sesuaikan komunikasi & lingkungan aman | Rujuk ke layanan terkait
+DIAGNOSA;D.0088;;Keputusasaan;;;Harapan meningkat;Bangun hubungan terapeutik | Bantu identifikasi hal yang masih dapat dikontrol | Rujuk dukungan psikologis bila perlu
+DIAGNOSA;D.0099;;Perilaku Kesehatan Cenderung Berisiko;;;Perilaku kesehatan membaik;Identifikasi perilaku berisiko (mis. merokok) | Edukasi dampak & motivasi perubahan | Fasilitasi rujukan berhenti merokok bila perlu
+DIAGNOSA;D.0111;;Defisit Pengetahuan;;;Tingkat pengetahuan meningkat;Kaji kesiapan & kemampuan menerima informasi | Berikan edukasi sesuai kebutuhan | Evaluasi pemahaman (teach-back)
+DIAGNOSA;D.0112;;Kesiapan Peningkatan Manajemen Kesehatan;;;Manajemen kesehatan meningkat;Dukung perilaku sehat yang sudah ada | Berikan informasi penguatan | Fasilitasi penetapan tujuan
+DIAGNOSA;D.0114;;Ketidakpatuhan;;;Tingkat kepatuhan meningkat;Identifikasi penyebab ketidakpatuhan | Edukasi pentingnya terapi & jadwal | Libatkan keluarga sebagai pendukung
+DIAGNOSA;D.0116;;Manajemen Kesehatan Tidak Efektif;;;Manajemen kesehatan meningkat;Kaji hambatan manajemen kesehatan | Susun rencana perawatan bersama pasien | Anjurkan kontrol rutin
+DIAGNOSA;D.0129;;Gangguan Integritas Kulit/Jaringan;;;Integritas kulit/jaringan membaik;"Kaji luka (ukuran, dasar, tanda infeksi) | Lakukan perawatan luka sesuai prinsip aseptik | Edukasi perawatan luka di rumah"
+DIAGNOSA;D.0130;;Hipertermia;;;Termoregulasi membaik | Suhu tubuh turun ke rentang normal;Monitor suhu & tanda dehidrasi | Anjurkan kompres hangat & minum cukup | Kolaborasi antipiretik bila perlu
+DIAGNOSA;D.0134;;Risiko Alergi;;;Respons alergi menurun / risiko menurun;Identifikasi & catat alergen | Anjurkan hindari pemicu | Edukasi tanda reaksi & tindakan darurat
+DIAGNOSA;D.0136;;Risiko Cedera;;;Tingkat cedera menurun / risiko menurun;Identifikasi faktor risiko cedera | Ciptakan lingkungan aman | Edukasi pencegahan cedera
+DIAGNOSA;D.0137;;Risiko Cedera pada Ibu;;;Risiko cedera pada ibu menurun;Monitor tanda bahaya kehamilan/persalinan | Edukasi tanda bahaya & kapan ke faskes | Rujuk/kolaborasi segera bila perdarahan
+DIAGNOSA;D.0138;;Risiko Cedera pada Janin;;;Risiko cedera pada janin menurun;Monitor gerak janin & DJJ | Edukasi pemantauan gerak janin | Rujuk/kolaborasi bila gerak janin berkurang
+DIAGNOSA;D.0142;;Risiko Infeksi;;;Tingkat infeksi menurun / risiko menurun;"Monitor tanda infeksi (kalor, rubor, dolor, tumor) | Terapkan cuci tangan & perawatan luka bersih | Edukasi tanda infeksi & kapan kembali"
+DIAGNOSA;D.0143;;Risiko Jatuh;;;Tingkat jatuh menurun / risiko menurun;Kaji risiko jatuh (mis. Get Up and Go) | Pasang penanda & amankan lingkungan | Edukasi pasien/keluarga pencegahan jatuh
+DIAGNOSA;D.0144;;Risiko Luka Tekan;;;Integritas kulit membaik / risiko menurun;Kaji area yang tertekan | Anjurkan reposisi berkala & jaga kulit kering | Edukasi perawatan kulit
+DS;DS-NYR-01;Nyeri & kenyamanan;;Pasien mengatakan nyeri di [lokasi];D.0077;;
+DS;DS-NYR-02;Nyeri & kenyamanan;;Pasien mengatakan nyeri seperti [ditusuk/terbakar/ditekan/berdenyut];D.0077;;
+DS;DS-NYR-03;Nyeri & kenyamanan;;Pasien mengatakan skala nyeri {{ttv_skalanyeri}};D.0077 | D.0078;;
+DS;DS-NYR-04;Nyeri & kenyamanan;;Pasien mengatakan nyeri bertambah saat [aktivitas/bergerak/makan];D.0077;;
+DS;DS-NYR-05;Nyeri & kenyamanan;;Pasien mengatakan nyeri dirasakan sejak [lama];D.0077 | D.0078;;
+DS;DS-NYR-06;Nyeri & kenyamanan;;Pasien mengatakan nyeri hilang timbul lebih dari 3 bulan;D.0078;;
+DS;DS-NYR-07;Nyeri & kenyamanan;;Pasien mengatakan merasa tidak nyaman;D.0074;;
+DS;DS-NYR-08;Nyeri & kenyamanan;;Pasien mengatakan gatal di [lokasi];D.0074;;
+DS;DS-NYR-09;Nyeri & kenyamanan;;Pasien mengatakan mual;D.0076;;
+DS;DS-NYR-10;Nyeri & kenyamanan;;Pasien mengatakan muntah [jumlah] kali;D.0076 | D.0034;;
+DS;DS-NYR-11;Nyeri & kenyamanan;;Pasien mengatakan tidak nafsu makan karena mual;D.0076 | D.0032;;
+DS;DS-NYR-12;Nyeri & kenyamanan;;Pasien mengatakan kram/kontraksi perut (kehamilan);D.0079;;
+DS;DS-NYR-13;Nyeri & kenyamanan;;Pasien mengatakan nyeri luka jahitan/perineum setelah melahirkan;D.0075;;
+DS;DS-RES-01;Respirasi;;Pasien mengatakan batuk sejak [lama];D.0001;;
+DS;DS-RES-02;Respirasi;;Pasien mengatakan batuk berdahak sulit dikeluarkan;D.0001;;
+DS;DS-RES-03;Respirasi;;Pasien mengatakan sesak napas;D.0005;;
+DS;DS-RES-04;Respirasi;;Pasien mengatakan sesak bertambah saat aktivitas/berbaring;D.0005 | D.0056;;
+DS;DS-RES-05;Respirasi;;Pasien mengatakan hidung tersumbat/pilek;D.0001;;
+DS;DS-RES-06;Respirasi;;Pasien mengatakan napas berbunyi (mengi);D.0001;;
+DS;DS-SIR-01;Sirkulasi;;Pasien mengatakan dada berdebar-debar;D.0008;;
+DS;DS-SIR-02;Sirkulasi;;Pasien mengatakan nyeri dada;D.0014;;
+DS;DS-SIR-03;Sirkulasi;;Pasien mengatakan kaki/tungkai bengkak;D.0008 | D.0022;;
+DS;DS-SIR-04;Sirkulasi;;Pasien mengatakan kesemutan/kebas di [lokasi];D.0009;;
+DS;DS-SIR-05;Sirkulasi;;Pasien mengatakan pusing/kepala terasa berat;D.0017;;
+DS;DS-SIR-06;Sirkulasi;;Pasien mengatakan mimisan/gusi berdarah/mudah memar;D.0012;;
+DS;DS-NUT-01;Nutrisi & cairan;;Pasien mengatakan nafsu makan menurun;D.0032;;
+DS;DS-NUT-02;Nutrisi & cairan;;Pasien mengatakan berat badan turun [kg] dalam [lama];D.0019;;
+DS;DS-NUT-03;Nutrisi & cairan;;Pasien mengatakan haus dan mulut kering;D.0023;;
+DS;DS-NUT-04;Nutrisi & cairan;;Pasien mengatakan kurang minum;D.0034;;
+DS;DS-NUT-05;Nutrisi & cairan;;"Pasien mengatakan sering haus, sering buang air kecil, sering lapar";D.0027;;
+DS;DS-NUT-06;Nutrisi & cairan;;"Pasien mengatakan gemetar, keringat dingin, lapar mendadak";D.0027;;
+DS;DS-NUT-07;Nutrisi & cairan;;Pasien mengatakan perut kembung/begah;D.0021;;
+DS;DS-NUT-08;Nutrisi & cairan;;Pasien mengatakan nyeri ulu hati;D.0077 | D.0021;;
+DS;DS-NUT-09;Nutrisi & cairan;;Ibu mengatakan ASI keluar sedikit / bayi sulit menyusu;D.0029;;
+DS;DS-NUT-10;Nutrisi & cairan;;Ibu mengatakan bayi tampak kuning;D.0024;;
+DS;DS-ELI-01;Eliminasi;;Pasien mengatakan BAB cair [jumlah] kali sehari;D.0020;;
+DS;DS-ELI-02;Eliminasi;;Pasien mengatakan belum BAB sejak [lama] / BAB keras;D.0049;;
+DS;DS-ELI-03;Eliminasi;;Pasien mengatakan nyeri/panas saat buang air kecil;D.0040;;
+DS;DS-ELI-04;Eliminasi;;Pasien mengatakan sering buang air kecil / anyang-anyangan;D.0040;;
+DS;DS-ELI-05;Eliminasi;;Pasien mengatakan tidak bisa buang air kecil;D.0050;;
+DS;DS-ELI-06;Eliminasi;;Pasien mengatakan urin keluar sendiri saat batuk/bersin;D.0046;;
+DS;DS-ELI-07;Eliminasi;;Pasien mengatakan BAB berwarna hitam/berdarah;D.0013;;
+DS;DS-AKT-01;Aktivitas & istirahat;;Pasien mengatakan badan terasa lemas;D.0057;;
+DS;DS-AKT-02;Aktivitas & istirahat;;Pasien mengatakan cepat lelah saat beraktivitas;D.0056;;
+DS;DS-AKT-03;Aktivitas & istirahat;;Pasien mengatakan sulit tidur / sering terbangun;D.0055;;
+DS;DS-AKT-04;Aktivitas & istirahat;;"Pasien mengatakan tidur tidak nyenyak, bangun tidak segar";D.0055;;
+DS;DS-AKT-05;Aktivitas & istirahat;;Pasien mengatakan sulit menggerakkan [anggota gerak];D.0054;;
+DS;DS-AKT-06;Aktivitas & istirahat;;Pasien mengatakan nyeri saat bergerak;D.0054 | D.0077;;
+DS;DS-NEU-01;Neurosensori;;Pasien mengatakan sakit kepala;D.0077;;
+DS;DS-NEU-02;Neurosensori;;Pasien mengatakan pusing berputar;D.0143;;
+DS;DS-NEU-03;Neurosensori;;Pasien mengatakan sulit menelan / tersedak saat makan;D.0063;;
+DS;DS-NEU-04;Neurosensori;;Keluarga mengatakan pasien sering lupa;D.0062;;
+DS;DS-NEU-05;Neurosensori;;Pasien mengatakan penglihatan/pendengaran berkurang;D.0085;;
+DS;DS-REP-01;Reproduksi & seksualitas;;Pasien mengatakan hamil [usia kehamilan] minggu;D.0070;;
+DS;DS-REP-02;Reproduksi & seksualitas;;Pasien mengatakan keluar darah/lendir dari jalan lahir;D.0137;;
+DS;DS-REP-03;Reproduksi & seksualitas;;Pasien mengatakan gerak janin berkurang;D.0138;;
+DS;DS-REP-04;Reproduksi & seksualitas;;Pasien mengatakan ingin menggunakan/menunda kontrasepsi;D.0073;;
+DS;DS-REP-05;Reproduksi & seksualitas;;Pasien mengatakan keputihan/gatal di area kemaluan;D.0074;;
+DS;DS-EGO-01;Integritas ego;;Pasien mengatakan cemas dengan kondisinya;D.0080;;
+DS;DS-EGO-02;Integritas ego;;Pasien mengatakan khawatir dengan hasil pemeriksaan/tindakan;D.0080;;
+DS;DS-EGO-03;Integritas ego;;Pasien mengatakan sulit berkonsentrasi karena memikirkan penyakitnya;D.0080;;
+DS;DS-EGO-04;Integritas ego;;Pasien mengatakan merasa sedih/kehilangan;D.0081;;
+DS;DS-EGO-05;Integritas ego;;Pasien mengatakan malu dengan perubahan tubuhnya;D.0083;;
+DS;DS-EGO-06;Integritas ego;;Pasien mengatakan merasa putus asa;D.0088;;
+DS;DS-EDU-01;Penyuluhan & pembelajaran;;Pasien mengatakan belum mengetahui tentang penyakitnya;D.0111;;
+DS;DS-EDU-02;Penyuluhan & pembelajaran;;Pasien menanyakan cara minum obat / perawatan di rumah;D.0111;;
+DS;DS-EDU-03;Penyuluhan & pembelajaran;;Pasien mengatakan sering lupa/tidak rutin minum obat;D.0114;;
+DS;DS-EDU-04;Penyuluhan & pembelajaran;;Pasien mengatakan jarang kontrol;D.0116;;
+DS;DS-EDU-05;Penyuluhan & pembelajaran;;Pasien mengatakan merokok [jumlah] batang/hari;D.0099;;
+DS;DS-EDU-06;Penyuluhan & pembelajaran;;Pasien mengatakan ingin hidup lebih sehat;D.0112;;
+DS;DS-KAM-01;Keamanan & proteksi;;Pasien mengatakan demam sejak [lama];D.0130;;
+DS;DS-KAM-02;Keamanan & proteksi;;Pasien mengatakan menggigil;D.0130;;
+DS;DS-KAM-03;Keamanan & proteksi;;Pasien mengatakan ada luka di [lokasi] sejak [lama];D.0129;;
+DS;DS-KAM-04;Keamanan & proteksi;;Pasien mengatakan luka terasa nyeri/bengkak/bernanah;D.0129 | D.0142;;
+DS;DS-KAM-05;Keamanan & proteksi;;Pasien mengatakan muncul ruam/bentol setelah [makanan/obat];D.0134;;
+DS;DS-KAM-06;Keamanan & proteksi;;Pasien mengatakan alergi [obat/makanan];D.0134;;
+DS;DS-KAM-07;Keamanan & proteksi;;Pasien mengatakan pernah jatuh dalam 3 bulan terakhir;D.0143;;
+DS;DS-KAM-08;Keamanan & proteksi;;Pasien mengatakan terjatuh/terbentur/tergores [mekanisme];D.0129 | D.0136;;

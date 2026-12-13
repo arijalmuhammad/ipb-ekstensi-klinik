@@ -1,0 +1,142 @@
+<link rel="stylesheet" href="farmasi/pengaturan.css">
+<style>
+  .judul img{width:32px;height:32px;border-radius:8px}
+  .tabs button{display:inline-flex;align-items:center;gap:6px}
+  .tabs svg{width:16px;height:16px}
+  .bunyi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:0 20px 16px}
+  .bunyi-grid h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--teks-2);font-weight:600}
+  .snd{display:flex;align-items:center;gap:8px;border:1px solid var(--garis);border-radius:10px;padding:8px 8px 8px 10px;background:var(--putih);cursor:pointer}
+  .snd:hover{border-color:var(--utama)}
+  .snd input[type=radio]{accent-color:var(--utama);margin:0;width:16px;height:16px;min-width:0;padding:0;border:0;flex:none;box-shadow:none}
+  .snd .nm{flex:1;min-width:0}
+  .snd .nm b{display:block;font-size:14px;overflow-wrap:anywhere}
+  .snd .nm small{display:block;font-size:12px;color:var(--teks-2);overflow-wrap:anywhere}
+  .snd:has(input:checked){border-color:var(--utama);background:var(--utama-tipis)}
+  .putar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--garis);background:var(--putih);color:var(--utama);padding:0;flex:none}
+  .putar:hover{border-color:var(--utama)}
+  .vol{display:flex;align-items:center;gap:10px}
+  .vol input[type=range]{width:180px;accent-color:var(--utama)}
+  .vol output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--teks-2)}
+  .zona svg{width:22px;height:22px;vertical-align:-5px;margin-right:4px;color:var(--utama)}
+</style>
+<!--NAV-->
+<nav class="tabs" role="tablist" aria-label="Bagian pengaturan">
+      <button role="tab" data-tab="pantau" aria-controls="tab-pantau"><svg viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>Perangkat</button>
+      <button role="tab" data-tab="isi" aria-controls="tab-isi"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>C-CARE</button>
+      <button role="tab" data-tab="bunyi" aria-controls="tab-bunyi"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.47 4.47 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z"/></svg>Bunyi</button>
+      <button role="tab" data-tab="log" aria-controls="tab-log"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>Log</button>
+      <button role="tab" data-tab="pembaruan" aria-controls="tab-pembaruan"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-8 11-4-4h3V9h2v4h3l-4 4z"/></svg>Pembaruan</button>
+    </nav>
+<!--ISI-->
+
+  <!-- ============ PANTAU ============ -->
+  <section id="tab-pantau" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="baris utama"><div class="t"><b>CCare Farmasi aktif</b><span>Sama dengan sakelar di balon ekstensi. Mati = semua fitur berhenti.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="aktif"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Refresh latar</b><span>Daftar Resep dicek di belakang layar tanpa memuat ulang halaman. Hanya satu tab yang mengecek.</span></div>
+        <div class="seg2" id="interval" role="group" aria-label="Interval refresh">
+          <button type="button" data-v="2">2 dtk</button><button type="button" data-v="3">3 dtk</button><button type="button" data-v="5">5 dtk</button><button type="button" data-v="10">10 dtk</button><button type="button" data-v="30">30 dtk</button></div></div>
+      <div class="baris"><div class="t"><b>Notifikasi Windows</b><span>Klik notifikasi = buka pasien di tab baru.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="notifSistem"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Urutan Menunggu Obat</b><span>Selalu di atas tabel. Waktu = Tanggal Pemeriksaan (saat resep dikirim dokter).</span></div>
+        <div class="seg2" id="urutMenunggu" role="group" aria-label="Urutan">
+          <button type="button" data-v="lama">Terlama dulu</button><button type="button" data-v="baru">Terbaru dulu</button></div></div>
+      <div class="baris"><div class="t"><b>Baru selesai tetap di atas</b><span>Pasien yang baru Anda selesaikan tetap di bagian Menunggu Obat (hijau, ✓), lalu turun ke daftar biasa.</span></div>
+        <div class="seg2" id="jendelaSelesai" role="group" aria-label="Lama baru selesai di atas">
+          <button type="button" data-v="15">15 mnt</button><button type="button" data-v="30">30 mnt</button><button type="button" data-v="60">1 jam</button><button type="button" data-v="0">Sampai akhir hari</button></div></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Waktu tunggu resep ke Google Sheet</h2><p>Untuk penelitian. Saat resep berubah jadi Selesai, dikirim: jam resep masuk (Tanggal Pemeriksaan), jam pasien TTD di PIO, jam Selesai, poli, jenis resep, jumlah item, jenis pasien, kunjungan, jenis kelamin, umur, No. RM, dan nama samaran (A** B**). Langsung berjalan; kosongkan URL bila tidak ingin dikirim. Hanya berjalan bila halaman Pemberian Obat terbuka.</p></div>
+      <div class="baris"><div class="t g2">
+        <div class="fld penuh"><label for="wtUrl">URL Web App</label><input type="url" id="wtUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ============ BUNYI ============ -->
+  <section id="tab-bunyi" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="baris utama"><div class="t"><b>Bunyi pasien baru</b><span>Diputar sekali walau beberapa tab C-CARE terbuka.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="bunyi"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Volume</b></div>
+        <div class="vol"><input type="range" id="volume" min="10" max="100" step="5"><output id="volumeTeks"></output></div></div>
+      <div class="baris"><div class="t"><b>Diulang</b><span>Agar tidak terlewat saat sibuk.</span></div>
+        <div class="seg2" id="ulang" role="group" aria-label="Diulang"><button type="button" data-v="1">1×</button><button type="button" data-v="2">2×</button><button type="button" data-v="3">3×</button></div></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Pilih bunyi</h2><p>Klik ▶ untuk mendengar. Semua bunyi dibuat khusus untuk ekstensi ini.</p></div>
+      <div class="bunyi-grid" id="daftarBunyi" role="radiogroup" aria-label="Pilihan bunyi"></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Suara sendiri</h2><p>Punya file suara meme favorit? Unggah MP3/WAV/OGG maks. 2 MB, lalu pilih "Suara sendiri" di atas. Disimpan di komputer ini saja.</p></div>
+      <div class="baris"><div class="t"><b id="sendiriNama">Belum ada</b><span id="sendiriInfo"></span></div>
+        <div class="baris-aksi"><input type="file" id="sendiriFile" accept="audio/*" hidden><button type="button" class="kedua" id="sendiriPilih">Pilih file suara</button><button type="button" class="kedua" id="sendiriHapus" hidden>Hapus</button></div></div>
+    </div>
+  </section>
+
+  <!-- ============ ISI OTOMATIS ============ -->
+  <section id="tab-isi" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="baris utama"><div class="t"><b>Ceklis saat membuka pasien</b><span>Pengkajian Resep (7 Ya; Alergi, Duplikasi, Interaksi Tidak) dan Pemberi Informasi Obat (6 Ya). Hanya yang masih kosong; tidak menekan Simpan.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="isiOtomatis"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Satuan dari bentuk sediaan</b><span>Satuan pembagi dosis yang masih "Pilih Satuan" diisi dari nama obat: tablet → Tablet, kapsul → Kapsul, sirup/suspensi → Sendok Obat, tetes → Tetes, salep/krim/gel → Oles, suppositoria → Suppos, puyer/sachet/racikan → Bungkus, insulin pen → Pen. Pilihan dokter/Anda tidak ditimpa.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="satuanOtomatis"><span class="st"></span></label></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Tanda tangan</h2></div>
+      <div class="baris"><div class="t"><b>TTD petugas otomatis</b><span>Pengkaji, Pengambil/Peracik, Pengemas, dan Penyerah obat = akun yang masuk; paraf ikut akun saat disimpan.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="petugasAkun"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Status Selesai setelah obat diserahkan</b><span>Bila PIO sudah tersimpan dengan TTD pasien, Status Kunjungan di Penerimaan Resep dipilihkan "Selesai". Anda tetap yang menekan Simpan.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="statusSelesai"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Ctrl+S = Simpan</b><span>Di halaman pasien, Ctrl+S menekan tombol Simpan pada tab yang sedang terbuka (validasi C-CARE tetap berjalan).</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="ctrlS"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>TTD pasien: buka kotak paraf otomatis</b><span>Saat tab Pemberi Informasi Obat dibuka dan pasien belum TTD. Pasien/pendamping tetap menggambar sendiri.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" id="ttdPasienBuka"><span class="st"></span></label></div>
+    </div>
+    <div class="kartu">
+      <div class="baris"><div class="t"><b>Catatan No. HP per No. RM</b><span>Untuk mengisi No. HP di PIO yang kosong dari kunjungan sebelumnya. <span id="jumlahHp"></span></span></div>
+        <button type="button" class="kedua" id="hapusHp">Hapus catatan</button></div>
+    </div>
+    <p class="kaki-tab">Bila Riwayat Alergi Obat pasien terisi, butir Alergi tidak diisi otomatis dan disorot kuning.</p>
+  </section>
+
+  <!-- ============ LOG ============ -->
+  <section id="tab-log" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Log</h2><p>Untuk lapor galat: tekan Salin log lalu tempel di WhatsApp/chat. Tanpa nama pasien (hanya inisial & nomor kunjungan). Disimpan 600 baris terakhir di komputer ini.</p></div>
+      <div class="ki">
+        <div class="logbar"><span id="logJumlah" class="ket"></span>
+          <div class="seg2" id="logSaring" role="group" aria-label="Saring"><button type="button" data-v="semua" aria-pressed="true">Semua</button><button type="button" data-v="masalah">Galat & peringatan</button></div>
+          <button id="logSalin" class="kedua" type="button">Salin log</button><button id="logHapus" class="kedua" type="button">Hapus log</button></div>
+        <div class="logtabel"><table><thead><tr><th class="c-w">Waktu</th><th class="c-j">Jenis</th><th class="c-s">Sumber</th><th>Keterangan</th><th class="c-v">Versi</th></tr></thead><tbody id="logIsi"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PEMBARUAN ============ -->
+  <section id="tab-pembaruan" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Perbarui dari server</h2><p>Satu klik: paket terbaru diambil dari server klinik, dicocokkan sidiknya, dipasang, lalu ekstensi dimuat ulang.</p></div>
+      <div class="baris">
+        <div class="t"><b>Versi terpasang</b><span id="svVersi">–</span></div>
+        <div class="aksi">
+          <button id="svCek" class="utama" type="button">Cek sekarang</button>
+          <button id="svPasang" class="utama" type="button" hidden>Pasang</button>
+        </div>
+      </div>
+      <p id="svKet" class="pesan" role="status" aria-live="polite"></p>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Pembaruan dari ZIP</h2><p>Pengaturan, pilihan bunyi, dan catatan tetap tersimpan.</p></div>
+      <div class="langkah"><span class="no">1</span><div class="lebar"><b>Folder ekstensi</b><span id="pbFolderNama"></span><small>Sekali saja: pilih folder yang dimuat di chrome://extensions (berisi manifest.json), atau folder induknya.</small></div><button id="pbFolder" class="kedua" type="button">Hubungkan folder</button></div>
+      <div class="langkah"><span class="no">2</span><div class="lebar"><b>File ZIP update</b>
+        <div class="zona" id="pbZona"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-8 11-4-4h3V9h2v4h3l-4 4z"/></svg>Tarik file <b>ccare-farmasi-…-update.zip</b> ke sini atau <button id="pbPilih" class="tautan" type="button">pilih file</button><input type="file" id="pbFile" accept=".zip" hidden></div>
+        <div id="pbInfo" class="info" hidden><b id="pbVersi"></b><pre id="pbCatatan"></pre></div></div></div>
+      <div class="langkah"><span class="no">3</span><div class="lebar"><b>Pasang</b><small>File di folder ditimpa, lalu ekstensi dimuat ulang.</small></div><button id="pbPasang" type="button" disabled>Pasang pembaruan</button></div>
+      <p id="pbPesan" class="pesan"></p>
+      <details class="manual"><summary>Cara manual</summary><p class="ket">Ekstrak ZIP update ke folder induk (timpa semua file), lalu klik <button id="muatUlang" class="tautan" type="button">Muat ulang ekstensi</button>.</p></details>
+    </div>
+  </section>
+
+  <p class="hakcipta">© <img src="ikon/alvisya-labs.png" alt=""> Alvisya Labs by ArijalMuhammad</p>

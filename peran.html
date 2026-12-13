@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>CCare Klinik — Pilih profesi</title>
+<link rel="stylesheet" href="gaya.css">
+<style>@media (min-width:601px){body{width:auto;max-width:720px;margin:24px auto}}</style><!-- sama dengan body.tab sejak lukisan pertama: tanpa geser (Lighthouse CLS) -->
+</head>
+<body>
+<header>
+  <div class="logo"><img src="ikon/48.png" alt=""></div>
+  <div class="judul"><b>CCare Klinik</b><span>Pilih profesi Anda di komputer ini</span></div>
+</header>
+<main class="isi">
+  <div class="peran-grid" role="group" aria-label="Profesi">
+    <button class="peran" type="button" data-peran="farmasi" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 0 1 3.9 9.4l-4 4A5.5 5.5 0 1 1 .6 8.6l4-4A5.5 5.5 0 0 1 8.5 3Zm-2.5 4.9-4 4a3.5 3.5 0 0 0 5 5l4-4-5-5ZM17 11a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm-4 6.9V18a4 4 0 0 0 7.9 0Z"/></svg></span>
+      <b>Farmasi</b><small>Menunggu Obat, bunyi pasien baru, ceklis PIO, paraf pasien.</small>
+    </button>
+    <button class="peran" type="button" data-peran="perawat" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5v1a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5Zm-1 2.5V6H9.5v2H11v1.5h2V8h1.5V6H13V4.5h-2ZM4 21a8 8 0 0 1 16 0v1H4v-1Z"/></svg></span>
+      <b>Perawat</b><small>Pengkajian Ulang, login otomatis C-CARE &amp; PCare, rekap poli.</small>
+    </button>
+    <button class="peran" type="button" data-peran="fo" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v12h16V6H4Zm2 2h6v2H6V8Zm0 4h8v2H6v-2Zm10-4h2v6h-2V8Z"/></svg></span>
+      <b>Front Office</b><small>Pendaftaran + TTD General Consent di tablet.</small>
+    </button>
+    <button class="peran" type="button" data-peran="dokter" aria-pressed="false">
+      <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h2v2H7v5a3 3 0 0 0 6 0V4h-1V2h2a1 1 0 0 1 1 1v6a5 5 0 0 1-4 4.9V16a3 3 0 0 0 6 0v-1.2a3 3 0 1 1 2 0V16a5 5 0 0 1-10 0v-2.1A5 5 0 0 1 5 9V3a1 1 0 0 1 1-1Zm13 9a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg></span>
+      <b>Dokter</b><small>Semua poli: isi cepat, CPPT, surat, resep; MCU + interpretasi lab.</small>
+    </button>
+  </div>
+  <p class="catatan" id="ket">Profesi bisa diganti kapan saja dari menu ekstensi. Semua profesi bisa mengirim TTD pasien ke tablet; <b>General Consent hanya dari Front Office</b>.</p>
+  <div id="lanjut" hidden class="status hijau"><i></i><span id="lanjutTeks"></span></div>
+  <a href="pengaturan.html" target="_blank" class="tbl" style="margin-top:12px;color:var(--utama);text-decoration:none">Buka Pengaturan</a>
+</main>
+<p class="merek"><img src="ikon/alvisya-labs.png" alt="">Alvisya Labs by ArijalMuhammad</p>
+<script src="peran.js"></script>
+</body>
+</html>

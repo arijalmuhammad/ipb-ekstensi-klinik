@@ -1,0 +1,69 @@
+/* CCare Perawat — Pengkajian Ulang. Akar kelas: .ccp- */
+.ccp-box{border:1px solid #E2E8F0;border-radius:12px;background:#fff;margin:4px 0 10px;overflow:hidden;font-size:13px}
+.ccp-head{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#F1F5F9;border-bottom:1px solid #EEF2F6}
+.ccp-head b{font-size:12.5px;color:#0F172A;font-weight:700}
+.ccp-head .ccp-tag{font-size:10px;font-weight:600;color:#2F5597;background:#E8F0FE;border-radius:5px;padding:1px 6px}
+.ccp-head .ccp-count{margin-left:auto;font-size:11px;color:#586579}
+.ccp-search{display:block;width:100%;border:0;border-bottom:1px solid #EEF2F6;padding:8px 12px;font-size:13px;color:#0F172A;outline:none;background:#fff}
+.ccp-search::placeholder{color:#94A3B8}
+.ccp-acc{max-height:320px;overflow-y:auto}
+.ccp-cat{border-bottom:1px solid #F1F5F9}
+.ccp-cat:last-child{border-bottom:0}
+.ccp-cat-h{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;user-select:none}
+.ccp-cat-h:hover{background:#F2F2F7}
+.ccp-cat-h .nm{font-size:12px;font-weight:600;color:#33495C;flex:1}
+.ccp-cat-h .b{font-size:10.5px;font-weight:700;color:#fff;background:#2F5597;border-radius:999px;min-width:16px;height:16px;padding:0 5px;display:inline-flex;align-items:center;justify-content:center}
+.ccp-cat-h .chev{width:9px;height:9px;border-right:2px solid #94A3B8;border-bottom:2px solid #94A3B8;transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.ccp-cat.open .ccp-cat-h .chev{transform:rotate(45deg)}
+.ccp-cat-body{display:none;padding:2px 12px 10px}
+.ccp-cat.open .ccp-cat-body{display:flex;flex-wrap:wrap;gap:5px}
+.ccp-chip{font-size:12px;line-height:1.35;border:1px solid #E2E8F0;background:#fff;color:#33495C;border-radius:999px;padding:3px 11px;cursor:pointer;user-select:none;transition:background .1s,border-color .1s}
+.ccp-chip:hover{border-color:#2F5597;color:#2F5597}
+.ccp-chip.on{background:#2F5597;border-color:#2F5597;color:#fff}
+.ccp-chip.segera{border-color:#E3B9B9;color:#B91C1C}
+.ccp-chip.segera.on{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.ccp-empty{padding:10px 12px;color:#94A3B8;font-size:12px}
+/* baris aksi (tombol tarik riwayat, skala nyeri, saran diagnosa) */
+.ccp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.ccp-btn{font-size:12px;border:1px solid #2F5597;background:#fff;color:#2F5597;border-radius:7px;padding:5px 11px;cursor:pointer;font-weight:600}
+.ccp-btn:hover{background:#E8F0FE}
+.ccp-btn:disabled{opacity:.5;cursor:default}
+.ccp-note{font-size:11.5px;color:#2E7D32}
+.ccp-note.warn{color:#B45309}
+.ccp-nyeri{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.ccp-nyeri span{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #E2E8F0;border-radius:7px;font-size:12px;cursor:pointer;color:#33495C}
+.ccp-nyeri span:hover{border-color:#2F5597;color:#2F5597}
+.ccp-nyeri span.on{background:#2F5597;border-color:#2F5597;color:#fff}
+.ccp-hint{font-size:11px;color:#94A3B8;margin:0 0 6px}
+/* Diagnosa SDKI (cari seperti ICD-10) */
+.ccp-dx{margin:2px 0 8px}
+.ccp-dx-saran{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.ccp-dx-saran .lbl{font-size:11px;color:#586579}
+.ccp-dx-saranchip{font-size:12px;border:1px dashed #2F5597;background:#E8F0FE;color:#2F5597;border-radius:999px;padding:3px 9px;cursor:pointer;font-weight:600}
+.ccp-dx-saranchip:hover{background:#2F5597;color:#fff;border-style:solid}
+.ccp-dx-cari{position:relative}
+.ccp-dx-cari input{width:100%;border:1px solid #E2E8F0;border-radius:8px;padding:7px 10px;font-size:13px;color:#0F172A;outline:none}
+.ccp-dx-cari input:focus{border-color:#2F5597}
+.ccp-dx-cari input.isi{border-color:#2F5597;background:#E8F0FE}
+.ccp-dx-drop{position:absolute;left:0;right:0;top:100%;z-index:20;background:#fff;border:1px solid #E2E8F0;border-radius:8px;margin-top:3px;max-height:240px;overflow-y:auto;box-shadow:0 6px 18px rgba(15,23,42,.12);display:none}
+.ccp-dx-drop.show{display:block}
+.ccp-dx-opt{display:flex;gap:8px;align-items:baseline;padding:7px 10px;cursor:pointer;font-size:12.5px;border-bottom:1px solid #F1F5F9}
+.ccp-dx-opt:last-child{border-bottom:0}
+.ccp-dx-opt:hover,.ccp-dx-opt.aktif{background:#E8F0FE}
+.ccp-dx-opt .kode{font-weight:700;color:#2F5597;flex:none;font-variant-numeric:tabular-nums}
+.ccp-dx-opt .nama{color:#33495C}
+.ccp-dx-opt.terpilih{opacity:.45}
+.ccp-dx-kosong{padding:9px 10px;color:#94A3B8;font-size:12px}
+.ccp-dx-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ccp-dx-chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:#2F5597;color:#fff;border-radius:999px;padding:4px 6px 4px 11px;font-weight:600}
+.ccp-dx-chip .x{cursor:pointer;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.25);display:inline-flex;align-items:center;justify-content:center;font-size:12px;line-height:1}
+.ccp-dx-chip .x:hover{background:rgba(255,255,255,.45)}
+/* v0.7 — pengingat kelengkapan, TTV di luar ambang, favorit SDKI */
+.ccp-lengkap{display:block;margin:0 0 10px;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:600;line-height:1.4;border:1px solid #F0D58A;background:#FEF7E0;color:#8A4B06}
+.ccp-lengkap.lengkap{border-color:#BFE3BF;background:#EEF8EE;color:#2F6A16}
+.ccp-ttv-tinggi,.ccp-ttv-rendah{outline:2px solid #D97706!important;outline-offset:-1px;background-color:#FFF7E6!important}
+.ccp-ttv-rendah{outline-color:#2563EB!important;background-color:#EEF4FF!important}
+.ccp-kosong{outline:2px solid #DC2626!important;outline-offset:-1px;background-color:#FEF2F2!important;transition:outline-color .2s}
+.ccp-dx-fav .lbl{font-size:11px;color:#586579}
+.ccp-dx-saranchip.fav{border-style:solid;background:#fff}
+.ccp-dx-saranchip.fav:hover{background:#2F5597;color:#fff}

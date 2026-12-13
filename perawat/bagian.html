@@ -1,0 +1,196 @@
+<link rel="stylesheet" href="perawat/pengaturan.css">
+
+<!--NAV-->
+<nav class="tabs" role="tablist" aria-label="Bagian pengaturan">
+      <button role="tab" id="tb-umum" data-tab="umum" aria-controls="tab-umum">Perangkat</button>
+      <button role="tab" id="tb-pcare" data-tab="pcare" aria-controls="tab-pcare">Akun</button>
+      <button role="tab" id="tb-ccare" data-tab="ccare" aria-controls="tab-ccare">C-CARE</button>
+      <button role="tab" id="tb-printer" data-tab="printer" aria-controls="tab-printer">Cetak</button>
+      <button role="tab" id="tb-peringatan" data-tab="peringatan" aria-controls="tab-peringatan">Peringatan</button>
+      <button role="tab" id="tb-log" data-tab="log" aria-controls="tab-log">Log</button>
+      <button role="tab" id="tb-pembaruan" data-tab="pembaruan" aria-controls="tab-pembaruan">Pembaruan</button>
+      <button role="tab" id="tb-tentang" data-tab="tentang" aria-controls="tab-tentang">Tentang</button>
+    </nav>
+<!--ISI-->
+
+  <!-- ============ UMUM ============ -->
+  <section id="tab-umum" role="tabpanel" aria-labelledby="tb-umum" hidden>
+    <div class="kartu">
+      <div class="baris utama"><div class="t"><b>CCare Perawat aktif</b><span>Sama dengan sakelar di balon ekstensi (pintasan Alt+Shift+P). Mati = semua fitur berhenti tanpa muat ulang.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="perawatAktif"><span class="st"></span></label></div>
+      <div class="baris"><div class="t fld"><label for="nama">Nama Anda</label><span>Tampil di balon ekstensi (- Nama -).</span>
+        <input type="text" id="nama" data-k="nama" maxlength="60" placeholder="mis. Ns. Sinta"></div></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Cadangan pengaturan</h2><p>Simpan semua pengaturan ke berkas .csv untuk dipindah ke komputer lain. <b>Password tidak ikut.</b></p></div>
+      <div class="baris"><div class="aksi">
+        <button id="ekspor" class="kedua" type="button">Ekspor pengaturan (.csv)</button>
+        <button id="impor" class="kedua" type="button">Impor pengaturan…</button>
+        <input type="file" id="imporFile" accept=".csv,text/csv,.json" hidden>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- ============ C-CARE ============ -->
+  <section id="tab-ccare" role="tabpanel" aria-labelledby="tb-ccare" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Login C-CARE</h2><p>Untuk <b>c-care.ipb.ac.id</b>. Password disimpan di komputer ini saja — tidak ikut sinkron akun, ekspor, atau log.</p></div>
+      <div class="baris"><div class="t g2">
+        <div class="fld"><label for="ccUser">Username</label><input type="text" id="ccUser" data-k="ccareUser" autocomplete="off" placeholder="username C-CARE"></div>
+        <div class="fld"><label for="ccPass">Password</label><span class="pwwrap"><input type="password" id="ccPass" data-k="ccarePass" autocomplete="new-password" placeholder="password C-CARE"><button type="button" class="kedua lihat" data-untuk="ccPass">Lihat</button></span></div>
+      </div></div>
+      <div class="baris"><div class="t"><b>Login otomatis saat logout</b><span>Isi username &amp; password di halaman login lalu kembali ke halaman terakhir. Captcha (bila ada) tetap Anda isi.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="ccareAutoLogin"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Kirim otomatis</b><span>Tekan "Masuk" sendiri bila halaman login tanpa captcha. Batas 2 percobaan / 10 menit; berhenti bila password salah.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="ccareAutoSubmit"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Jaga sesi</b><span>Permintaan ringan ke C-CARE tiap <span class="ivTeks">4</span> menit selama tab terbuka (interval di tab PCare).</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="ccareCegahLogout"><span class="st"></span></label></div>
+      <div class="baris"><div class="aksi"><button type="button" class="kedua hapusKred" data-situs="ccare">Hapus kredensial C-CARE</button></div></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Fitur di C-CARE</h2></div>
+      <div class="baris"><div class="t"><b>Pengkajian Ulang</b><span>Cari Data Subjektif &amp; diagnosa SDKI, rencana/tindakan otomatis, IMT, skala nyeri, tarik riwayat.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="fiturPengkajian"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Daftar Poli</b><span>Tabel rapi (No &amp; Nama tetap di kiri, Aksi di kanan), balon identitas pasien, klik 2× baris = tandai "sudah dihitung", tombol cetak ke printer server. Info pasien hanya disimpan sementara (sesi browser, maks. 24 jam).</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="fiturDaftarPoli"><span class="st"></span></label></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Rekap UGD ke Google Sheet</h2><p>Tombol <b>Rekap UGD</b> di halaman Poli C-CARE membaca pasien selesai (Ruang Tindakan + pasien poli lain yang ditindak) lalu mengirimnya ke tab <b>REKAP PASIEN UGD</b>. Baris yang sudah ada tidak ditimpa. URL Web App klinik sudah terisi otomatis; cukup isi <b>kunci rekap</b> (REKAP_KEY dari Apps Script). Kunci disimpan di komputer ini saja.</p></div>
+      <div class="baris"><div class="t g2">
+        <div class="fld"><label for="rkUrl">URL Web App</label><input type="url" id="rkUrl" data-k="rekapUrl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></div>
+        <div class="fld"><label for="rkKunci">Kunci rekap</label><span class="pwwrap"><input type="password" id="rkKunci" data-k="rekapKunci" autocomplete="new-password" placeholder="REKAP_KEY"><button type="button" class="kedua lihat" data-untuk="rkKunci">Lihat</button></span></div>
+      </div></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Pengingat di Pengkajian Ulang</h2><p>Hanya pengingat — tidak pernah memblokir tombol Simpan.</p></div>
+      <div class="baris"><div class="t"><b>Cek kelengkapan</b><span>Baris "Belum diisi: …" di atas tab; isian kosong disorot saat Simpan ditekan.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="cekKelengkapan"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Penanda TTV di luar ambang</b><span>Isian TTV diberi warna (jingga = tinggi, biru = rendah).</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="ttvPenanda"><span class="st"></span></label></div>
+      <div class="ambang" id="ambang">
+        <div class="fld"><label>Suhu ≥ (°C)</label><input type="number" step="0.1" data-ambang="suhuTinggi"></div>
+        <div class="fld"><label>Suhu &lt; (°C)</label><input type="number" step="0.1" data-ambang="suhuRendah"></div>
+        <div class="fld"><label>Nadi &gt; (x/mnt)</label><input type="number" data-ambang="nadiTinggi"></div>
+        <div class="fld"><label>Nadi &lt; (x/mnt)</label><input type="number" data-ambang="nadiRendah"></div>
+        <div class="fld"><label>RR &gt; (x/mnt)</label><input type="number" data-ambang="rrTinggi"></div>
+        <div class="fld"><label>RR &lt; (x/mnt)</label><input type="number" data-ambang="rrRendah"></div>
+        <div class="fld"><label>SpO₂ &lt; (%)</label><input type="number" data-ambang="spo2Rendah"></div>
+        <div class="fld"><label>Sistole ≥ (mmHg)</label><input type="number" data-ambang="sisTinggi"></div>
+        <div class="fld"><label>Diastole ≥ (mmHg)</label><input type="number" data-ambang="diaTinggi"></div>
+        <div class="fld"><label>Sistole &lt; (mmHg)</label><input type="number" data-ambang="sisRendah"></div>
+        <div class="fld"><label>Diastole &lt; (mmHg)</label><input type="number" data-ambang="diaRendah"></div>
+        <div class="fld akhir"><button type="button" class="tautan" id="ambangBawaan">Kembalikan ambang bawaan</button></div>
+      </div>
+      <div class="baris"><div class="t"><b>Diagnosa SDKI favorit</b><span>Chip "Sering dipakai" (5 teratas) di atas pencarian diagnosa. Hitungan lokal, tanpa data pasien.</span></div>
+        <div class="baris-aksi"><button type="button" class="tautan" id="favReset">Reset hitungan</button><label class="sk"><input type="checkbox" role="switch" data-k="sdkiFavorit"><span class="st"></span></label></div></div>
+    </div>
+  </section>
+
+  <!-- ============ PCARE ============ -->
+  <section id="tab-pcare" role="tabpanel" aria-labelledby="tb-pcare" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Login PCare BPJS</h2><p>Untuk <b>pcarejkn.bpjs-kesehatan.go.id</b>. Password disimpan di komputer ini saja — pakai hanya di PC pribadi/klinik Anda.</p></div>
+      <div class="baris"><div class="t g2">
+        <div class="fld"><label for="pcUser">Username / Kode PPK</label><input type="text" id="pcUser" data-k="pcareUser" autocomplete="off" placeholder="username PCare"></div>
+        <div class="fld"><label for="pcPass">Password</label><span class="pwwrap"><input type="password" id="pcPass" data-k="pcarePass" autocomplete="new-password" placeholder="password PCare"><button type="button" class="kedua lihat" data-untuk="pcPass">Lihat</button></span></div>
+      </div></div>
+      <div class="baris"><div class="t"><b>Login otomatis saat logout</b><span>Isi username &amp; password, lalu kursor langsung ke kolom captcha — ketik captcha lalu Enter.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="pcareAutoLogin"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Kirim otomatis bila tanpa captcha</b><span>PCare biasanya memakai captcha, jadi opsi ini jarang berlaku. Captcha tidak pernah dilewati.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="pcareAutoSubmit"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Jaga sesi (cegah logout)</b><span>Permintaan ringan ke PCare tiap <span class="ivTeks">4</span> menit selama tab terbuka.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="pcareCegahLogout"><span class="st"></span></label></div>
+      <div class="baris"><div class="t"><b>Interval jaga sesi</b><span>Berlaku untuk C-CARE &amp; PCare.</span></div>
+        <select id="interval" data-k="sesiInterval" class="pendek">
+          <option value="2">2 menit</option><option value="3">3 menit</option><option value="4">4 menit</option><option value="5">5 menit</option>
+          <option value="6">6 menit</option><option value="8">8 menit</option><option value="10">10 menit</option>
+        </select></div>
+      <div class="baris"><div class="aksi"><button type="button" class="kedua hapusKred" data-situs="pcare">Hapus kredensial PCare</button></div></div>
+    </div>
+  </section>
+
+  <!-- ============ PERINGATAN ============ -->
+  <section id="tab-printer" role="tabpanel" aria-labelledby="tb-printer" hidden>
+    <iframe id="bingkaiPrinter" title="Pengaturan printer" src="cetak/pengaturan.html?tertanam=1" style="display:block;width:100%;min-height:900px;border:0;background:transparent"></iframe>
+  </section>
+
+  <section id="tab-peringatan" role="tabpanel" aria-labelledby="tb-peringatan" hidden>
+    <div class="kartu">
+      <div class="baris utama"><div class="t"><b>Hilangkan peringatan otomatis</b><span>Di C-CARE &amp; PCare: popup/modal, notifikasi, dan alert() yang teksnya cocok pola di bawah. Pesan galat/validasi (gagal, error, tidak valid, duplikat, wajib diisi, …) <b>tidak pernah</b> disembunyikan; tombol OK/Ya tidak pernah ditekan.</span></div>
+        <label class="sk"><input type="checkbox" role="switch" data-k="peringatanAktif"><span class="st"></span></label></div>
+      <div class="baris"><div class="t fld"><label for="pola">Pola peringatan (satu per baris)</label>
+        <span>Teks biasa atau regex. Contoh: <code>masa berlaku SIP</code></span>
+        <textarea id="pola" data-k="peringatanPola" rows="5" spellcheck="false" class="mono"></textarea>
+        <div class="aksi"><button type="button" class="tautan" id="polaBawaan">Kembalikan pola bawaan</button><span class="ket" id="polaJumlah"></span></div></div></div>
+      <div class="baris"><div class="t"><b>Disembunyikan hari ini</b><span>Jumlah peringatan yang ditutup otomatis (tanpa isi data pasien).</span></div><b class="angka" id="hitungHari">0</b></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Uji pola</h2><p>Tempel contoh teks peringatan untuk melihat apakah akan disembunyikan.</p></div>
+      <div class="baris"><div class="t fld"><textarea id="ujiTeks" rows="3" placeholder="mis. Segera PERBARUI data SIP dokter Anda"></textarea>
+        <div class="aksi"><button type="button" class="kedua" id="ujiBtn">Uji</button><span id="ujiHasil" class="ujihasil" role="status" aria-live="polite"></span></div></div></div>
+    </div>
+  </section>
+
+  <!-- ============ UPDATE ============ -->
+  <section id="tab-pembaruan" role="tabpanel" aria-labelledby="tb-pembaruan" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Perbarui dari server</h2><p>Satu klik: paket terbaru diambil dari server klinik, dicocokkan sidiknya, dipasang, lalu ekstensi dimuat ulang.</p></div>
+      <div class="baris">
+        <div class="t"><b>Versi terpasang</b><span id="svVersi">–</span></div>
+        <div class="aksi">
+          <button id="svCek" class="utama" type="button">Cek sekarang</button>
+          <button id="svPasang" class="utama" type="button" hidden>Pasang</button>
+        </div>
+      </div>
+      <p id="svKet" class="pesan" role="status" aria-live="polite"></p>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Update via ZIP</h2><p>Tarik <b>CCare-Klinik-data-x.y.z.zip</b> (isi templat: Data Subjektif, diagnosa SDKI, rencana &amp; tindakan) atau <b>CCare-Klinik-x.y.z.zip</b> (paket ekstensi). Selalu ada pratinjau sebelum dipasang.</p></div>
+      <div class="ki">
+        <div id="dz" class="dropzone" tabindex="0" role="button" aria-label="Tarik berkas update ke sini atau pilih berkas">
+          Tarik file <b>.csv</b> / <b>.zip</b> ke sini atau <u>pilih file</u>
+          <input type="file" id="mdFile" accept=".csv,.zip,text/csv,application/zip,.json" hidden>
+        </div>
+        <p id="mdPesan" class="pesan-isi" role="status" aria-live="polite" hidden></p>
+        <div id="pratinjau" class="pratinjau" hidden></div>
+      </div>
+      <div class="baris"><div class="t"><b>Data aktif</b><span id="mdStatus">memuat…</span></div>
+        <div class="aksi">
+          <button id="mdUnduh" class="kedua" type="button">Unduh data aktif</button>
+          <button id="mdPulihkan" class="kedua" type="button">Pulihkan versi sebelumnya</button>
+          <button id="mdReset" class="kedua" type="button">Kembalikan bawaan</button>
+        </div></div>
+      <div class="baris"><div class="t"><b>Cadangan</b><span id="mdCadangan">–</span></div></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Update kode ekstensi</h2><p>Ekstensi Chrome tidak bisa mengganti kodenya sendiri. Pakai <b>PASANG-UPDATE.bat</b> (cadangkan otomatis, cek kecocokan, timpa folder), lalu muat ulang.</p></div>
+      <div class="langkah"><span class="no">1</span><div class="langkah-isi"><b>Ekstrak Paket-Update-CCare-Klinik-x.y.z.zip</b><p>Hasilnya PASANG-UPDATE.bat dan CCare-Klinik-x.y.z.zip dalam satu folder (mis. di Unduhan). ZIP di dalamnya jangan diekstrak.</p></div></div>
+      <div class="langkah"><span class="no">2</span><div class="langkah-isi"><b>Klik dua kali PASANG-UPDATE.bat</b><p>Pertama kali: isi lokasi folder ekstensi yang sekarang dipakai (lihat chrome://extensions → Details → "Loaded from"), atau Enter untuk C:\AlvisyaLabs\Aplikasi Klinik IPB\c-care ekstensi. Lokasi diingat untuk update berikutnya.</p></div></div>
+      <div class="langkah"><span class="no">3</span><div class="langkah-isi"><b>Muat ulang ekstensi</b><p>Pengaturan, kredensial, dan data tetap (ID ekstensi tidak berubah).</p>
+        <button id="muatUlang" class="utama" type="button">Muat ulang ekstensi</button> <span class="ket">Terpasang: <b id="verTerpasang"></b></span></div></div>
+    </div>
+  </section>
+
+  <!-- ============ LOG ============ -->
+  <section id="tab-log" role="tabpanel" aria-labelledby="tb-log" hidden>
+    <div class="kartu">
+      <div class="kk kk-aksi"><div><h2>Log aktivitas &amp; galat</h2><p>Tanpa nama/data pasien dan tanpa password. Ada galat? Salin log lalu tempel ke percakapan.</p></div></div>
+      <div class="logbar"><span id="logJumlah" class="ket"></span>
+        <button id="logSalin" class="kedua" type="button">Salin log</button><button id="logHapus" class="kedua" type="button">Hapus log</button></div>
+      <div class="logtabel"><table><thead><tr><th class="c-w">Waktu</th><th class="c-j">Jenis</th><th class="c-s">Sumber</th><th>Keterangan</th><th class="c-v">Versi</th></tr></thead><tbody id="logIsi"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ============ TENTANG ============ -->
+  <section id="tab-tentang" role="tabpanel" aria-labelledby="tb-tentang" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>CCare Perawat <span id="verTentang"></span></h2><p>Bantu perawat di C-CARE Klinik IPB dan PCare BPJS. Hanya bekerja di akun &amp; komputer Anda. Data pasien hanya dikirim bila Anda menekan Rekap UGD, ke Google Sheet klinik yang URL-nya Anda isi.</p></div>
+      <div class="baris"><div class="t"><b>Pintasan keyboard</b><span>Alt+Shift+P nyalakan/matikan · Alt+Shift+O buka Pengaturan (ubah di chrome://extensions/shortcuts).</span></div></div>
+      <div class="baris"><div class="t"><b>Kontak</b><span>Alvisya Labs · alvisya.labs@gmail.com</span></div></div>
+    </div>
+    <div class="kartu">
+      <div class="kk"><h2>Catatan perubahan</h2></div>
+      <div id="changelog" class="changelog"></div>
+    </div>
+  </section>
+  <p class="hakcipta"><span>©</span><img src="ikon/alvisya-labs.png" alt=""><span>Alvisya Labs by ArijalMuhammad</span></p>

@@ -1,0 +1,48 @@
+v1.3.0 (3 Nov 2026) — Antrean terlama di atas, baru selesai tetap di bagian atas, ide dari CCare - Dokter
+- Menunggu Obat diurutkan menurut Tanggal Pemeriksaan (saat dokter menyimpan resep = resep masuk farmasi), terlama di atas.
+  Dulu memakai Tanggal Kunjungan: pasien yang datang lebih awal tetapi diperiksa lebih lambat bisa terdahulu.
+- Pasien yang baru selesai di farmasi tetap satu bagian dengan Menunggu Obat (tepat di bawahnya, hijau pucat, ✓ Selesai),
+  yang terakhir diselesaikan paling atas. Turun ke daftar biasa setelah 30 menit (Pengaturan → Pantau: 15 / 30 / 60 mnt / sampai akhir hari).
+  Tetap ada walau halaman dimuat ulang. Di balon kanan bawah (klik angka) muncul bagian "Baru selesai".
+- Klik judul kolom = urut manual; urutan otomatis tidak memaksa kembali sampai halaman dimuat ulang.
+- Dari CCare - Dokter:
+  - Ctrl+S = tombol Simpan pada tab yang sedang terbuka (Penerimaan / Pengkajian / PIO); validasi C-CARE tetap jalan.
+  - Status Kunjungan dipilihkan "Selesai" bila PIO sudah tersimpan dengan TTD pasien (Anda tetap menekan Simpan).
+  - Pasien baru: lonceng merah di kolom nama (tanpa tulisan BARU).
+  - Kunjungan batal (tanpa tombol Ubah) tidak dihitung.
+  - Tab Daftar Resep ditandai agar tidak "ditidurkan" Hemat Memori Chrome.
+  Semua bisa dimatikan di Pengaturan → Isi otomatis.
+
+v1.2.0 (2 Nov 2026) — Satuan otomatis, sakelar TTD, Log
+- Satuan pembagi dosis diisi dari bentuk sediaan (hanya yang masih "Pilih Satuan"): tablet → Tablet, kapsul → Kapsul,
+  sirup/suspensi → Sendok Obat, tetes → Tetes, salep/krim/gel → Oles, suppositoria → Suppos, puyer/sachet/racikan → Bungkus,
+  insulin pen → Pen. Obat diganti → satuan ikut (bila diisi ekstensi). Obat yang tidak dikenali → tertulis "pilih manual".
+- Tanda tangan: sakelar TTD petugas (akun yang masuk) dan TTD pasien (kotak paraf terbuka otomatis saat tab PIO dibuka).
+- Tab Log di Pengaturan: Salin log (siap tempel ke WhatsApp) & Hapus; saring Galat & peringatan. Tanpa nama pasien.
+- Kotak pasien baru tidak lagi keluar dari tepi layar; balon digeser sedikit ke dalam.
+
+v1.1.1 (2 Nov 2026) — Tab utama tidak terganggu + bunyi pilihan diperbaiki
+- C-CARE butuh ±1,5–2 dtk menyusun Daftar Resep (±340 KB). Dulu dicek tiap 3 dtk tanpa menunggu → server hampir selalu sibuk
+  dan halaman Anda ikut lambat. Sekarang:
+  - satu cek pada satu waktu; jeda dihitung SETELAH jawaban datang, minimal 2× waktu server;
+  - cek ditunda selama Anda sedang memakai halaman (klik/ketik/gulir, 5 dtk) dan dibatalkan saat Anda pindah/refresh halaman;
+  - permintaan berprioritas rendah; HTML dibaca di Web Worker, tidak lagi di thread utama;
+  - urutan & sorotan tabel di-cache (dulu dihitung ulang tiap baris setiap kali tabel digambar ulang).
+  Status di balon menampilkan waktu server, mis. "server 1,6 dtk".
+- Bunyi: pilihan di Pengaturan kini benar-benar dipakai; "Suara sendiri" diperbaiki
+  (dokumen pemutar tidak bisa membaca penyimpanan — data kini dikirim langsung).
+
+v1.1.0 (2 Nov 2026) — Pengaturan, bunyi pilihan, balon ringkas
+- Ikon baru (kapsul, tema AwanMedis); balon ekstensi seperti Scan Jasa: sakelar Aktif/Mati + roda gigi Pengaturan.
+- Pengaturan: Pantau · Bunyi · Isi otomatis · Pembaruan ZIP.
+- Refresh latar 2–3 detik (bawaan 3 dtk; bisa 2/5/10/30). Pewaktu tetap jalan saat tab di belakang;
+  bila beberapa tab terbuka, hanya satu yang mengecek (hemat beban server C-CARE).
+- Notifikasi: klik / "Buka tab baru" membuka pasien di tab baru.
+- 12 bunyi buatan sendiri (6 unik + 6 gaya meme), volume, diulang 1–3×, dan "Suara sendiri" (unggah MP3/WAV).
+- Balon kanan bawah diperkecil: angka Menunggu + titik status + tombol cek. Klik angka = daftar pasien (buka tab baru).
+  Klik ikon = ciutkan jadi ikon saja. Di halaman pasien: ringkasan Kaji · PIO · TTD, rincian bila diklik.
+- Hak cipta: Alvisya Labs by ArijalMuhammad.
+
+v1.0.0 (2 Nov 2026) — rilis pertama
+- Menunggu Obat di atas, pasien baru masuk tabel tanpa reload + bunyi + notifikasi.
+- Ceklis Pengkajian Resep & PIO, petugas = akun aktif, No. HP per No. RM, pengaman alergi.

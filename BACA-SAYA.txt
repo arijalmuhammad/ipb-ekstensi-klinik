@@ -1,0 +1,20 @@
+CCare Klinik v1.0.0 — Alvisya Labs
+
+Satu ekstensi Chrome untuk Klinik IPB: Farmasi, Perawat, Front Office, Dokter (MCU).
+Pegawai memilih profesinya sendiri saat pertama membuka ikon ekstensi.
+
+PASANG PERTAMA
+1. Ekstrak CCare-Klinik-x.y.z.zip ke folder tetap (mis. C:\AlvisyaLabs\Aplikasi Klinik IPB\c-care ekstensi).
+   Bila sebelumnya memakai CCare Perawat: pakai folder CCare Perawat yang sama (pengaturan tetap).
+2. chrome://extensions → Mode pengembang → Muat yang belum dibuka → pilih folder itu.
+3. Klik ikon CCare Klinik → pilih profesi.
+
+UPDATE
+Ekstrak Paket-Update-CCare-Klinik-x.y.z.zip → klik PASANG-UPDATE.bat → Pengaturan Perawat → Update → Muat ulang ekstensi
+(atau chrome://extensions → Muat ulang).
+
+TABLET TTD
+1. Pasang CCare-TTD-x.y.apk di tablet.
+2. Ikon ekstensi → Tablet TTD → Salin tautan → kirim ke tablet → aplikasi CCare TTD → Relay & token → tempel.
+3. Di tablet: Login C-CARE (sekali), lalu Mulai.
+4. Di PC: tombol "Kirim ke tablet" muncul di bawah setiap kotak tanda tangan. Simpan isian form dulu sebelum mengirim.

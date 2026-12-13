@@ -1,0 +1,93 @@
+/* Khusus perawat. Tata letak dan token bersama ada di ../ui/pengaturan.css */
+@import url("../ui/pengaturan.css");
+
+/* CCare Dokter — selaras CCare Farmasi */
+.judul img{width:32px;height:32px;border-radius:8px}
+.bunyi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;padding:0 20px 16px}
+.bunyi-grid h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--teks-2);font-weight:600}
+.snd{display:flex;align-items:center;gap:8px;border:1px solid var(--garis);border-radius:10px;padding:8px 8px 8px 10px;background:var(--putih);cursor:pointer;margin:0;color:var(--teks)}
+.snd:hover{border-color:var(--utama)}
+.snd input[type=radio]{accent-color:var(--utama);margin:0;width:16px;height:16px;flex:none}
+.snd .nm{flex:1;min-width:0}.snd .nm b{display:block;font-size:14px}.snd .nm small{display:block;font-size:12px;color:var(--teks-2);font-weight:400}
+.snd:has(input:checked){border-color:var(--utama);background:var(--utama-tipis)}
+.snd:has(input:disabled){opacity:.6}
+.putar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--garis);background:var(--putih);color:var(--utama);padding:0;flex:none}
+.putar:hover{border-color:var(--utama)}.putar svg{width:16px;height:16px}
+.vol{display:flex;align-items:center;gap:10px}
+.vol input[type=range]{width:180px;accent-color:var(--utama);padding:0;background:none;border:0}
+.vol output{min-width:38px;font-variant-numeric:tabular-nums;color:var(--teks-2)}
+.baris .seg2{flex:none}
+@media (max-width:640px){.tabs{justify-content:flex-start;gap:2px 0}.tabs button{padding:8px 8px}.baris .seg2{order:3;flex-basis:100%;display:flex}.baris .seg2 button{flex:1;padding:8px 4px}.vol{order:3;flex-basis:100%}.vol input[type=range]{flex:1;width:auto}}
+/* Periksa di C-CARE */
+.periksa{list-style:none;margin:0;padding:0}
+.periksa li{display:grid;grid-template-columns:18px 1fr auto;gap:4px 10px;align-items:start;padding:10px 20px;border-top:1px solid var(--pemisah);font-size:14px}
+.periksa li svg{width:18px;height:18px;margin-top:1px}
+.periksa li b{font-weight:600}.periksa li span{grid-column:2/4;color:var(--teks-2);font-size:13px}
+.periksa li em{font-style:normal;font-size:13px;font-weight:600}
+.periksa li.p-ok svg,.periksa li.p-ok em{color:var(--hijau);fill:var(--hijau)}.periksa li.p-awas svg,.periksa li.p-awas em{color:var(--kuning);fill:var(--kuning)}
+.periksa li.p-galat svg,.periksa li.p-galat em{color:var(--merah);fill:var(--merah)}.periksa li.p-info svg,.periksa li.p-info em{color:var(--teks-2);fill:var(--teks-2)}
+/* ICD-10 favorit 1–10 */
+.icd-atur{padding:0 20px 16px}
+.icd-atur ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.icd-atur li{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) 32px 32px 32px;gap:6px;align-items:center}
+.icd-atur .no{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:var(--isian);color:var(--teks-2);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.icd-atur li.ada .no{background:var(--utama);color:#fff}
+.icd-atur input{width:100%;height:36px;border:1px solid var(--garis);border-radius:8px;background:var(--isian);padding:0 10px;font:inherit;font-size:14px;color:var(--teks)}
+.icd-atur li.ada input{background:#fff;font-weight:600}
+.icd-atur .ib{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--garis);border-radius:8px;background:#fff;color:var(--teks-2);cursor:pointer;padding:0}
+.icd-atur .ib svg{width:16px;height:16px;fill:currentColor}.icd-atur .ib:disabled{opacity:.35;cursor:default}
+.icd-hasil{position:absolute;left:34px;right:108px;top:40px;z-index:20;margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--garis);border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.16);max-height:260px;overflow:auto}
+.icd-hasil button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:6px;font:inherit;font-size:13px;color:var(--teks);cursor:pointer}
+.icd-hasil button:hover,.icd-hasil button:focus-visible{background:var(--isian);outline:none}.icd-hasil .k{color:var(--teks-2);padding:8px;font-size:13px}
+.icd-aksi{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px}.icd-aksi span{margin-right:auto;color:var(--teks-2);font-size:13px}
+@media (max-width:720px){.icd-atur ol{grid-template-columns:1fr}}
+/* ---- Tab Update: langkah bernomor + dropzone ---- */
+.langkah{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--pemisah)}
+.langkah:last-child{border-bottom:0}
+.langkah .no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--utama);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.langkah-isi{flex:1;min-width:0}
+.langkah-isi h2{margin:2px 0 4px;font-size:15px}
+.langkah-isi p{margin:0 0 10px;color:var(--teks-2);font-size:13px}
+.dropzone{border:2px dashed var(--garis);border-radius:12px;padding:22px 16px;text-align:center;color:var(--teks-2);font-size:14px;background:var(--isian);cursor:pointer;transition:border-color .15s,background .15s}
+.dropzone:hover,.dropzone:focus-visible{border-color:var(--utama);outline:none}
+.dropzone.seret{border-color:var(--utama);background:var(--utama-tipis);color:var(--teks)}
+.dropzone b{color:var(--teks)}
+.dropzone u{color:var(--utama);cursor:pointer}
+/* ---- PCare: input password + tombol lihat ---- */
+.pwwrap{display:flex;gap:8px;align-items:center}
+.pwwrap input{flex:1}
+.pwwrap .kedua{flex:none;white-space:nowrap}
+/* ===== CCare Perawat v0.7 ===== */
+.logo-kotak{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--utama);overflow:hidden;flex:none}
+.logo-kotak img{width:32px;height:32px;border-radius:0}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;background:var(--isian);border:1px solid var(--pemisah);border-radius:5px;padding:0 4px}
+textarea.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;resize:vertical;overflow:auto;min-height:110px}
+#ujiTeks{resize:vertical;overflow:auto;min-height:70px}
+select.pendek{width:auto;min-width:130px;flex:none}
+.angka{font-size:22px;font-variant-numeric:tabular-nums;color:var(--utama)}
+.ambang{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px 12px;padding:4px 20px 16px 20px;border-top:1px solid var(--pemisah);padding-top:14px}
+.ambang input{text-align:right;font-variant-numeric:tabular-nums}
+.ambang .akhir{align-self:end;padding-bottom:8px}
+.ujihasil{font-size:14px;font-weight:600;color:var(--teks-2)}
+.ujihasil.kena{color:var(--hijau)}.ujihasil.lindung{color:var(--kuning)}
+.pesan-isi{margin:0;padding:10px 12px;border-radius:10px;background:var(--isian);border:1px solid var(--garis);font-size:14px}
+.pesan-isi.ok{background:color-mix(in srgb,var(--hijau) 10%,var(--putih));border-color:color-mix(in srgb,var(--hijau) 35%,var(--garis));color:var(--teks)}
+.pesan-isi.galat{background:color-mix(in srgb,var(--merah) 8%,var(--putih));border-color:color-mix(in srgb,var(--merah) 40%,var(--garis));color:var(--merah);font-weight:600}
+.pratinjau{border:1px solid var(--utama);border-radius:12px;padding:14px 16px;background:var(--utama-tipis);display:grid;gap:10px}
+.pratinjau h3{margin:0;font-size:15px}
+.pratinjau dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14px}
+.pratinjau dt{color:var(--teks-2);font-weight:600}.pratinjau dd{margin:0;min-width:0;word-break:break-word}
+.pratinjau .t{color:var(--hijau);font-weight:700}.pratinjau .u{color:var(--kuning);font-weight:700}.pratinjau .h{color:var(--merah);font-weight:700}
+.pratinjau p{margin:0}
+.lencana{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--isian);color:var(--teks-2);border:1px solid var(--garis)}
+.lencana.ok{color:var(--hijau);border-color:color-mix(in srgb,var(--hijau) 40%,var(--garis))}
+.lencana.awas{color:var(--kuning);border-color:color-mix(in srgb,var(--kuning) 40%,var(--garis))}
+.lencana.galat{color:var(--merah);border-color:color-mix(in srgb,var(--merah) 40%,var(--garis))}
+.cek{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--teks)}
+.cek input{width:16px;height:16px;accent-color:var(--utama)}
+.kartu>.langkah{padding:14px 20px;border-top:1px solid var(--pemisah);border-bottom:0}
+.langkah-isi>b{display:block;font-size:15px;margin:2px 0 2px}
+.changelog{padding:0 20px 16px;font-size:14px}
+.changelog h3{font-size:15px;margin:14px 0 4px}.changelog h3:first-child{margin-top:0}
+.changelog ul{margin:0;padding-left:20px;color:var(--teks-2)}.changelog li{margin:2px 0}.changelog p{margin:4px 0;color:var(--teks-2)}
+@media (max-width:640px){.ambang{padding-left:16px;padding-right:16px}.pratinjau dl{grid-template-columns:1fr}}

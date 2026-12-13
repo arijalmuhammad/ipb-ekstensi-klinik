@@ -1,0 +1,54 @@
+CETAK KLINIK - Unit Kesehatan IPB
+=================================
+Tiga peran komputer:
+  POS CETAK            = komputer yang dicolok printer. Menerima surat dan mencetaknya sendiri.
+  KOMPUTER PENGIRIM    = komputer mana pun. Mengirim surat ke Pos Cetak lewat internet.
+  PRINTER KOMPUTER INI = printer yang dicolok langsung ke komputer yang sedang dipakai.
+Semua pengaturan ada di ekstensi CCare Klinik: Pengaturan > tab Printer.
+
+1. PASANG EKSTENSI (semua komputer)
+   Unduh paket dari https://cetak.unitkesehatan.workers.dev, ekstrak, klik 2x PASANG-UPDATE.bat.
+
+2. CETAK SURAT C-CARE
+   C-CARE > Poli > tombol printer hijau di kolom Aksi > pilih Jenis surat
+   (Keterangan Sakit / Sehat / Berobat / Kematian) > isi bila diminta > "Cetak ke":
+   - "Printer komputer ini": jendela cetak langsung terbuka, tanpa unduh.
+   - Nama lokasi (mis. Poli 1): surat dikirim ke Pos Cetak lokasi itu.
+   Popup bisa ditinggal; hasilnya tampil di pojok layar.
+
+3. JADIKAN POS CETAK (sekali, di komputer yang dicolok printer)
+   a. Pastikan printernya sudah terpasang dan bisa mencetak halaman uji Windows.
+   b. tab Printer > baris lokasinya > "Jadikan Pos Cetak di sini".
+   c. Klik 2x PASANG-POS-CETAK.bat yang terunduh. SELESAI.
+   Jendela Pos Cetak terbuka sendiri setiap Windows menyala dan mencetak ke printer utama
+   Windows, tanpa jendela cetak. Jendela itu tidak punya tombol: biarkan terbuka (boleh
+   dikecilkan). Bila tertutup, ia terbuka lagi sendiri dalam 15 detik.
+   Status "Mati" di tabel? Komputer Pos-nya mati/tidur, atau dipasang sebelum versi 2.3:
+   di komputer itu klik "Pasang ulang" lalu jalankan PASANG-POS-CETAK.bat.
+   Lihat kartu "Komputer ini" di tab Printer untuk peran komputer yang sedang dipakai.
+   SALAH PASANG / PINDAH / TUKAR:
+   - Pindah ke komputer lain: di komputer BARU, tab Printer > "Pindahkan Pos ke sini".
+     Komputer lama otomatis berhenti; di ekstensinya klik "Bersihkan komputer ini".
+   - Komputer ini bukan seharusnya Pos: kartu "Komputer ini" > "Berhenti jadi Pos Cetak",
+     lalu klik 2x LEPAS-POS-CETAK.bat yang terunduh.
+   - Tukar lokasi (komputer ini Pos Poli 1, harusnya Poli 3): kartu "Komputer ini" >
+     pilih Poli 3 > "Jadikan Pos Cetak". Pos Poli 1 dilepas otomatis.
+
+4. CETAK DOKUMEN APA PUN LEWAT Ctrl+P (sekali per komputer pengirim)
+   a. tab Printer > "Pasang Ctrl+P di komputer ini".
+   b. Klik 2x PASANG-CTRL-P.bat yang terunduh, pilih Yes. SELESAI.
+   c. Sejak itu: Ctrl+P di Word, Excel, PDF, dll. > pilih "Kirim ke Poli 1" (contoh) > Cetak.
+      Ikon kecil di pojok kanan bawah memberi tahu "Terkirim ke Poli 1".
+   Tidak perlu satu Wi-Fi dengan printernya. Maks. 10 MB per dokumen.
+   Lokasi bertambah atau berkurang? Jalankan PASANG-CTRL-P.bat lagi.
+
+5. PENGELOLA (tab Printer)
+   - Tambah atau hapus lokasi (mis. Ruang Tindakan, Poli 1, Poli 3).
+   - "Uji cetak" mengirim satu halaman ke Pos Cetak lokasi itu.
+   - Kunci pengelola dibutuhkan untuk menambah/menghapus lokasi dan menjadikan Pos Cetak.
+
+Catatan
+- Pos Cetak mati? Surat menunggu 15 menit dan tercetak begitu Pos Cetak menyala.
+- Surat tidak keluar padahal Pos Cetak "Siap"? Cek printer utama Windows di komputer itu
+  (Pengaturan > Printer), lalu jalankan PASANG-POS-CETAK.bat lagi.
+- Lepas Pos Cetak dari sebuah komputer: jalankan  PASANG-POS-CETAK.bat hapus  dari Command Prompt.

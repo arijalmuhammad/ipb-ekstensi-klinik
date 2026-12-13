@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengaturan Pos Cetak · CCare Klinik</title>
+<link rel="stylesheet" href="pengaturan.css">
+
+</head>
+<body>
+<header class="kepala"><div class="in"><div class="judul"><h1>Pengaturan Pos Cetak</h1><span class="versi" id="versi"></span></div>
+<nav class="tabs" role="tablist" aria-label="Bagian pengaturan">
+      <button role="tab" data-tab="pantau" aria-controls="tab-pantau">Perangkat</button>
+      <button role="tab" data-tab="server" aria-controls="tab-server">Akun</button>
+      <button role="tab" data-tab="ccare" aria-controls="tab-ccare">C-CARE</button>
+      <button role="tab" data-tab="printer" aria-controls="tab-printer">Cetak</button>
+      <button role="tab" data-tab="pembaruan" aria-controls="tab-pembaruan">Pembaruan</button>
+    </nav>
+</div></header>
+<main>
+
+
+  <!-- ============ PERANGKAT ============ -->
+  <section id="tab-pantau" role="tabpanel" hidden>
+    <div class="kartu sini" data-peran="memuat">
+      <div class="kk"><h2 id="hSini">Komputer ini</h2><p>Pos Cetak = komputer yang dicolok printer dan mencetak sendiri. Komputer pengirim = komputer mana pun, kirim lewat popup C-CARE atau Ctrl+P.</p></div>
+      <div class="peran-sini">
+        <div class="ikon-peran" aria-hidden="true"></div>
+        <div class="teks-peran">
+          <p class="alis-peran">Peran sekarang</p>
+          <p class="judul-peran" id="siniJudul">Memuat…</p>
+          <p class="redup" id="siniKet"></p>
+        </div>
+        <div class="aksi-peran" id="siniAksi"></div>
+      </div>
+      <p class="galat" id="gSini" role="alert"></p>
+      <p class="hasil" id="hSiniHasil" aria-live="polite"></p>
+    </div>
+
+    <div class="kartu">
+      <div class="kk"><h2>Pos Cetak tiap lokasi</h2><p>Satu lokasi = satu Pos Cetak. Mengatur atau memindah Pos selalu dari komputer yang akan menjadi Pos. Pos lama otomatis berhenti. <span class="redup" id="segar"></span></p></div>
+      <div class="tabel-bungkus">
+        <table>
+          <thead><tr><th class="no">No</th><th>Lokasi</th><th>Pos Cetak</th><th>Terakhir aktif</th><th>Komputer ini</th><th class="aksi">Aksi</th></tr></thead>
+          <tbody id="daftar"><tr><td colspan="6" class="redup">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="tambah">
+        <input id="nb" maxlength="80" placeholder="Nama lokasi baru, mis. Ruang Tindakan" aria-label="Nama lokasi baru">
+        <button class="tbt" id="tb" type="button">Tambah lokasi</button>
+      </div>
+      <p class="galat" id="gLokasi" role="alert"></p>
+      <p class="hasil" id="hPasang" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ============ AKUN ============ -->
+  <section id="tab-server" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Pengelola</h2><p>Dipakai untuk menambah atau menghapus lokasi dan menjadikan komputer ini Pos Cetak.</p></div>
+      <table class="kv">
+        <tr><th>Alamat server</th><td><code id="alamat"></code></td><td class="aksi"><span id="koneksi" class="lencana">…</span></td></tr>
+        <tr><th>Kunci cetak klinik</th><td>Tertanam di ekstensi, sama di semua komputer</td><td></td></tr>
+        <tr><th><label for="kp">Kunci pengelola</label></th><td colspan="2"><input id="kp" autocomplete="off" spellcheck="false" aria-describedby="kpKet"><span class="redup" id="kpKet">Kunci pertama yang diketik setelah server disetel ulang menjadi kunci yang sah.</span></td></tr>
+        <tr><th>PANDUAN.txt</th><td>Panduan singkat untuk staf</td><td class="aksi"><button class="tbt kedua kecil" id="unduhPanduan" type="button">Simpan</button></td></tr>
+      </table>
+      <div class="tbl"><button class="tbt kedua" id="cek" type="button">Cek koneksi</button></div>
+    </div>
+  </section>
+
+  <!-- ============ C-CARE ============ -->
+  <section id="tab-ccare" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Tujuan bawaan popup C-CARE</h2></div>
+      <div class="baris"><div class="t"><b>Tujuan bawaan</b><span>Terpilih otomatis saat mencetak surat sakit, sehat, berobat, atau kematian dari komputer ini. Tetap bisa diganti di popup.</span></div>
+        <select id="bawaan" aria-label="Tujuan bawaan"></select></div>
+      <p class="hasil" id="hKomp" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ============ CETAK ============ -->
+  <section id="tab-printer" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Ctrl+P di komputer ini</h2><p>Word, Excel, PDF, dan program apa pun mendapat printer “Kirim ke &lt;lokasi&gt;” untuk semua lokasi. Cetakan dikirim lewat internet ke Pos Cetak lokasi itu — tidak perlu satu Wi-Fi. Maks. 10 MB per dokumen. Sudah pernah dipasang? Pasang lagi sekali agar ikut diperbarui.</p></div>
+      <div class="ctrlp"><button class="tbt" id="ctrlp" type="button">Pasang Ctrl+P di komputer ini</button></div>
+      <p class="hasil" id="hCtrl" aria-live="polite"></p>
+    </div>
+
+    <div class="kartu">
+      <div class="kk"><h2>Kirim berkas PDF</h2><p>Cadangan untuk komputer yang belum dipasang Ctrl+P. Simpan dokumen sebagai PDF lebih dulu.</p></div>
+      <div class="baris"><div class="t"><b>Berkas PDF</b><span>Pilih berkas yang akan dicetak</span></div>
+        <input id="berkas" type="file" accept="application/pdf,.pdf" aria-label="Berkas PDF"></div>
+      <div class="baris"><div class="t"><b>Kirim ke</b><span>Pos Cetak tujuan</span></div>
+        <span class="aksi"><select id="tujuanDok" aria-label="Kirim ke"></select><button class="tbt" id="kirimDok" type="button">Kirim ke printer</button></span></div>
+      <p class="galat" id="gDok" role="alert"></p>
+      <p class="hasil" id="hDokHasil" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ============ PEMBARUAN ============ -->
+  <section id="tab-pembaruan" role="tabpanel" hidden>
+    <div class="kartu">
+      <div class="kk"><h2>Perbarui dari server</h2><p>Satu klik: paket terbaru diambil dari server klinik, dicocokkan sidiknya, dipasang, lalu ekstensi dimuat ulang.</p></div>
+      <div class="baris">
+        <div class="t"><b>Versi terpasang</b><span id="svVersi">–</span></div>
+        <div class="aksi">
+          <button id="svCek" class="utama" type="button">Cek sekarang</button>
+          <button id="svPasang" class="utama" type="button" hidden>Pasang</button>
+        </div>
+      </div>
+      <p id="svKet" class="pesan" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <p class="kaki">Alvisya Labs · CCare Klinik</p>
+
+</main>
+<script src="../ui/tab.js"></script>
+<script src="pengaturan.js"></script>
+<script src="../farmasi/perbarui.js"></script>
+<script src="../dokter/update-server.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>CCare Farmasi</title>
+<style>
+  @font-face{font-family:Inter;src:url(../ui/inter.woff2) format("woff2");font-weight:400 700}
+  :root{--utama:#2F5597;--kanvas:#F2F2F7;--isian:#F1F5F9;--garis:rgba(15,23,42,.08);--teks:#0F172A;--teks-2:#586579;--merah:#B91C1C;--putih:#fff}
+  
+  *{box-sizing:border-box}
+  body{margin:0;width:340px;background:var(--kanvas);color:var(--teks);font:14px/20px Inter,system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+  svg{width:18px;height:18px;fill:currentColor;flex:none}
+  button{font:inherit;cursor:pointer;white-space:nowrap}
+  button:focus-visible{outline:2px solid var(--utama);outline-offset:2px}
+  header{display:flex;align-items:center;gap:8px;padding:12px 12px 10px}
+  header img{width:32px;height:32px;border-radius:10px}
+  .judul{min-width:0;flex:1}
+  .judul b{display:block;font-size:16px;line-height:1.2;white-space:nowrap}
+  .judul span{display:block;font-size:12px;color:var(--teks-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .af{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 8px;border:1px solid var(--garis);border-radius:10px;background:var(--putih);color:var(--teks);font-size:13px;font-weight:600}
+  .af .trek{position:relative;width:28px;height:16px;border-radius:10px;background:#94A3B8;transition:background .15s;flex:none}
+  .af .trek i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+  .af[aria-checked=true] .trek{background:var(--utama)}.af[aria-checked=true] .trek i{transform:translateX(12px)}
+  .af[aria-checked=false]{color:var(--teks-2);background:var(--isian)}
+  .af .t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.af small{font-size:11px;font-weight:400;color:var(--teks-2)}
+  .ikonbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--garis);background:var(--putih);color:var(--teks-2);padding:0}
+  .ikonbtn:hover{color:var(--utama)}
+  .status{margin:0 12px;padding:6px 10px;border:1px solid var(--garis);border-radius:10px;background:var(--putih);font-size:12.5px;color:var(--teks-2);display:flex;align-items:center;gap:6px}
+  .status b{color:var(--merah);font-variant-numeric:tabular-nums}
+  .status i{width:8px;height:8px;border-radius:50%;background:#94A3B8;flex:none}
+  .status i.ok{background:#2E7D32}
+  footer{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px 10px;font-size:11px;color:var(--teks-2)}
+  footer img{width:14px;height:14px;border-radius:3px}
+</style>
+</head>
+<body>
+<header>
+  <img src="ikon/48.png" alt="">
+  <div class="judul"><b>CCare Farmasi</b><span id="sub">Pemberian Obat</span></div>
+  <button class="af" id="sakelar" role="switch" aria-checked="true" title="Menyalakan/mematikan semua fitur: urutan Menunggu Obat, pasien baru + bunyi, ceklis Pengkajian & PIO">
+    <span class="trek" aria-hidden="true"><i></i></span><span class="t"><small>Farmasi</small><span id="teks">Aktif</span></span>
+  </button>
+  <button class="ikonbtn" id="atur" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+</header>
+<div class="status" id="status"><i id="titik"></i><span id="statusTeks">…</span></div>
+<footer><span>©</span><img src="ikon/alvisya-labs.png" alt=""><span>Alvisya Labs by ArijalMuhammad</span></footer>
+<script src="popup.js"></script>
+<script src="../peran-tautan.js"></script>
+</body>
+</html>

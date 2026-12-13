@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "CCare Klinik",
+  "short_name": "CCare Klinik",
+  "version": "3.8.10",
+  "description": "CCare Klinik IPB: satu ekstensi untuk Farmasi, Perawat, Front Office, dan Dokter + kirim tanda tangan pasien ke tablet. Pegawai memilih profesinya sendiri.",
+  "author": "Alvisya Labs",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAni4vq38hddxwm/CBNLAFc5iA6pwilHFk2OMYxuhgzm7euMy8irFkuUV9F7wONJmnbP87XAKIRtCTfynZ6agWWc4QYeChft6ps5KTL2AgzhnNVKAjTqxTLOShHHi/WSD1aMl3cfCL+yuTOVfNnc12p9VXpNflPR2MIfIWuZdPC1MXT+N+i/ZZ3lVRx1SyYHb4NFqaiQGgDPMnCoiU8hXtzY3+rHKhf2lX34MB1S5E0jlr+fMsMjXJef2GXdWY4ronfOXZMkAxH1T98fLxhb5mi4fYjNAe3ciIBp0SYuVNO5GdCuUi1/e7qgBxALixzNkvsTcbhQfWtVadGJcaGIW+sQIDAQAB",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "storage",
+    "scripting",
+    "tabs",
+    "notifications",
+    "alarms",
+    "offscreen",
+    "tabGroups",
+    "management"
+  ],
+  "host_permissions": [
+    "https://c-care.ipb.ac.id/*",
+    "https://pcarejkn.bpjs-kesehatan.go.id/*",
+    "https://cetak.unitkesehatan.workers.dev/*",
+    "https://script.google.com/*",
+    "https://script.googleusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "latar.js"
+  },
+  "action": {
+    "default_title": "CCare Klinik",
+    "default_popup": "peran.html",
+    "default_icon": {
+      "16": "ikon/16.png",
+      "32": "ikon/32.png",
+      "48": "ikon/48.png"
+    }
+  },
+  "icons": {
+    "16": "ikon/16.png",
+    "32": "ikon/32.png",
+    "48": "ikon/48.png",
+    "128": "ikon/128.png"
+  },
+  "options_page": "pengaturan.html",
+  "commands": {
+    "alih-aktif": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Nyalakan/matikan bantuan Perawat"
+    },
+    "buka-pengaturan": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Buka Pengaturan CCare Klinik"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "ikon/48.png",
+        "ikon/32.png",
+        "farmasi/ikon/48.png",
+        "farmasi/ikon/32.png"
+      ],
+      "matches": [
+        "https://c-care.ipb.ac.id/*"
+      ]
+    }
+  ]
+}

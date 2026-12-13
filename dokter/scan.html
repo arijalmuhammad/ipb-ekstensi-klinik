@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Scan jasa harian — CCare Klinik</title>
+<style>
+  @font-face{font-family:Inter;src:url(../ui/inter.woff2) format("woff2");font-weight:400 700}
+  :root{--utama:#2F5597;--utama-tipis:#E8F0FE;--kanvas:#F2F2F7;--isian:#F1F5F9;--garis:rgba(15,23,42,.08);--pemisah:rgba(15,23,42,.06);--teks:#0F172A;--teks-2:#586579;--merah:#B91C1C;--kuning:#B45309;--hijau:#2E7D32;--putih:#fff}
+  
+  *{box-sizing:border-box}
+  body{margin:0;width:380px;background:var(--kanvas);color:var(--teks);font:14px/20px Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+  svg{width:18px;height:18px;fill:currentColor;flex:none}
+  [hidden]{display:none!important}
+  button{font:inherit;cursor:pointer;white-space:nowrap}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--utama);outline-offset:2px}
+
+  /* kepala */
+  header{display:flex;align-items:center;gap:8px;padding:12px}
+  header img{width:28px;height:28px;border-radius:10px}
+  .judul{min-width:0}
+  .judul b{display:block;font-size:16px;line-height:1.2}
+  .judul span{display:block;font-size:12px;color:var(--teks-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .af{margin-left:auto;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 8px;border:1px solid var(--garis);border-radius:10px;background:var(--putih);color:var(--teks);font-size:13px;font-weight:600}
+  .af .trek{position:relative;width:28px;height:16px;border-radius:10px;background:#94A3B8;transition:background .15s;flex:none}
+  .af .trek i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+  .af[aria-checked=true] .trek{background:var(--utama)}.af[aria-checked=true] .trek i{transform:translateX(12px)}
+  .af[aria-checked=false]{color:var(--teks-2);background:var(--isian)}
+  .af .t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.af small{font-size:11px;font-weight:400;color:var(--teks-2)}
+  .judul b{white-space:nowrap}
+  .af+.ikonbtn{margin-left:0}
+  .ikonbtn{margin-left:auto;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;border:1px solid var(--garis);background:var(--putih);color:var(--teks-2);padding:0}
+
+  /* strip angka */
+  .strip{margin:0 12px;display:grid;grid-template-columns:1fr 1fr 1.15fr;border:1px solid var(--garis);border-radius:12px;background:var(--putih)}
+  .strip div{padding:8px 12px;border-left:1px solid var(--pemisah);min-width:0}
+  .strip div:first-child{border-left:0}
+  .strip small{display:block;font-size:12px;color:var(--teks-2)}
+  .strip b{display:block;font-size:18px;font-variant-numeric:tabular-nums;line-height:1.3}
+  .st{display:flex!important;align-items:center;gap:4px;font-size:14px!important;font-weight:700;padding-top:3px}
+  .st svg{width:16px;height:16px}
+  .st.siap,.st.selesai{color:var(--hijau)}.st.jalan{color:var(--utama)}.st.tunda,.st.henti{color:var(--kuning)}.st.galat{color:var(--merah)}
+
+  /* isi */
+  .isi{padding:16px 12px}
+  label,.lbl{display:block;font-size:12px;font-weight:600;color:var(--teks-2);margin:0 0 6px}
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--garis);border-radius:10px;overflow:hidden;background:var(--putih)}
+  .seg button{border:0;border-left:1px solid var(--garis);background:none;color:var(--teks);padding:7px 0;font-size:13px}
+  .seg button:first-child{border-left:0}
+  .seg button[aria-pressed=true]{background:var(--utama-tipis);color:var(--utama);font-weight:600}
+  .tgl{display:flex;gap:8px;margin-top:8px}.tgl div{flex:1;min-width:0}
+  input[type=date]{width:100%;min-width:0;font:inherit;color:var(--teks);background:var(--putih);border:1px solid var(--garis);border-radius:10px;padding:6px 8px}
+  .kemajuan{height:6px;border-radius:6px;background:var(--pemisah);overflow:hidden}
+  .kemajuan i{display:block;height:100%;background:var(--utama);width:0;transition:width .2s}
+  .tunda .kemajuan i{background:var(--kuning)}
+  .pesan{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:8px 0 0}
+  .pesan{flex-wrap:wrap}.pesan>span{flex:1;min-width:0}
+  .pesan svg{width:16px;height:16px;margin-top:1px;flex:none}
+  .cat-list{flex-basis:100%;list-style:none;margin:2px 0 0;padding:0 0 0 22px;display:grid;gap:2px;font-size:12px}
+  .cat-list li{display:flex;gap:6px;align-items:flex-start;color:var(--teks-2)}.cat-list li.awas{color:var(--kuning)}
+  .cat-list svg{width:14px;height:14px}
+  .pesan.ok{color:var(--hijau)}.pesan.galat{color:var(--merah)}.pesan.awas{color:var(--kuning)}.pesan.info{color:var(--teks-2)}
+  .tabel{max-height:176px;overflow:auto;border:1px solid var(--garis);border-radius:12px;background:var(--putih)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+  th,td{padding:5px 8px;border-bottom:1px solid var(--pemisah);text-align:right}
+  tr:last-child td{border-bottom:0}
+  th:first-child,td:first-child{text-align:left}
+  th{position:sticky;top:0;background:var(--putih);font-size:12px;color:var(--teks-2);font-weight:600}
+  .cat{font-size:12px;color:var(--kuning);margin:8px 0 0}
+
+  .tautan{background:none;border:0;padding:0;margin:6px 0 0 22px;color:var(--utama);text-decoration:underline;font-weight:600;font-size:13px}
+  /* kalender periode */
+  .kalkepala{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .kalkepala b{font-size:13px}
+  .nav{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;border:1px solid var(--garis);background:var(--putih);color:var(--teks-2);padding:0}
+  .nav:disabled{opacity:.4;cursor:default}
+  .kal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;border:1px solid var(--garis);border-radius:12px;background:var(--putih);padding:6px}
+  .kal .dw{text-align:center;font-size:11px;color:var(--teks-2);padding-bottom:2px}
+  .kal .dw.mg{color:var(--merah)}
+  .c{height:32px;border-radius:10px;border:1px solid var(--garis);background:var(--putih);color:var(--teks);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;font-variant-numeric:tabular-nums}
+  .c em{font-style:normal;font-size:13px;font-weight:600;line-height:1}
+  .c svg{width:12px;height:12px;margin-top:2px}
+  .c.kosong{border:0;background:none;cursor:default}
+  .c:disabled{cursor:default}
+  .c.depan{color:#A9B6BC;border-style:dashed}
+  .c.libur{color:var(--merah);background:#FDF0F0;border-color:#F3D0D0}
+  .c.kirim{background:#E8F3E1;border-color:#BCD9AD;color:var(--hijau)}
+  .c.scan{background:#FFF4E5;border-color:#F0D58A;color:var(--kuning)}
+  .c.jalan{background:var(--utama-tipis);border-color:var(--utama);color:var(--utama)}
+  .c.antre{border-color:var(--utama);border-style:dashed}
+  .c.pilih{outline:2px solid var(--utama);outline-offset:1px}
+  .c.hariini em{text-decoration:underline;text-underline-offset:3px}
+  .leg{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 8px;font-size:12px;color:var(--teks-2)}
+  .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .lk{background:var(--hijau)}.ls{background:var(--kuning)}.lj{background:var(--utama)}.lb{border:1px solid var(--garis);background:var(--putih)}.ll{background:#F3D0D0;border:1px solid var(--merah)}
+  .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+  .chips button{min-width:0;border:1px solid var(--garis);border-radius:10px;background:var(--putih);color:var(--teks);padding:4px 8px;font-size:12px}
+  #vJalan{margin-top:12px}
+  /* bilah aksi tetap */
+  footer{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--garis);background:var(--putih)}
+  footer .info{flex:1;min-width:0;font-size:12px;color:var(--teks-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .b{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;border-radius:10px;padding:8px 14px;border:1px solid var(--utama);min-width:112px}
+  .b.utama{background:var(--utama);color:#fff}
+  .b.kedua{background:var(--putih);color:var(--utama)}
+  .b.bahaya{background:var(--putih);color:var(--merah);border-color:var(--merah);min-width:96px}
+  .b:disabled{opacity:.5;cursor:default}
+  #kirimTgl{min-width:0;padding:8px 12px}
+  .pesan.ok-siap{color:var(--hijau)}
+  header img{width:32px;height:32px;border-radius:10px}
+  .pantau{margin:0 12px 10px;padding:6px 10px;border:1px solid var(--garis);border-radius:10px;background:var(--putih);font-size:12.5px;color:var(--teks-2);display:flex;align-items:center;gap:6px}
+  .pantau b{color:var(--merah);font-variant-numeric:tabular-nums}
+  .pantau i{width:8px;height:8px;border-radius:50%;background:#94A3B8;flex:none}
+  .pantau i.ok{background:var(--hijau)}.pantau i.awas{background:var(--kuning)}.pantau i.galat{background:var(--merah)}
+  .merek{display:flex;align-items:center;justify-content:center;gap:5px;margin:0;padding:2px 12px 10px;font-size:11px;color:var(--teks-2)}
+  .merek img{width:14px;height:14px;border-radius:3px}
+  /* v4.6: sakelar Scan jasa + keadaan mati */
+  .sk{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:1px solid var(--garis);border-radius:10px;background:var(--putih);color:var(--teks);font-size:13px;font-weight:600}
+  .sk .trek{position:relative;width:28px;height:16px;border-radius:10px;background:#94A3B8;transition:background .15s;flex:none}
+  .sk .trek i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .15s}
+  .sk[aria-checked=true] .trek{background:var(--utama)}.sk[aria-checked=true] .trek i{transform:translateX(12px)}
+  .sk[aria-checked=false]{color:var(--teks-2);background:var(--isian)}
+  .mati-blok{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px dashed var(--garis);border-radius:12px;background:var(--putih);color:var(--teks-2);font-size:13px}
+  .mati-blok svg{width:22px;height:22px;color:var(--teks-2)}
+  .mati-blok b{display:block;color:var(--teks);font-size:14px;margin-bottom:2px}
+  .st.mati{color:var(--teks-2)}
+  section,.pesan,.mati-blok{animation:muncul .18s ease-out}
+  @keyframes muncul{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="ikonbtn" href="../ttd/popup.html" id="kembali" title="Kembali" aria-label="Kembali ke Tablet TTD"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a>
+  <div class="judul"><b>Scan jasa harian</b><span id="sub"></span></div>
+  <button class="af" id="afSakelar" role="switch" aria-checked="true" title="Menyalakan/mematikan semua fitur: Siap dipanggil, Auto Fill, daftar ringkas, formulir"><span class="trek" aria-hidden="true"><i></i></span><span class="t"><small>Dokter</small><span id="afTeks">Aktif</span></span></button>
+  <button class="ikonbtn" id="atur" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.61l-2.01-1.58zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+</header>
+<div class="pantau" id="pantau" role="status"><i id="titik"></i><span id="pantauTeks">…</span></div>
+
+<div class="strip">
+  <div><small id="k1">Terakhir kirim</small><b id="n1">–</b></div>
+  <div><small id="k2">Pasien terakhir</small><b id="n2">–</b></div>
+  <div><small>Status</small><b class="st siap" id="st"></b></div>
+</div>
+
+<div class="isi">
+  <div class="mati-blok" id="vMati" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+    <span style="flex:1"><b>Scan jasa dimatikan</b>Siap dipanggil, Auto Fill, MCU, dan PCare tetap berjalan.</span>
+    <button class="b kedua" id="nyalakanScan" style="min-width:0;padding:6px 12px">Nyalakan</button></div>
+  <!-- kalender (siap, gagal, berjalan, ditunda) -->
+  <section id="vKal">
+    <div class="kalkepala">
+      <button class="nav" id="kalMundur" aria-label="Periode sebelumnya"><svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button>
+      <b id="kalJudul"></b>
+      <button class="nav" id="kalMaju" aria-label="Periode berikutnya"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+    </div>
+    <div class="kal" id="kal" role="grid" aria-label="Pilih tanggal yang akan discan"></div>
+    <div class="leg"><span><i class="lk"></i>Di Sheet</span><span><i class="ls"></i>Belum kirim</span><span><i class="lj"></i>Sedang</span><span><i class="lb"></i>Belum</span><span><i class="ll"></i>Libur</span></div>
+    <div class="chips" id="chips">
+      <button data-c="belum">Pilih yang belum</button><button data-c="hari">Hari ini</button><button data-c="kemarin">Kemarin</button><button data-c="bersih">Bersihkan</button>
+    </div>
+    <p class="pesan galat" id="galatSiap" hidden></p>
+    <button class="tautan" id="lihatLog" hidden>Lihat log galat</button>
+  </section>
+
+  <!-- berjalan / ditunda -->
+  <section id="vJalan" hidden>
+    <div class="kemajuan"><i id="bar"></i></div>
+    <p class="pesan info" id="pesanJalan"></p>
+  </section>
+
+  <!-- hasil -->
+  <section id="vHasil" hidden>
+    <div class="tabel"><table><thead><tr><th>Tanggal</th><th>Pagi</th><th>Siang</th><th>UGD</th><th>MCU</th><th>Total</th></tr></thead><tbody id="tbody"></tbody></table></div>
+    <p class="cat" id="catatan" hidden></p>
+    <div class="pesan" id="pesanHasil" role="status"></div>
+    <div class="pesan" id="pesanKirim" role="status" hidden></div>
+  </section>
+</div>
+
+<footer>
+  <!-- siap -->
+  <span class="info" id="fInfo"></span>
+  <button class="b kedua" id="kirimTgl" hidden title="Kirim hasil scan tanggal terpilih yang belum terkirim"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg><span id="labelKirimTgl">Kirim</span></button>
+  <button class="b utama" id="mulai"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Mulai scan</button>
+  <!-- berjalan / hasil -->
+  <button class="b kedua" id="baru" hidden>Scan baru</button>
+  <button class="b bahaya" id="stop" hidden><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>Stop</button>
+  <span id="fSela" hidden style="flex:1"></span>
+  <button class="b kedua" id="tunda" hidden><svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>Tunda</button>
+  <button class="b utama" id="lanjut" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Lanjut</button>
+  <button class="b utama" id="kirim" hidden><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg><span id="labelKirim">Kirim ke Dashboard</span></button>
+</footer>
+<script src="scan-core.js"></script>
+<script src="scan-popup.js"></script>
+</body>
+</html>
