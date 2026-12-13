@@ -26,6 +26,12 @@
   $(document).ajaxComplete((_e, _x, s) => { if (s && /\/Poli\/Add(Resep|Racikan|ResepAlkes|UploadResep)/i.test(s.url || '')) setTimeout(pulihkan, 60); });
   // cadangan: bila ada skrip lain yang memasang ulang select2 di luar AJAX
   setInterval(pulihkan, 3000);
+  /* Form Informasi Rencana Asuhan ditandatangani pasien di akhir (saat asuhan keperawatan), sesudah dokter menyimpan CPPT.
+     Lepas hanya pemeriksaan "wajib diisi" milik C-CARE di peramban (permintaan pemilik, 13 Des 2026); tidak ada tanda tangan
+     yang dibuat atau dikirim, jadi form tetap tercatat belum TTD dan perawat tetap menagihnya. */
+  const lepasWajibAsuhan = () => document.querySelectorAll('form').forEach(f => ((($._data(f, 'events') || {}).submit) || []).slice()
+    .forEach(h => { if (/isFormInformasiRencanaAsuhanAda/.test(String(h.handler))) $(f).off('submit', h.handler); }));
+  lepasWajibAsuhan(); setTimeout(lepasWajibAsuhan, 1500);   // cadangan: skrip C-CARE yang memasang pemeriksaan terlambat jalan
 })();
 
 /* C-CARE menggulir halaman 2 detik ke baris obat baru tiap (+) Obat (fungsi scrollInto). Dimatikan selama Isi cepat aktif. */
