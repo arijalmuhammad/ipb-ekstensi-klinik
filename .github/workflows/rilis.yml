@@ -1,0 +1,101 @@
+# Uji + bangun di setiap PR dan push ke main. Deploy (unggah ke server update klinik) hanya saat main berubah
+# DAN versi manifest belum tayang di server: merge PR yang menaikkan versi = rilis ke semua PC klinik.
+name: Uji, bangun, deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: rilis-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SERVER: https://cetak.unitkesehatan.workers.dev
+  KV_ID: a5fb5228fe324ed7832d94a2e7abc017
+
+jobs:
+  uji-bangun:
+    runs-on: ubuntu-latest
+    outputs:
+      versi: ${{ steps.bangun.outputs.versi }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Uji sintaks JS dan JSON
+        run: |
+          find . -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
+          python3 -c 'import json; json.load(open("manifest.json"))'
+      - name: Bangun paket
+        id: bangun
+        run: rilis/bangun.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paket-${{ steps.bangun.outputs.versi }}
+          path: dist/
+
+  deploy:
+    needs: uji-bangun
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERSI: ${{ needs.uji-bangun.outputs.versi }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Cek secret
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Secret CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID belum ada di repo."; exit 1; }
+      - name: Cek versi yang tayang
+        id: tayang
+        run: |
+          lama=$(curl -fsS "$SERVER/ccare-klinik-terbaru.json" | python3 -c 'import json,sys;print(json.load(sys.stdin)["versi"])')
+          echo "lama=$lama" >> "$GITHUB_OUTPUT"
+          if [ "$lama" = "$VERSI" ]; then echo "::notice::Versi $VERSI sudah tayang; tidak diunggah ulang."; echo "unggah=tidak" >> "$GITHUB_OUTPUT"
+          else echo "unggah=ya" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/download-artifact@v4
+        if: steps.tayang.outputs.unggah == 'ya'
+        with:
+          name: paket-${{ env.VERSI }}
+          path: dist
+      - name: Cadangkan berkas yang tayang
+        if: steps.tayang.outputs.unggah == 'ya'
+        run: |
+          lama=${{ steps.tayang.outputs.lama }}
+          mkdir cadangan
+          for f in "CCare-Klinik-$lama.zip" Paket-Update-CCare-Klinik.zip PERBARUI-KLINIK.bat ccare-klinik-terbaru.json; do
+            curl -fsS -o "cadangan/$f" "$SERVER/$f" || echo "::warning::$f tidak ada di server"
+          done
+      - uses: actions/upload-artifact@v4
+        if: steps.tayang.outputs.unggah == 'ya'
+        with:
+          name: cadangan-sebelum-${{ env.VERSI }}
+          path: cadangan/
+          retention-days: 90
+      - name: Unggah ke KV (zip, Paket-Update, BAT, json terakhir)
+        if: steps.tayang.outputs.unggah == 'ya'
+        run: |
+          put() {
+            meta=$(printf '{"tipe":"%s","bytes":%s,"diubah":"%s"}' "$2" "$(stat -c%s "dist/$1")" "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)")
+            npx -y wrangler@4 kv key put "$1" --path "dist/$1" --namespace-id "$KV_ID" --remote --metadata "$meta"
+          }
+          put "CCare-Klinik-$VERSI.zip" application/zip
+          put Paket-Update-CCare-Klinik.zip application/zip
+          put PERBARUI-KLINIK.bat application/octet-stream
+          put ccare-klinik-terbaru.json "application/json; charset=utf-8"
+      - name: Cocokkan sha256 dari server
+        if: steps.tayang.outputs.unggah == 'ya'
+        run: |
+          # KV bisa telat sampai ±60 detik di tepi jaringan: coba ulang sampai 2 menit.
+          for f in "CCare-Klinik-$VERSI.zip" Paket-Update-CCare-Klinik.zip PERBARUI-KLINIK.bat ccare-klinik-terbaru.json; do
+            b=$(sha256sum "dist/$f" | cut -d' ' -f1)
+            for i in 1 2 3 4 5 6 7 8; do
+              a=$(curl -fsS "$SERVER/$f?t=$(date +%s)" | sha256sum | cut -d' ' -f1)
+              [ "$a" = "$b" ] && break; sleep 15
+            done
+            [ "$a" = "$b" ] && echo "cocok  $f" || { echo "::error::sha256 beda: $f"; exit 1; }
+          done
