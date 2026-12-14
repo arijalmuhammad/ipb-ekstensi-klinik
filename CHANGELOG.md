@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.14.1 - 2026-12-14
+- **Maskot kanan bawah kini punya bayangan di lantai**, sehingga terlihat berdiri dan lebih jelas di atas tabel.
+
 ## v3.14.0 - 2026-12-14
 - **Maskot kanan bawah kini tujuh hewan medis**: kucing (Perawat), burung hantu toska (Dokter Umum), berang-berang (Dokter Gigi), kelinci (Nutrisionis), domba (Bidan), penguin (Analis Lab), dan tupai (Apoteker). Gayanya datar tanpa garis tepi, seluruh badan, bermata besar.
 - Maskot berukuran 48 px saat diam dan membesar ke 64 px sambil memantul saat menyampaikan pasien atau info baru.
