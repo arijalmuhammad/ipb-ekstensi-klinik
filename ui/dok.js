@@ -11,7 +11,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
   let peran = '';
   const TOKOH_RUANG = { umum: 'dokter', sehat: 'dokter', tindakan: 'perawat', gigi: 'gigi', kia: 'bidan', gizi: 'gizi', prolanis: 'gizi', farmasi: 'apoteker', lab: 'atlm' };
   const tokohUntuk = (ruang) => (peran === 'perawat' && (ruang === 'umum' || ruang === 'sehat')) ? 'perawat'
-    : TOKOH_RUANG[ruang] || ({ perawat: 'perawat', farmasi: 'apoteker', atlm: 'atlm' })[peran] || 'dokter';
+    : TOKOH_RUANG[ruang] || ({ perawat: 'perawat', farmasi: 'apoteker', atlm: 'atlm', bidan: 'bidan', gizi: 'gizi' })[peran] || 'dokter';
   const host = document.createElement('div');
   host.id = 'ccp-dok-host';
   host.style.cssText = 'all:initial;position:fixed;right:28px;bottom:20px;z-index:2147482999;';

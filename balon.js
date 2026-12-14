@@ -1,12 +1,14 @@
 /* Balon ekstensi: profesi aktif | sakelar Aktif/Mati, pintasan utama per profesi, lalu bilah Log · Perbarui · Profesi · Atur.
    Sakelar memakai kunci yang sudah ada per profesi; hanya Front Office memakai kunci baru foAktif (dibaca latar.js). */
 const $ = (id) => document.getElementById(id);
-const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM' };
+const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM', bidan: 'Bidan', gizi: 'Nutrisionis' };
 const IKON = {
   dokter: '<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
   perawat: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
   farmasi: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
   atlm: '<path d="M9 2v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L15 8V2"/><path d="M8 2h8M7 14h10"/>',
+  bidan: '<circle cx="12" cy="5" r="3"/><path d="M7 22v-6a5 5 0 0 1 10 0v6M10 14a2 2 0 1 0 4 0"/>',
+  gizi: '<path d="M12 7c-1-3-4-4-6-3-3 2-3 7-1 11 2 4 4 6 7 4 3 2 5 0 7-4 2-4 2-9-1-11-2-1-5 0-6 3Z"/><path d="M12 7c0-2 1-4 3-5"/>',
   fo: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'
 };
 /* baca dan tulis status aktif sesuai profesi */
@@ -15,6 +17,8 @@ const KUNCI = {
   dokter: { baca: (d) => !(d.isiCepat && d.isiCepat.mati), tulis: (on, d) => ({ isiCepat: Object.assign({}, d.isiCepat, { mati: !on }) }) },   // sama dengan sakelar "Alvisya Dokter aktif" di Pengaturan
   fo: { baca: (d) => d.foAktif !== false, tulis: (on) => ({ foAktif: on }) },
   atlm: { baca: (d) => d.atlmAktif !== false, tulis: (on) => ({ atlmAktif: on }) },
+  bidan: { baca: (d) => d.bidanAktif !== false, tulis: (on) => ({ bidanAktif: on }) },
+  gizi: { baca: (d) => d.giziAktif !== false, tulis: (on) => ({ giziAktif: on }) },
   farmasi: { baca: (d) => !d.fSetelan || d.fSetelan.aktif !== false, tulis: (on, d) => ({ fSetelan: Object.assign({}, d.fSetelan, { aktif: on }) }) }
 };
 let peran;
@@ -42,7 +46,8 @@ const PINTAS = {
   dokter: [['Daftar Poli', 'daftar', CC + '/Poli/Index/1'], PCARE, TTD],
   farmasi: [['Pemberian Obat', 'obat', CC + '/PemberianObat'], CCARE, TTD],
   fo: [['Pos Cetak', 'cetak', 'pengaturan.html#cetak'], CCARE, TTD],
-  atlm: [['Laboratorium', 'daftar', CC + '/Laboratorium'], CCARE, TTD]
+  atlm: [['Laboratorium', 'daftar', CC + '/Laboratorium'], CCARE, TTD],
+  bidan: [CCARE, TTD], gizi: [CCARE, TTD]   // fitur menyusul
 };
 const BAWAH = [LOG, PERBARUI, GANTI, ATUR];   // bilah bawah, sama untuk semua profesi
 const tombol = ([t, g, u]) => {
@@ -62,7 +67,7 @@ function pintasan() {
 }
 
 async function tampil() {
-  const d = await chrome.storage.local.get(['peran', 'perawatAktif', 'isiCepat', 'foAktif', 'fSetelan', 'atlmAktif']);
+  const d = await chrome.storage.local.get(['peran', 'perawatAktif', 'isiCepat', 'foAktif', 'fSetelan', 'atlmAktif', 'bidanAktif', 'giziAktif']);
   peran = d.peran;
   if (!KUNCI[peran]) { location.href = 'peran.html'; return; }
   const on = KUNCI[peran].baca(d);

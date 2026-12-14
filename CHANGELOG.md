@@ -2,6 +2,8 @@
 
 ## v3.17.0 - 2026-12-15
 - **Balon ekstensi lebih ringkas**: satu kartu berisi profesi dan sakelar, pintasan utama profesi sebagai baris, lalu bilah bawah Log, Perbarui, Profesi, dan Atur.
+- **Pilih profesi berupa ubin ikon** yang miring dan ikonnya ikut tetikus; keterangan muncul saat disorot.
+- **Profesi baru Bidan dan Nutrisionis** (fiturnya menyusul; TTD tablet dan printer sudah bisa dipakai).
 - **Profesi Dokter tersembunyi** di pemilih profesi dan di Pengaturan. Dokter dibuka dengan mengetuk logo 5 kali lalu mengisi kode; komputer yang sudah Dokter tetap Dokter.
 - **Pengaturan C-CARE lebih rapi**: Bunyi dan Cepat Siap dipanggil kini punya baris sendiri, dan Impor JSON serta Salin struktur CPPT pindah ke kartu "Alat Auto Fill".
 

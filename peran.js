@@ -1,6 +1,6 @@
 /* Pemilih profesi: simpan "peran", minta service worker memasang skrip peran itu, lalu buka balon peran tsb. */
-const POPUP = { perawat: 'balon.html', farmasi: 'balon.html', fo: 'balon.html', dokter: 'balon.html', atlm: 'balon.html' };
-const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM' };
+const POPUP = { perawat: 'balon.html', farmasi: 'balon.html', fo: 'balon.html', dokter: 'balon.html', atlm: 'balon.html', bidan: 'balon.html', gizi: 'balon.html' };
+const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM', bidan: 'Bidan', gizi: 'Nutrisionis' };
 const diTab = !!new URLSearchParams(location.search).get('tab') || window.innerWidth > 600;   // innerWidth: popup di AlvisyaLabs Klinik ada di dalam jendela besar
 if (diTab) document.body.classList.add('tab');   // dibuka sebagai tab: lebar penuh, bukan 400 px popup
 const tombol = [...document.querySelectorAll('.peran')];

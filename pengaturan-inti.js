@@ -16,6 +16,12 @@
     atlm:    { nama: 'ATLM',         dir: 'cetak',   ket: 'Orderan lab: bunyi + notifikasi data lab baru, cetak label tabung.',
                skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
                peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // sama dengan FO: halaman printer
+    bidan:   { nama: 'Bidan',        dir: 'cetak',   ket: 'Fitur menyusul; TTD tablet dan printer sudah bisa dipakai.',
+               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
+               peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // v3.17.0: fitur menyusul, sementara halaman printer
+    gizi:    { nama: 'Nutrisionis',  dir: 'cetak',   ket: 'Fitur menyusul; TTD tablet dan printer sudah bisa dipakai.',
+               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
+               peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // v3.17.0: fitur menyusul, sementara halaman printer
   };
   /* bagian milik profesi → tab tetap */
   const PETA = {
