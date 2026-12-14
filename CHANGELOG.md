@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.12.0 - 2026-12-14
+- **Maskot Sapa menggantikan kapsul notif di kanan bawah**: balon bicara berwajah dengan warna dan ikon per ruangan (Poli Umum, KIA, Ruang Tindakan, Poli Gigi, Farmasi, Laboratorium, Poli Gizi). Keadaannya: tidur (belum ada pasien), siaga (angka menunggu), pasien baru (membesar dan bergoyang sekali, gelembung oranye menyebut nama dan ruangan), dan abu-abu bila notif dijeda atau perlu login.
+- Klik Sapa membuka halaman ruangan. Farmasi dan ATLM juga mendapat Sapa di halaman Pemberian Obat dan Laboratorium. Gerakan dimatikan bila Windows diatur mengurangi animasi.
+
 ## v3.11.1 - 2026-12-14
 - **Tab SBAR biru kembali di tepi kanan**, untuk Perawat dan Dokter. Halaman diberi ruang kanan 40 px supaya tab tidak lagi menimpa kolom Aksi. Kapsul kanan bawah kini hanya untuk status Notif Poli.
 - **SBAR benar-benar terisi otomatis dari Detail Rekam Medis**: tabel Perawat sebelumnya terlewat, sehingga TTV, Data Subyektif, riwayat, dan rencana/tindakan keperawatan tidak terbaca. Kini ikut terbaca, begitu pula kode diagnosa di bawah baris Diagnosa dan Pengobatan dokter.

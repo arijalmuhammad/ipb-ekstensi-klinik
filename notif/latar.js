@@ -1,5 +1,5 @@
 /* CCare Klinik · Notif Poli di service worker (dari "Notif Poli C-Care" v2.3.0): pantau pasien Menunggu Pemeriksaan
- * di ruangan yang dipilih. Perawat: nada + sebut nama pasien. Dokter: hanya jumlah di kapsul (tanpa bunyi, supaya tidak
+ * di ruangan yang dipilih. Perawat: nada + sebut nama pasien. Dokter: hanya jumlah di maskot Sapa (tanpa bunyi, supaya tidak
  * dobel dengan "Siap dipanggil"). Berjalan bila sakelar profesi itu Aktif.
  * Dokumen offscreen dipakai bersama modul Farmasi/Dokter (farmasi/offscreen.html, satu dokumen per ekstensi). */
 (() => {
@@ -119,7 +119,8 @@ async function runPoll() {
   }
 
   await chrome.storage.local.set({ notifSeen: seen, notifBase: base });
-  await setStatus({ ts: Date.now(), waiting, error });
+  const b = announce[announce.length - 1];   // pasien baru terakhir untuk maskot Sapa di halaman
+  await setStatus({ ts: Date.now(), waiting, error, baru: b ? { nama: titleCase(b.name), ruang: b.room.key, n: announce.length } : null });
   if (announce.length && peran === 'perawat') enqueueSpeech(() => doAnnounce(cfg, announce));
 }
 
