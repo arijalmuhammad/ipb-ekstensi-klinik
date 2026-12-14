@@ -1,5 +1,10 @@
 # Catatan perubahan CCare Klinik
 
+## v3.10.0 - 2026-12-14
+- **Cetak Etiket lab langsung keluar di printer label** (Blueprint BP-TD110, 50 × 25 mm): tombol Cetak Etiket di C-CARE Laboratorium tidak lagi membuka PDF, tetapi mengirim label ke printer tanpa lewat driver, jadi ukuran kertas tidak perlu diatur. Isi label: KLINIK IPB DRAMAGA dan tanggal periksa, nama tebal (dua baris bila panjang), tanggal lahir, dan L/P.
+- Sekali di PC yang dicolok printer label: klik 2× **cetak/PASANG-LABEL.bat** di folder ekstensi (tanpa izin administrator). Satu label uji tercetak untuk memeriksa posisi.
+- Bila printer mati, kabel lepas, atau agen belum dipasang, muncul pesan merah dan PDF label lama dari C-CARE terbuka seperti biasa.
+
 ## v3.9.0 - 2026-12-14
 - **Operan SBAR tergabung di CCare Klinik (Perawat & Dokter).** Tab **SBAR** di tepi kanan halaman C-CARE membuka laci operan yang disusun per bagian: **S** Situation (identitas, keluhan, diagnosis), **B** Background (riwayat penyakit, alergi, terapi, penunjang), **A** Assessment (TD, nadi, suhu, RR, SpO2), **R** Recommendation (instruksi, pemberi instruksi, waktu). Isi otomatis dari tabel/halaman pasien dan kirim ke Google Sheet tetap sama dengan ekstensi SBAR 3.1.1; data yang dikirim tidak berubah, jadi Apps Script tidak perlu diubah.
 - **Instruksi / rencana tindakan (R) wajib diisi** sebelum Kirim SBAR, selain Nama PX dan No RM.

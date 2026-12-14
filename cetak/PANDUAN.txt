@@ -52,3 +52,8 @@ Catatan
 - Surat tidak keluar padahal Pos Cetak "Siap"? Cek printer utama Windows di komputer itu
   (Pengaturan > Printer), lalu jalankan PASANG-POS-CETAK.bat lagi.
 - Lepas Pos Cetak dari sebuah komputer: jalankan  PASANG-POS-CETAK.bat hapus  dari Command Prompt.
+
+6. LABEL LAB (Blueprint BP-TD110, sekali di PC Lab)
+   Klik 2x PASANG-LABEL.bat di folder ekstensi (subfolder cetak). Satu label uji keluar: kotak tepi harus utuh
+   di dalam satu label dan ada kotak hitam kecil di kanan bawah. Sesudah itu tombol Cetak Etiket di C-CARE
+   Laboratorium langsung mencetak label. Printer mati atau agen belum dipasang: PDF label lama terbuka.
