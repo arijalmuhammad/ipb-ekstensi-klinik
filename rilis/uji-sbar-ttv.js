@@ -11,3 +11,4 @@ assert.strictEqual(id({ suhu: '37,6' }, { suhuTinggi: 37.5 }), 'suhu');   // amb
 assert.strictEqual(id({ umur: '5 tahun 2 bulan', nadi: '120', rr: '30', suhu: '38' }), 'suhu');   // anak: nadi & RR tidak dinilai
 assert.strictEqual(id({ td: '', nadi: '', suhu: '', rr: '', spo2: '' }), '');
 console.log('uji-sbar-ttv: lulus');
+require('./uji-sbar-detail.js');

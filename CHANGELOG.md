@@ -1,5 +1,12 @@
 # Catatan perubahan CCare Klinik
 
+## v3.14.2 - 2026-12-14
+- **Isian otomatis SBAR kini diambil tepat dari Detail Rekam Medis**, tidak lagi menebak dari label halaman, sehingga data tidak tertukar.
+- **Situation** memuat Data Subyektif lengkap dan Anamnesa Dokter; **Diagnosa** memuat kode ICD beserta namanya.
+- **Tanda vital** diambil dari baris Sistole, Diastole, Nadi, Suhu, Respirasi, dan Saturasi O2; **Instruksi** dari Tata Laksana dokter.
+- Riwayat alergi, riwayat penyakit, terapi, dan penunjang yang memang kosong di rekam medis tampil "-".
+- Di halaman CPPT, Anamnesa, Tata Laksana, dan tanda vital yang sedang diketik dokter ikut terbaca walau belum disimpan.
+
 ## v3.14.1 - 2026-12-14
 - **Maskot kanan bawah kini punya bayangan di lantai**, sehingga terlihat berdiri dan lebih jelas di atas tabel.
 
