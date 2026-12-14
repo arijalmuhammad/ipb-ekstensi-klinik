@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.10.2 - 2026-12-14
+- **Notif Poli dan SBAR kini satu kapsul di kanan bawah**, untuk Perawat dan Dokter. Isinya titik status, ruangan, jumlah pasien menunggu, dan tombol SBAR. Kapsul menyusut sendiri setelah 6 detik (hanya titik, angka, dan ikon), melebar lagi saat kursor mendekat, dan berdenyut saat ada pasien baru. Tab SBAR di tepi kanan dihapus karena menimpa kolom Aksi, dan halaman diberi ruang bawah supaya baris tabel terakhir tidak tertutup.
+- **Dokter juga melihat jumlah Menunggu Pemeriksaan Dokter**, tanpa bunyi, karena bunyi Dokter tetap dari Siap dipanggil. Kapsul Dokter berada di atas balon Siap dipanggil.
+- **SBAR lebih otomatis**: data pasien dilengkapi dari ringkasan kunjungan (hanya dibaca), Recommendation terisi dari Tata Laksana dokter atau rencana/tindakan keperawatan, dan di daftar pasien cukup klik baris pasien saat laci terbuka. Semua isian tetap bisa diedit sebelum kirim.
+- Kepala laci SBAR punya tombol S, B, A, R untuk melompat ke bagiannya; tombol berwarna putih bila bagian itu sudah lengkap.
+
 ## v3.10.1 - 2026-12-14
 - **Label lab dua panel dirapikan**: kiri pita KLINIK IPB DRAMAGA dan nama pasien, kanan pita tanggal periksa, No. RM, tanggal lahir, dan L/P. Jarak tengah disesuaikan dengan pita kepala cetak PC Lab yang mati (hasil self-test printer), jadi tidak ada huruf yang hilang.
 
