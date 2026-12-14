@@ -13,16 +13,21 @@
   const BAGIAN = [
     { k: 'S', judul: 'Situation', ket: 'Siapa pasiennya dan apa masalahnya sekarang', f: [
       ['nama_px', 'Nama PX', 6], ['no_rm', 'No RM', 3], ['jenis_kelamin', 'Jenis kelamin', 3],
-      ['umur', 'Umur', 3], ['tgl_lahir', 'Tanggal lahir', 3],
+      ['umur', 'Umur', 6], ['tgl_lahir', 'Tanggal lahir', 6],
       ['keluhan', 'Keluhan saat ini', 6, 'area'], ['dx', 'Diagnosis (satu per baris)', 6, 'area']] },
     { k: 'B', judul: 'Background', ket: 'Riwayat yang memengaruhi keputusan', f: [
-      ['rpd', 'Riwayat penyakit dahulu', 6, 'area'], ['alergi', 'Alergi', 6],
-      ['terapi', 'Terapi yang sudah diberikan', 6, 'area'], ['penunjang', 'Pemeriksaan penunjang', 6, 'area']] },
+      ['rpd', 'Riwayat penyakit dahulu', 3, 'area'], ['alergi', 'Alergi', 3, 'area'],
+      ['terapi', 'Terapi diberikan', 3, 'area'], ['penunjang', 'Pemeriksaan penunjang', 3, 'area']] },
     { k: 'A', judul: 'Assessment', ket: 'Tanda vital saat ini; nilai di luar ambang ditandai', f: [
-      ['td', 'TD (mmHg)', 2], ['nadi', 'Nadi (x/mnt)', 2], ['suhu', 'Suhu (°C)', 2], ['rr', 'RR (x/mnt)', 3], ['spo2', 'SpO2 (%)', 3]] },
+      ['td', 'TD', 1], ['nadi', 'Nadi', 1], ['suhu', 'Suhu', 1], ['rr', 'RR', 1], ['spo2', 'SpO2', 1]] },
     { k: 'R', judul: 'Recommendation', ket: 'Instruksi atau rencana yang diminta', f: [
       ['instruksi', 'Instruksi / rencana tindakan (wajib)', 6, 'area'], ['pemberi_nama', 'Pemberi instruksi', 3], ['pemberi_waktu', 'Waktu', 3]] }
   ];
+  // v3.16.0 (desain "Ringkas", pilihan Arijal): identitas jadi satu kartu (isian muncul lewat Ubah), tanda vital lima ubin
+  // sejajar, kotak teks setinggi isinya, tiap bagian bisa disembunyikan. Bagian tersembunyi tetap ikut terkirim.
+  const IDENTITAS = ['nama_px', 'no_rm', 'jenis_kelamin', 'umur', 'tgl_lahir'];
+  const SATUAN = { td: 'mmHg', nadi: 'x/mnt', suhu: '°C', rr: 'x/mnt', spo2: '%' };
+  const PASANGAN = { rpd: 'alergi', alergi: 'rpd', terapi: 'penunjang', penunjang: 'terapi' };   // kotak sebaris dibuat sama tinggi
   const FIELD_UI = BAGIAN.flatMap(b => b.f.map(([id, label, lebar, jenis]) => ({ id, label, lebar, area: jenis === 'area', bagian: b.k })));
 
   // Nama label / judul kolom di C-Care yang dianggap sama dengan field (urut prioritas, sudah dinormalisasi).
@@ -553,7 +558,7 @@
       .head button:hover { background:rgba(255,255,255,.16); }
       .isi { flex:1; overflow:auto; padding:12px 16px 16px; display:grid; gap:12px; align-content:start; }
       .pilih label, .f label { display:block; font-size:12px; line-height:16px; font-weight:600; color:var(--teks-2); margin-bottom:4px; }
-      input, textarea, select { width:100%; min-height:36px; padding:8px; border:1px solid var(--garis); border-radius:8px; background:var(--isian);
+      input, textarea, select { width:100%; min-height:40px; padding:8px; border:1px solid var(--garis); border-radius:8px; background:var(--isian);
                color:var(--teks); font:inherit; resize:vertical; }
       input:focus, textarea:focus, select:focus { outline:2px solid var(--aksen); outline-offset:-1px; background:#fff; }
       .sugest { display:none; }
@@ -562,13 +567,34 @@
       .sugest button { text-align:left; padding:8px; border:1px solid #FCD34D; background:#FEF3C7; border-radius:8px; color:var(--teks); }
       .sugest button:hover { background:#FDE68A; }
       .bag { border:1px solid var(--garis); border-radius:12px; overflow:hidden; }
-      .bag-k { display:grid; grid-template-columns:28px minmax(0,1fr); align-items:center; gap:4px 12px; padding:8px 12px; background:#EEF3FA; }
+      .bag-k { display:grid; grid-template-columns:28px minmax(0,1fr) 32px; align-items:center; gap:4px 12px; padding:8px 12px; background:#EEF3FA; }
       .bag-k i { grid-row:span 2; display:grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--aksen); color:#fff; font-style:normal; font-weight:700; }
       .bag-k b { font-size:13px; line-height:16px; color:var(--aksen-tua); }
       .bag-k span { font-size:12px; line-height:16px; color:var(--teks-2); }
-      .bag-isi { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; padding:12px; }
+      .lipat { grid-column:3; grid-row:1 / span 2; display:grid; place-items:center; width:32px; height:32px; padding:0; border:1px solid #CBD5E1;
+               border-radius:8px; background:#fff; color:var(--aksen); }
+      .lipat svg { transition:transform 160ms; }
+      .lipat[aria-expanded=false] svg { transform:rotate(-90deg); }
+      .bag.tutup .bag-isi { display:none; }
+      .bag-isi { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px 8px; padding:12px; }
+      .bag-isi.lima { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+      .f textarea { resize:none; overflow:hidden; line-height:22px; }
+      .kartu-id { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) 64px; gap:0 8px; align-items:center; padding:8px 12px;
+               border:1px solid var(--garis); border-radius:8px; background:#F8FAFC; }
+      .kartu-id b { font-size:14px; line-height:20px; overflow-wrap:anywhere; }
+      .kartu-id span { grid-column:1; font-size:12px; line-height:16px; color:var(--teks-2); overflow-wrap:anywhere; }
+      .kartu-id button { grid-column:2; grid-row:1 / span 2; min-height:32px; border:1px solid var(--garis); border-radius:16px; background:#fff;
+               color:var(--aksen); font-size:12px; font-weight:600; }
+      .bag:not(.ubah-id) .idf { display:none; }
+      .ubin { display:grid; justify-items:center; padding:8px 4px; border:1px solid var(--garis); border-radius:8px; background:var(--isian); }
+      .ubin label { margin:0; }
+      .ubin input { min-height:20px; padding:0; border:0; border-radius:4px; background:transparent; text-align:center; font-size:14px; line-height:20px;
+               font-weight:700; font-variant-numeric:tabular-nums; }
+      .ubin small { font-size:11px; line-height:16px; color:var(--teks-2); }
+      .ubin.luar { border-color:var(--merah); background:#FEF2F2; }
+      .f.ubin.luar input { border:0; background:transparent; color:var(--merah); }
       .f { min-width:0; }
-      .w2 { grid-column:span 2; } .w3 { grid-column:span 3; } .w6 { grid-column:1/-1; }
+      .w1 { grid-column:span 1; } .w2 { grid-column:span 2; } .w3 { grid-column:span 3; } .w6 { grid-column:1/-1; }
       .f textarea.manual { border-color:var(--aksen); background:var(--aksen-muda); }
       .f.luar input { border-color:var(--merah); background:#FEF2F2; }
       .awas { grid-column:1/-1; display:none; padding:8px; border-radius:8px; background:#FEF2F2; color:var(--merah); font-size:12px; line-height:16px; font-weight:600; }
@@ -623,14 +649,31 @@
       lo.title = b.judul + ' (belum lengkap)';
       lo.addEventListener('click', () => bag.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       $('lompat').appendChild(lo);
-      bag.innerHTML = '<div class="bag-k"><i aria-hidden="true"></i><b></b><span></span></div><div class="bag-isi"></div>';
+      bag.innerHTML = '<div class="bag-k"><i aria-hidden="true"></i><b></b><span></span><button class="lipat" type="button" aria-expanded="true">' +
+        '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="bag-isi"></div>';
+      const lipat = bag.querySelector('.lipat');
+      lipat.setAttribute('aria-label', 'Sembunyikan ' + b.judul);
+      lipat.addEventListener('click', () => {
+        const tutup = bag.classList.toggle('tutup');
+        lipat.setAttribute('aria-expanded', String(!tutup));
+        lipat.setAttribute('aria-label', (tutup ? 'Tampilkan ' : 'Sembunyikan ') + b.judul);
+        if (!tutup) tinggiKotak();
+      });
       bag.querySelector('i').textContent = b.k;
       bag.querySelector('b').textContent = b.k + ' · ' + b.judul;
       bag.querySelector('span').textContent = b.ket;
       const isi = bag.querySelector('.bag-isi');
+      if (b.k === 'A') isi.classList.add('lima');
+      if (b.k === 'S') {
+        const kartu = document.createElement('div');
+        kartu.className = 'kartu-id';
+        kartu.innerHTML = '<b id="idNama"></b><span id="idRinci"></span><button type="button" id="idUbah" aria-expanded="false">Ubah</button>';
+        isi.appendChild(kartu);
+        kartu.querySelector('button').addEventListener('click', () => bukaIdentitas(!bag.classList.contains('ubah-id')));
+      }
       FIELD_UI.filter(f => f.bagian === b.k).forEach(f => {
         const wrap = document.createElement('div');
-        wrap.className = 'f w' + f.lebar;
+        wrap.className = 'f w' + f.lebar + (IDENTITAS.includes(f.id) ? ' idf' : '') + (SATUAN[f.id] ? ' ubin' : '');
         wrap.id = 'w_' + f.id;
         const lab = document.createElement('label');
         lab.textContent = f.label;
@@ -638,7 +681,7 @@
         let input;
         if (f.area) {
           input = document.createElement('textarea');
-          input.rows = f.id === 'terapi' ? 4 : (f.id === 'dx' || f.id === 'instruksi' ? 3 : 2);
+          input.rows = 1;   // tinggi mengikuti isi (tinggiKotak)
           if (f.id === 'instruksi') input.className = 'manual';
         } else {
           input = document.createElement('input');
@@ -646,6 +689,7 @@
         }
         input.id = 'f_' + f.id;
         wrap.append(lab, input);
+        if (SATUAN[f.id]) { const s = document.createElement('small'); s.textContent = SATUAN[f.id]; wrap.appendChild(s); }
         isi.appendChild(wrap);
       });
       if (b.k === 'A') {
@@ -662,7 +706,27 @@
   // Ambang = Pengaturan Perawat → C-CARE → Penanda TTV di luar ambang (bawaan bila belum diatur).
   let ambangTtv = {};
   chrome.storage.local.get('ttvAmbang').then(v => { ambangTtv = v.ttvAmbang || {}; }).catch(() => {});
+  // Identitas: kartu ringkas; isian Nama, RM, dst. tampil lewat tombol Ubah, atau otomatis bila Nama/RM belum terbaca
+  function bukaIdentitas(buka) {
+    $('bag_S').classList.toggle('ubah-id', buka);
+    $('idUbah').setAttribute('aria-expanded', String(buka));
+    $('idUbah').textContent = buka ? 'Tutup' : 'Ubah';
+  }
+  function segarKartu() {
+    const v = id => ($('f_' + id).value || '').trim();
+    $('idNama').textContent = v('nama_px') || 'Pasien belum dipilih';
+    $('idRinci').textContent = [v('no_rm') && 'RM ' + v('no_rm'), v('jenis_kelamin'), v('umur'), v('tgl_lahir') && 'lahir ' + v('tgl_lahir')].filter(Boolean).join(' · ') || 'Nama PX dan No RM wajib diisi';
+  }
+  // Kotak teks setinggi isinya (tanpa gulir di dalam kotak); pasangan sebaris disamakan ke yang lebih tinggi
+  function tinggiKotak() {
+    const t = {};
+    root.querySelectorAll('.f textarea').forEach(el => { el.style.height = 'auto'; t[el.id.slice(2)] = el.scrollHeight ? el.scrollHeight + 2 : 0; });
+    Object.keys(t).forEach(id => { const h = Math.max(t[id], t[PASANGAN[id]] || 0); if (h) $('f_' + id).style.height = h + 'px'; });
+  }
+
   function nilaiTtv() {
+    segarKartu();
+    tinggiKotak();
     const d = {};
     ['umur', 'td', 'nadi', 'suhu', 'rr', 'spo2'].forEach(k => { d[k] = $('f_' + k).value; });
     const luar = ttvAwas(d, ambangTtv);
@@ -684,6 +748,7 @@
       el.value = d[f.id] ? (f.id === 'dx' ? dxBaris(d.dx) : d[f.id]) : '';
     });
     nilaiTtv();
+    bukaIdentitas(!d.nama_px || !d.no_rm);
   }
 
   function ambilNilaiPanel() {
@@ -1048,10 +1113,12 @@
     const data = ambilNilaiPanel();
     if (!data.nama_px || !data.no_rm) {
       pesan('Nama PX dan No RM wajib terisi.', 'err');
+      bukaIdentitas(true);
       return;
     }
     if (!data.instruksi) {   // R = inti operan SBAR: tanpa instruksi/rencana operan tidak lengkap
       pesan('Instruksi / rencana tindakan (R) wajib diisi.', 'err');
+      if ($('bag_R').classList.contains('tutup')) $('bag_R').querySelector('.lipat').click();
       $('f_instruksi').focus();
       return;
     }

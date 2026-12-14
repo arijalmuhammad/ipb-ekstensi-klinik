@@ -1,5 +1,10 @@
 # Catatan perubahan CCare Klinik
 
+## v3.16.0 - 2026-12-15
+- **Laci SBAR lebih ringkas dan rapi**: identitas pasien jadi satu kartu (tombol Ubah untuk mengedit), dan tanda vital jadi lima ubin sejajar.
+- **Kotak teks setinggi isinya**, tanpa gulir kecil di dalam kotak dan tanpa ruang kosong; kotak yang sebaris selalu sama tinggi.
+- **Tiap bagian S, B, A, R bisa disembunyikan** dengan tombol panah di kanan judulnya. Bagian yang disembunyikan tetap ikut terkirim.
+
 ## v3.15.0 - 2026-12-14
 - **Maskot kanan bawah kini interaktif**: matanya mengikuti kursor, badannya condong saat kursor mendekat, dan mulutnya terbuka saat disorot.
 - **Klik maskot** membuatnya menekuk lalu melompat kecil sambil mengucapkan satu kalimat penyemangat, lengkap dengan bunyi pendek dan suara Bahasa Indonesia. Daftar pasien atau antrean tetap terbuka seperti biasa.
