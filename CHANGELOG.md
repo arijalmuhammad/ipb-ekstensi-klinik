@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.11.1 - 2026-12-14
+- **Tab SBAR biru kembali di tepi kanan**, untuk Perawat dan Dokter. Halaman diberi ruang kanan 40 px supaya tab tidak lagi menimpa kolom Aksi. Kapsul kanan bawah kini hanya untuk status Notif Poli.
+- **SBAR benar-benar terisi otomatis dari Detail Rekam Medis**: tabel Perawat sebelumnya terlewat, sehingga TTV, Data Subyektif, riwayat, dan rencana/tindakan keperawatan tidak terbaca. Kini ikut terbaca, begitu pula kode diagnosa di bawah baris Diagnosa dan Pengobatan dokter.
+
 ## v3.11.0 - 2026-12-14
 - **Profesi baru ATLM** (laboratorium): seperti Farmasi memantau Pemberian Obat, halaman C-CARE Laboratorium dicek tiap 30 detik. Data lab baru → nama pasien disebut, notifikasi Windows (klik untuk membuka Laboratorium), dan lencana ikon menghitung data lab yang Nomor Lab-nya masih kosong. Hanya membaca; tab Laboratorium perlu tetap terbuka.
 - Cetak Etiket ke printer label tetap berjalan untuk semua profesi.

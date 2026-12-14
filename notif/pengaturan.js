@@ -15,7 +15,7 @@
       #kartuNotif input[aria-invalid=true]{border-color:var(--merah)}
     </style>
     <div class="kartu" id="kartuNotif">
-      <div class="kk"><h2>Notif Poli</h2><p>Nada dan nama pasien disebut saat ada pasien baru <b>Menunggu Pemeriksaan</b> di ruangan yang dipilih. Status dan jumlah menunggu tampil di kapsul kanan bawah C-CARE, bersama tombol SBAR.</p></div>
+      <div class="kk"><h2>Notif Poli</h2><p>Nada dan nama pasien disebut saat ada pasien baru <b>Menunggu Pemeriksaan</b> di ruangan yang dipilih. Status dan jumlah menunggu tampil di kapsul kanan bawah C-CARE.</p></div>
       <div class="baris utama"><div class="t"><b>Notif Poli aktif</b><span id="notifStatus">Memeriksa…</span></div>${sk('notifMaster')}</div>
       <div id="notifRuang"></div>
       <div class="baris"><div class="t"><b>ID ruangan</b><span>Angka dari alamat /Poli/Index/ID (boleh tempel alamat lengkap). Deteksi mengisi otomatis dari menu C-CARE yang sudah login.</span></div>

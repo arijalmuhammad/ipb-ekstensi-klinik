@@ -34,7 +34,7 @@
     tgl_lahir: ['tanggal lahir', 'tgl lahir'],
     jenis_kelamin: ['jenis kelamin', 'jk'],
     dx: ['diagnosa', 'diagnosis', 'dx', 'diagnosa utama', 'icd 10'],
-    keluhan: ['keluhan utama', 'keluhan', 'anamnesa', 'anamnesis'],
+    keluhan: ['keluhan utama', 'keluhan', 'data subyektif', 'data subjektif', 'anamnesa', 'anamnesis'],
     rpd: ['riwayat penyakit dahulu', 'rpd', 'riwayat penyakit'],
     alergi: ['riwayat alergi', 'alergi'],
     penunjang: ['pemeriksaan penunjang', 'hasil pemeriksaan penunjang', 'penunjang', 'hasil lab'],
@@ -437,11 +437,16 @@
 
       // Baris tabel berpasangan (label, nilai). Baris judul dan tabel daftar dilewati
       // supaya judul kolom tidak terbaca sebagai pasangan label-nilai.
+      // Judul yang hanya nama bagian ("Perawat" | nama petugas | kosong) bukan tabel daftar.
       doc.querySelectorAll('tr').forEach(tr => {
         if (tr.querySelector('th')) return;
         const tbl = tr.closest('table');
-        if (tbl && barisJudul(tbl)) return;
+        const hdr = tbl && barisJudul(tbl);
+        if (hdr && Array.from(hdr.cells).filter(c => rapikan(c.textContent)).length >= 3) return;
         const sel = Array.from(tr.children);
+        // Kode ICD tampil di baris sendiri tepat di bawah "Diagnosa" (Detail Rekam Medis)
+        const sebelum = tr.previousElementSibling;
+        if (sel.length === 1 && sebelum && sebelum.cells[0] && norm(sebelum.cells[0].textContent) === 'diagnosa') tambah('diagnosa', sel[0].textContent);
         for (let i = 0; i + 1 < sel.length; i += 2) {
           if (rapikan(sel[i].textContent).length <= 50) tambah(sel[i].textContent, nilaiElemen(sel[i + 1]));
         }
@@ -504,14 +509,16 @@
     const teksAsli = sel => { for (const doc of semuaDokumen()) { const el = doc.querySelector(sel); const v = el && (el.value || '').trim(); if (v) return v; } return ''; };
     d.instruksi = teksAsli('#TataLaksana, [name="TataLaksana"]') ||
       [teksAsli('#RencanaKeperawatan, [name="RencanaKeperawatan"]'), teksAsli('#TindakanKeperawatan, [name="TindakanKeperawatan"]')].filter(Boolean).join('\n') ||
-      cari(kumpulkanPasangan(), ['tata laksana', 'tatalaksana', 'planning', 'rencana tindakan', 'instruksi dokter']);
+      cari(kumpulkanPasangan(), ['tata laksana', 'tatalaksana', 'planning', 'rencana tindakan', 'instruksi dokter']) ||
+      [cari(kumpulkanPasangan(), ['rencana keperawatan']), cari(kumpulkanPasangan(), ['tindakan keperawatan'])].filter(Boolean).join('\n');
+    if (!d.terapi || d.terapi === '-') d.terapi = cari(kumpulkanPasangan(), ['pengobatan']) || d.terapi;
     if (!d.keluhan) d.keluhan = teksAsli('#AmnesaDokter, [name="AmnesaDokter"]');
     return d;
   }
 
   /* ---------------- UI (Shadow DOM agar CSS C-Care tidak bentrok) ---------------- */
-  /* Penempatan: tombol SBAR di kapsul kanan bawah bersama status Notif Poli (ui/dok.js); laci dari kanan.
-     Dulu tab di tepi kanan, tapi menimpa kolom Aksi tabel Data Pasien (v3.9.0). */
+  /* Penempatan: tab "SBAR" biru di tepi kanan tengah (pilihan Arijal), laci dari kanan. Supaya tab tidak menimpa
+     kolom Aksi tabel (masalah v3.9.0), halaman diberi ruang kanan 40 px (tab 32 px, melebar 36 px saat disorot). */
 
   const host = document.createElement('div');
   host.id = 'sbar-ext-host';
@@ -524,6 +531,13 @@
       :host { --aksen:#2F5597; --aksen-tua:#1E3A6B; --aksen-muda:#E8F0FE; --garis:#E2E8F0; --teks:#0F172A; --teks-2:#586579; --isian:#F1F5F9; --merah:#B91C1C; --hijau:#2E7D32; }
       button { font-size:inherit; cursor:pointer; }
       :focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
+      .tab { position:fixed; right:0; top:50%; transform:translateY(-50%); writing-mode:vertical-rl; display:grid; place-items:center;
+             width:32px; min-height:88px; padding:12px 0; border:0; border-radius:8px 0 0 8px; background:var(--aksen); color:#fff;
+             font-size:13px; font-weight:700; letter-spacing:.08em; box-shadow:0 4px 12px rgba(15,23,42,.18);
+             transition:width 220ms cubic-bezier(.32,.72,0,1), background-color 160ms; }
+      .tab:hover { width:36px; background:var(--aksen-tua); }
+      .tab:active { transform:translateY(-50%) scale(.96); }
+      .tab[aria-expanded=true] { visibility:hidden; }
       .panel { position:fixed; top:0; right:0; bottom:0; width:min(400px,100vw); display:flex; flex-direction:column; background:#fff;
                color:var(--teks); font-size:13px; line-height:20px; border-left:1px solid var(--garis); box-shadow:-8px 0 28px rgba(15,23,42,.18);
                transform:translateX(100%); visibility:hidden; transition:transform 220ms cubic-bezier(.32,.72,0,1), visibility 0s 220ms; }
@@ -571,6 +585,7 @@
       .ulang:hover { border-color:var(--aksen); }
       @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
     </style>
+    <button class="tab" id="fab" type="button" aria-expanded="false" aria-controls="panel" title="Operan SBAR">SBAR</button>
     <div class="panel" id="panel" role="dialog" aria-label="Operan SBAR">
       <div class="head"><b>Operan SBAR</b><nav class="lompat" id="lompat" aria-label="Lompat ke bagian"></nav><button id="tutup" type="button" title="Tutup (Esc)" aria-label="Tutup">×</button></div>
       <div class="isi">
@@ -589,6 +604,7 @@
     </div>
   `;
   document.documentElement.appendChild(host);
+  if (document.body && parseFloat(getComputedStyle(document.body).paddingRight) < 40) document.body.style.paddingRight = '40px';
 
   const $ = id => root.getElementById(id);
   let barisTabel = [];
@@ -976,8 +992,7 @@
     fab.setAttribute('aria-expanded', String(buka));
     if (!buka) fab.focus();
   }
-  const fab = ccpDok.sbar;
-  fab.hidden = false;
+  const fab = $('fab');
   fab.addEventListener('click', async () => {
     if ($('panel').classList.contains('show')) { bukaTutup(false); return; }
     bukaTutup(true); await muatPanel();
