@@ -14,7 +14,7 @@
       // kolom: [id, no, tgl daftar, RM, NIP/NIM, nama, tgl periksa, nomor lab, aksi]
       const baris = j.aaData.map((b) => ({ id: String(b[0]), nama: String(b[5] || '').trim(), lab: String(b[7] || '').trim() }));
       chrome.runtime.sendMessage({ lab: 'orderan', baris }).catch(() => {});
-      // maskot Sapa (ui/dok.js): menunggu = Nomor Lab kosong; baris yang belum terlihat di putaran sebelumnya = baru
+      // maskot (ui/dok.js): menunggu = Nomor Lab kosong; baris yang belum terlihat di putaran sebelumnya = baru
       const n = baris.filter((b) => !b.lab).length, baru = lihat ? baris.filter((b) => !lihat.has(b.id)) : [];
       lihat = new Set(baris.map((b) => b.id));
       if (baru.length) ccpDok.tampil({ ruang: 'lab', keadaan: 'baru', jumlah: n, judul: baru.length > 1 ? baru.length + ' orderan baru!' : 'Orderan lab baru!', isi: baru[0].nama + ' · Laboratorium' });

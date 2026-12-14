@@ -204,6 +204,7 @@
   const IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/><path d="M15 8h4v4"/></svg>';
 
   function kabarMelayang(t, j) {
+    if (globalThis.ccpDok) return ccpDok.ucap(t, 'tindakan', 6000);   // v3.13.0: diucapkan maskot
     let k = document.getElementById('ccp-rekap-kabar');
     if (!k) { k = document.createElement('div'); k.id = 'ccp-rekap-kabar'; k.setAttribute('role', 'status'); document.body.appendChild(k); }
     k.textContent = t; k.dataset.j = j || ''; clearTimeout(k._t); k._t = setTimeout(() => k.remove(), 6000);

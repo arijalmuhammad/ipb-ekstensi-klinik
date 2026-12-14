@@ -1,4 +1,4 @@
-/* CCare Klinik · Notif Poli di halaman C-CARE (Perawat & Dokter): status di maskot Sapa kanan bawah, laporan ID ruangan
+/* CCare Klinik · Notif Poli di halaman C-CARE (Perawat & Dokter): status di maskot kanan bawah, laporan ID ruangan
  * dari menu samping, dan detak tiap 8 detik supaya latar memeriksa daftar pasien. Tidak memuat ulang halaman. */
 (() => {
   if (window.__notifPoliCCare) return;
@@ -31,7 +31,7 @@
   }
   chrome.runtime.onMessage.addListener((m, _s, send) => { if (m && m.notif === 'scan') send({ links: scan() }); });
 
-  /* ---- maskot Sapa kanan bawah (ui/dok.js): tidur, siaga, pasien baru (membesar dan bergoyang sekali), putus ---- */
+  /* ---- maskot kanan bawah (ui/dok.js): tidur, siaga, pasien baru (membesar dan bergoyang sekali), putus ---- */
   let tsBaru = null;
   async function render() {
     if (!alive()) return;
@@ -50,7 +50,7 @@
     if (b && s.ts !== tsBaru && tsBaru !== null) {
       tsBaru = s.ts;
       const r = ROOMS.find(x => x.key === b.ruang) || act[0];
-      return ccpDok.tampil({ ruang: r.key, keadaan: 'baru', jumlah, judul: b.n > 1 ? b.n + ' pasien baru!' : 'Pasien baru!', isi: b.nama + ' · ' + r.name, klik: buka(r) });
+      return ccpDok.tampil({ ruang: r.key, keadaan: 'baru', jumlah, judul: b.n > 1 ? b.n + ' pasien baru,' : 'Pasien ' + b.nama + ',', isi: 'silakan menuju ' + r.name, klik: buka(r) });
     }
     tsBaru = s.ts || 0;
     ccpDok.tampil({ ruang, keadaan: jumlah ? 'siaga' : 'tidur', jumlah, judul: jumlah ? jumlah + ' menunggu' : 'Belum ada pasien', isi: nama, klik: buka(act[0]) });

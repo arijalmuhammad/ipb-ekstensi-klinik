@@ -139,6 +139,7 @@
 
   /* ---------- surat C-CARE (sakit, berobat, sehat) → printer ---------- */
   function kabar(teks, galat) {
+    if (globalThis.ccpDok) return ccpDok.ucap(teks, '', galat ? 9000 : 4000);   // v3.13.0: diucapkan maskot
     if (!toast) { toast = document.createElement('div'); toast.className = 'ccp-toast'; toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite'); document.body.appendChild(toast); }
     toast.textContent = teks; toast.classList.add('tampil'); toast.classList.toggle('galat', !!galat);
     clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('tampil'), galat ? 9000 : 4000);

@@ -274,6 +274,8 @@
       chip(a ? (a.terisi === a.total && !perluCekA) : null, 'Kaji'),
       chip(b ? b.terisi === b.total : null, 'PIO'),
       chip(b ? (b.ttdPasien && !!b.hp) : null, b && !b.ttdPasien ? 'TTD' : 'HP/TTD'));
+    const beres = a && b && a.terisi === a.total && !perluCekA && b.terisi === b.total && b.ttdPasien && !!b.hp;   // maskot Apoteker (pengganti balon)
+    ccpDok.tampil({ ruang: 'farmasi', keadaan: beres ? 'tidur' : 'siaga', judul: beres ? 'Kaji, PIO, HP/TTD lengkap' : 'Cek pasien ini', isi: 'Klik untuk rincian', klik: () => ui.bukaLembar() });
     // ada yang perlu perhatian (alergi) → buka rincian sekali
     if (perluCekA && !gambar.dibuka) { gambar.dibuka = true; ui.bukaLembar(true); }
   }

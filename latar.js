@@ -16,14 +16,14 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'p-sesi', matches: [CC + '/*', PC + '/*'], js: ['perawat/umum.js', 'perawat/sesi.js'], runAt: 'document_idle' },
       { id: 'p-kaji', matches: [CC + '/Poli/Ubah/*'], css: ['perawat/pengkajian.css'], js: ['perawat/umum.js', 'perawat/data-sdki.js', 'perawat/pengkajian.js'], runAt: 'document_idle' },
       { id: 'p-daftar', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js', 'perawat/rekap-ugd.js'], runAt: 'document_idle' },
-      { id: 'p-notif', matches: [CC + '/*'], js: ['ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.9.0: Notif Poli (dari ekstensi Notif + SBAR); v3.10.3: di kapsul ui/dok.js; v3.11.1: SBAR kembali tab kanan; v3.12.0: maskot Sapa
+      { id: 'p-notif', matches: [CC + '/*'], js: ['ui/maskot.js', 'ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.9.0: Notif Poli (dari ekstensi Notif + SBAR); v3.10.3: di kapsul ui/dok.js; v3.11.1: SBAR kembali tab kanan; v3.12.0: maskot
       { id: 'p-sbar', matches: [CC + '/*'], js: ['sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
     farmasi: [
       { id: 'f-dt', matches: PO, js: ['farmasi/halaman-dt.js'], world: 'MAIN', runAt: 'document_idle' },
-      { id: 'f-daftar', matches: PO, js: ['ui/dok.js', 'farmasi/umum.js', 'farmasi/waktu-tunggu.js', 'farmasi/daftar.js'], css: ['farmasi/panel.css'], runAt: 'document_idle' },
+      { id: 'f-daftar', matches: PO, js: ['ui/maskot.js', 'ui/dok.js', 'farmasi/umum.js', 'farmasi/waktu-tunggu.js', 'farmasi/daftar.js'], css: ['farmasi/panel.css'], runAt: 'document_idle' },
       { id: 'f-ubah-main', matches: POU, js: ['farmasi/ubah-main.js'], world: 'MAIN', runAt: 'document_idle' },
-      { id: 'f-ubah', matches: POU, js: ['farmasi/umum.js', 'farmasi/ubah.js'], css: ['farmasi/panel.css'], runAt: 'document_idle' },
+      { id: 'f-ubah', matches: POU, js: ['ui/maskot.js', 'ui/dok.js', 'farmasi/umum.js', 'farmasi/ubah.js'], css: ['farmasi/panel.css'], runAt: 'document_idle' },
       { id: 'f-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }   // v3.7.6: Data Pasien sama dengan Perawat
     ],
     dokter: [
@@ -46,10 +46,10 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'd-ttd-depan', matches: [CC + '/Poli/Ubah/*', CC + '/Kia/Ubah/*'], js: ['dokter/lib-qr.js', 'dokter/ttd-depan.js'], runAt: 'document_idle' },
       { id: 'd-pcare-main', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-utama.js'], world: 'MAIN', runAt: 'document_start' },
       { id: 'd-pcare', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-halaman.js'], runAt: 'document_idle' },
-      { id: 'd-notif', matches: [CC + '/*'], js: ['ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.10.3: jumlah menunggu (tanpa bunyi; bunyi Dokter = Siap dipanggil)
+      { id: 'd-notif', matches: [CC + '/*'], js: ['ui/maskot.js', 'ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.10.3: jumlah menunggu (tanpa bunyi; bunyi Dokter = Siap dipanggil)
       { id: 'd-sbar', matches: [CC + '/*'], js: ['sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
-    atlm: [{ id: 'a-orderan', matches: [CC + '/Laboratorium', CC + '/Laboratorium/', CC + '/Laboratorium?*', CC + '/Laboratorium/Index*'], js: ['ui/dok.js', 'lab/orderan.js'], runAt: 'document_idle' }],   // v3.11.0: ATLM pantau orderan lab; v3.12.0: maskot Sapa
+    atlm: [{ id: 'a-orderan', matches: [CC + '/Laboratorium', CC + '/Laboratorium/', CC + '/Laboratorium?*', CC + '/Laboratorium/Index*'], js: ['ui/maskot.js', 'ui/dok.js', 'lab/orderan.js'], runAt: 'document_idle' }],   // v3.11.0: ATLM pantau orderan lab; v3.12.0: maskot
     fo: [{ id: 'o-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }]   // v3.7.6: Data Pasien sama dengan Perawat
   };   // v3.3.0: profesi Prolanis dilepas; PC yang dulu memilih Prolanis diminta memilih profesi lagi
   const SEMUA = [{ id: 'ttd', matches: [CC + '/*'], css: ['ttd/kirim.css'], js: ['ttd/kirim.js'], runAt: 'document_idle' },

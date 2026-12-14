@@ -1,19 +1,15 @@
-/* CCare Klinik · Sapa, maskot balon bicara pemberi kabar pasien masuk (kanan bawah C-CARE). Dipakai Notif Poli (Perawat &
- * Dokter, notif/halaman.js), Farmasi (farmasi/daftar.js), dan ATLM (lab/orderan.js) lewat ccpDok.tampil(). Keadaan:
- * tidur (0 menunggu), siaga (ada menunggu), baru (pasien baru: membesar dan bergoyang sekali), putus (abu-abu). Gelembung menyusut
- * 6 detik setelah berubah dan muncul lagi saat kursor mendekat. Halaman diberi ruang bawah agar baris tabel terakhir
- * tidak tertutup. Farmasi: Sapa di atas balon "Menunggu Obat". Dokter: klik Sapa membuka daftar Siap dipanggil (v3.12.1). Tab SBAR tetap di tepi kanan (sbar/panel.js). v3.12.0 */
+/* CCare Klinik · maskot profesi di kanan bawah C-CARE (v3.13.0), pengganti semua balon kanan bawah yang lama.
+ * Gambar tokoh di ui/maskot.js (CCP_TOKOH). Tokoh dipilih dari ruangan: Perawat (Meja Perawat, Ruang Tindakan),
+ * Dokter Umum (Poli Umum, Kunjungan Sehat), Dokter Gigi, Nutrisionis (Gizi, Prolanis), Bidan (KIA), Analis (Lab),
+ * Apoteker (Farmasi). Profesi Perawat di Poli Umum/Kunjungan Sehat melihat tokoh Perawat.
+ * Keadaan: tidur/diam (napas + kedip), siaga (lencana angka), baru/bicara (mulut buka-tutup + tangan mengayun, gelembung
+ * 2 baris), putus (abu-abu). Ganti tokoh = muncul memantul 0,8 → 1. Dipakai notif/halaman.js, farmasi/daftar.js,
+ * lab/orderan.js lewat ccpDok.tampil(), dan pesan singkat lewat ccpDok.ucap(). Tab SBAR tetap di tepi kanan. */
 globalThis.ccpDok = globalThis.ccpDok || (() => {
-  // warna dan ikon kecil per ruangan (ikon: garis dalam kotak 12 x 12)
-  const RUANG = {
-    umum: ['#2F5597', 'M3 1v4a3 3 0 0 0 6 0V1M6 8v1.5a2 2 0 0 0 4 0V8'],
-    kia: ['#D9467A', 'M6 10.5 1.8 6.3a2.5 2.5 0 0 1 4.2-3 2.5 2.5 0 0 1 4.2 3z'],
-    tindakan: ['#E8731A', 'M2 8 8 2a2 2 0 0 1 2 2l-6 6a2 2 0 0 1-2-2zM5 5l2 2'],
-    gigi: ['#0F9D9A', 'M3 2c-2 0-2 3-1 5l1 4 1.5-3h1L7 11l1-4c1-2 1-5-1-5-1.5 0-1.5 1-2 1s-.5-1-2-1z'],
-    farmasi: ['#3E9C35', 'M3 9a2.8 2.8 0 0 1 0-4l2-2a2.8 2.8 0 0 1 4 4l-2 2a2.8 2.8 0 0 1-4 0zM4 4l4 4'],
-    lab: ['#7B4FC9', 'M4 1h4M5 1v8a1 1 0 0 0 2 0V1M5 5h2'],
-    gizi: ['#B7950B', 'M6 3.5C5 2.5 2 2.5 2 6.5s2 5 3 5 1-.5 1-.5 0 .5 1 .5 3-1 3-5-3-4-4-3zM6 3.5c0-1 1-2 2-2.5']
-  };
+  let peran = '';
+  const TOKOH_RUANG = { umum: 'dokter', sehat: 'dokter', tindakan: 'perawat', gigi: 'gigi', kia: 'bidan', gizi: 'gizi', prolanis: 'gizi', farmasi: 'apoteker', lab: 'atlm' };
+  const tokohUntuk = (ruang) => (peran === 'perawat' && (ruang === 'umum' || ruang === 'sehat')) ? 'perawat'
+    : TOKOH_RUANG[ruang] || ({ perawat: 'perawat', farmasi: 'apoteker', atlm: 'atlm' })[peran] || 'dokter';
   const host = document.createElement('div');
   host.id = 'ccp-dok-host';
   host.style.cssText = 'all:initial;position:fixed;right:28px;bottom:20px;z-index:2147482999;';
@@ -21,58 +17,45 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
   root.innerHTML = `<style>
     *{box-sizing:border-box}
     [hidden]{display:none!important}
-    .dok{display:flex;align-items:flex-end;gap:8px;font:600 12px/16px Nunito,Inter,"Segoe UI",system-ui,sans-serif;color:#1F2937}
-    .gel{max-width:240px;padding:8px 12px;background:#fff;border:2px solid #E5E7EB;border-radius:16px;box-shadow:0 4px 0 #E5E7EB;
-      margin-bottom:12px;transition:opacity 160ms,transform 220ms cubic-bezier(.32,.72,0,1);transform-origin:right center}
-    .gel b{display:block;font-size:14px;line-height:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dok{display:flex;align-items:flex-end;gap:8px;font:600 12px/16px Nunito,Inter,"Segoe UI",system-ui,sans-serif;color:#1F2937;--a:#2F5597}
+    .gel{max-width:240px;padding:8px 12px;background:#fff;border:2px solid var(--a);border-radius:16px;box-shadow:0 4px 0 rgba(15,23,42,.08);
+      margin-bottom:8px;transition:opacity 160ms,transform 220ms cubic-bezier(.32,.72,0,1);transform-origin:right center}
+    .gel b{display:block;font-size:13px;line-height:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .gel span{display:block;color:#4B5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .ringkas .gel{opacity:0;transform:scale(.9);pointer-events:none}
     .dok:hover .gel,.dok:focus-within .gel{opacity:1;transform:none}
-    .baru .gel{background:#FFF7ED;border-color:#FDBA74;box-shadow:0 4px 0 #FDBA74}.baru .gel b{color:#B45309}
-    .putus .gel b{color:#475569}
-    .ting{position:relative;width:72px;height:72px;padding:0;border:0;background:none;cursor:pointer;flex:none;--w:#2F5597}
-    .ting:focus-visible{outline:2px solid #2F5597;outline-offset:2px;border-radius:12px}
-    .ting svg.badan{display:block;transform-origin:30% 90%}
-    .w{fill:var(--w)}.putus .w{fill:#CBD5E1}
-    .n{position:absolute;top:-4px;right:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#C62828;color:#fff;
-      border:2px solid #fff;font:800 13px/20px Nunito,Inter,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
-    .n:empty,.tidur .n,.putus .n{display:none}
-    .ik{position:absolute;top:-2px;left:-6px;width:28px;height:28px;border-radius:999px;background:#fff;border:2px solid var(--w);
-      display:flex;align-items:center;justify-content:center}
-    .ik path{stroke:var(--w)}.putus .ik{display:none}
-    .m-buka,.m-o,.m-tutup,.m-datar{display:none}
-    .siaga .m-buka,.baru .m-o,.tidur .m-tutup,.putus .m-datar{display:inline}
-    .z{position:absolute;left:-16px;top:32px;color:#94A3B8;font-weight:800;display:none}.tidur .z{display:block}
-    .tidur svg.badan{animation:napas 3s ease-in-out infinite}
-    .siaga .mata{animation:kedip 6s infinite;transform-origin:50% 29px}
-    .baru svg.badan{animation:sapa 600ms cubic-bezier(.32,.72,0,1)}
+    .putus .gel{border-color:#CBD5E1}
+    .ting{position:relative;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:50%;
+      box-shadow:0 4px 12px rgba(15,23,42,.16)}
+    .ting:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+    .ting svg{display:block;width:56px;height:56px}
+    .n{position:absolute;top:-4px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#C62828;color:#fff;
+      border:2px solid #fff;font:800 12px/18px Nunito,Inter,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+    .n:empty,.putus .n{display:none}
+    .mt-tutup,.mu-buka{opacity:0}
+    .putus svg{filter:grayscale(1);opacity:.7}
+    .diam .tokoh,.siaga .tokoh{animation:napas 3s ease-in-out infinite}
+    .mt-buka{animation:kedipA 4.5s infinite}.mt-tutup{animation:kedipB 4.5s infinite}
+    .bicara .mu-buka{animation:mulutA 360ms steps(1) 8}.bicara .mu-senyum{animation:mulutB 360ms steps(1) 8}
+    .bicara .tangan{animation:ayun 720ms ease-in-out 4;transform-origin:46px 54px}
+    .pop .ting{animation:pop 200ms cubic-bezier(.34,1.56,.64,1)}
     @keyframes napas{50%{transform:translateY(2px)}}
-    @keyframes kedip{0%,96%,100%{transform:none}98%{transform:scaleY(.1)}}
-    @keyframes sapa{25%{transform:scale(1.1) rotate(-6deg)}50%{transform:scale(1.04) rotate(4deg)}75%{transform:scale(1.06) rotate(-2deg)}100%{transform:none}}
+    @keyframes kedipA{0%,95%,100%{opacity:1}97%{opacity:0}}
+    @keyframes kedipB{0%,95%,100%{opacity:0}97%{opacity:1}}
+    @keyframes mulutA{0%{opacity:0}50%{opacity:1}}
+    @keyframes mulutB{0%{opacity:1}50%{opacity:0}}
+    @keyframes ayun{50%{transform:rotate(-8deg)}}
+    @keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1)}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
-  <div class="dok ringkas tidur" hidden>
+  <div class="dok ringkas diam" hidden>
     <div class="gel" role="status" aria-live="polite"><b></b><span></span></div>
-    <button class="ting" type="button">
-      <span class="z" aria-hidden="true">z z</span>
-      <svg class="badan" width="72" height="72" viewBox="0 0 64 64" aria-hidden="true">
-        <path class="w" d="M20 8h24a14 14 0 0 1 14 14v10a14 14 0 0 1-14 14H26l-12 10 3-10a14 14 0 0 1-11-14V22A14 14 0 0 1 20 8z"/>
-        <g transform="translate(0 -2)">
-        <g class="m-buka"><g class="mata"><ellipse cx="25" cy="29" rx="4" ry="5" fill="#fff"/><ellipse cx="39" cy="29" rx="4" ry="5" fill="#fff"/><circle cx="26" cy="30" r="2.2" fill="#1F2937"/><circle cx="40" cy="30" r="2.2" fill="#1F2937"/></g>
-          <circle cx="20" cy="37" r="2.5" fill="#fff" opacity=".35"/><circle cx="44" cy="37" r="2.5" fill="#fff" opacity=".35"/><path d="M27 37q5 4 10 0" stroke="#1F2937" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
-        <g class="m-o"><ellipse cx="25" cy="28" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="39" cy="28" rx="4.5" ry="5.5" fill="#fff"/><circle cx="25.5" cy="28" r="2.6" fill="#1F2937"/><circle cx="39.5" cy="28" r="2.6" fill="#1F2937"/><ellipse cx="32" cy="38" rx="4" ry="3.5" fill="#1F2937"/></g>
-        <g class="m-tutup"><path d="M21 30q4 3 8 0M35 30q4 3 8 0M29 38h6" stroke="#1F2937" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
-        <g class="m-datar"><path d="M21 29h8M35 29h8M28 39q4-3 8 0" stroke="#475569" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
-        </g>
-      </svg>
-      <span class="ik" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 12 12"><path d="" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <b class="n"></b>
-    </button>
+    <button class="ting" type="button"><span class="gbr"></span><b class="n"></b></button>
   </div>`;
   document.documentElement.appendChild(host);
-  const dok = root.querySelector('.dok'), ting = root.querySelector('.ting');
+  const dok = root.querySelector('.dok'), ting = root.querySelector('.ting'), gbr = root.querySelector('.gbr');
   const judul = root.querySelector('.gel b'), isi = root.querySelector('.gel span'), n = root.querySelector('.n');
-  let tunda = null, klik = null;
+  let tunda = null, klik = null, tokohKini = '', terakhir = null;
   ting.addEventListener('click', () => { if (klik) klik(); else segar(); });
 
   /** tampilkan gelembung, lalu susutkan lagi 6 detik kemudian */
@@ -81,32 +64,47 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     clearTimeout(tunda);
     tunda = setTimeout(() => dok.classList.add('ringkas'), 6000);
   }
+  const KEADAAN = { tidur: 'diam', diam: 'diam', siaga: 'siaga', baru: 'bicara', bicara: 'bicara', putus: 'putus' };
   /** o: { ruang, keadaan: 'tidur'|'siaga'|'baru'|'putus', jumlah, judul, isi, klik } ; null = sembunyikan */
   function tampil(o) {
+    terakhir = o;
     dok.hidden = !o;
     if (!o) return;
-    const [warna, ikon] = RUANG[o.ruang] || RUANG.umum;
-    ting.style.setProperty('--w', warna);
-    root.querySelector('.ik path').setAttribute('d', ikon);
-    const lalu = ['tidur', 'siaga', 'baru', 'putus'].find(k => dok.classList.contains(k));
-    dok.classList.remove('tidur', 'siaga', 'baru', 'putus');
-    void dok.offsetWidth;   // ulang animasi sapa bila pasien baru datang lagi
-    dok.classList.add(o.keadaan);
+    const k = tokohUntuk(o.ruang), t = (globalThis.CCP_TOKOH || {})[k];
+    if (t && k !== tokohKini) {
+      gbr.innerHTML = t.svg;   // svg tetap dari ui/maskot.js (bukan data halaman)
+      dok.style.setProperty('--a', t.aksen);
+      if (tokohKini) { dok.classList.remove('pop'); void dok.offsetWidth; dok.classList.add('pop'); }
+      tokohKini = k;
+    }
+    const keadaan = KEADAAN[o.keadaan] || 'diam';
+    const lalu = ['diam', 'siaga', 'bicara', 'putus'].find(x => dok.classList.contains(x));
+    dok.classList.remove('diam', 'siaga', 'bicara', 'putus');
+    void dok.offsetWidth;   // ulang animasi bicara bila ada kabar baru lagi
+    dok.classList.add(keadaan);
     n.textContent = o.jumlah ? String(o.jumlah) : '';
     judul.textContent = o.judul || '';
     isi.textContent = o.isi || '';
     isi.hidden = !o.isi;
-    ting.setAttribute('aria-label', [o.judul, o.isi].filter(Boolean).join(', '));
+    ting.setAttribute('aria-label', [t && t.nama, o.judul, o.isi].filter(Boolean).join(', '));
     klik = o.klik || null;
-    if ((o.keadaan !== lalu && o.keadaan !== 'tidur') || o.keadaan === 'baru') segar();   // tidur: hanya maskot
+    if ((keadaan !== lalu && keadaan !== 'diam') || keadaan === 'bicara') segar();
     clearTimeout(tampil.reda);
-    if (o.keadaan === 'baru') tampil.reda = setTimeout(() => { dok.classList.replace('baru', 'siaga'); }, 8000);   // gelembung oranye 8 detik, lalu siaga
+    if (keadaan === 'bicara') tampil.reda = setTimeout(() => { dok.classList.replace('bicara', 'siaga'); }, 8000);
   }
-  chrome.storage.local.get('peran').then(({ peran }) => {
-    const atas = peran === 'farmasi';   // di atas balon "Menunggu Obat" (bottom 20 + tinggi 34 + jarak 8)
-    if (atas) host.style.bottom = '62px';
-    const ruang = atas ? 168 : 112, b = document.body;   // Sapa 72 px + jarak
-    if (b && parseFloat(getComputedStyle(b).paddingBottom) < ruang) b.style.paddingBottom = ruang + 'px';
+  /** pesan singkat (pengganti toast kanan bawah lama): maskot bicara sebentar, lalu kembali ke keadaan sebelumnya */
+  function ucap(teks, ruang, ms = 5000) {
+    const asal = terakhir;
+    const [a, ...b] = String(teks || '').split('\n');
+    tampil(Object.assign({}, asal || {}, { ruang: ruang || (asal && asal.ruang) || '', keadaan: 'baru', judul: a, isi: b.join(' '), klik: asal && asal.klik }));
+    clearTimeout(ucap.balik);
+    ucap.balik = setTimeout(() => tampil(asal), ms);
+  }
+  chrome.storage.local.get('peran').then((s) => {
+    peran = s.peran || '';
+    if (terakhir) { tokohKini = ''; tampil(terakhir); }   // tokoh bergantung pada profesi
+    const b = document.body;
+    if (b && parseFloat(getComputedStyle(b).paddingBottom) < 96) b.style.paddingBottom = '96px';   // maskot 56 px + jarak
   }).catch(() => {});
-  return { root, tampil, segar };
+  return { root, tampil, ucap, segar };
 })();
