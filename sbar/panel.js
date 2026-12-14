@@ -104,7 +104,9 @@
 
   /* ---------------- Dokumen: halaman + iframe satu domain ---------------- */
 
+  let dokLuar = null;   // halaman Detail pasien hasil fetch (ambilDetail); bila ada, hanya dokumen itu yang dibaca
   function semuaDokumen() {
+    if (dokLuar) return [dokLuar];
     const docs = [];
     const kumpulkan = (doc, kedalaman) => {
       docs.push(doc);
@@ -402,7 +404,9 @@
 
         const dipilih = /selected|active|highlight|checked/i.test(tr.className) ||
           tr.getAttribute('aria-selected') === 'true' || !!tr.querySelector('input:checked');
-        hasil.push({ label: (data.nama_px || '-') + ' — ' + (data.no_rm || '-'), data, dipilih });
+        const tautan = Array.from(tr.querySelectorAll('a[href]')).map(a => a.getAttribute('href') || '');
+        const idm = tautan.map(h => h.match(/\/(?:RekapRekamMedis\/Detail|Ubah)\/(\d+)/i)).find(Boolean);
+        hasil.push({ label: (data.nama_px || '-') + ' — ' + (data.no_rm || '-'), data, dipilih, id: idm ? idm[1] : '', tr });
       });
     });
     return hasil.slice(0, 300);
@@ -496,13 +500,18 @@
 
     if (!namaDokterValid(d.pemberi_nama)) d.pemberi_nama = ambilNamaDokter();
     d.pemberi_waktu = waktuSekarang();
-    d.instruksi = ''; // diisi manual
+    // R otomatis: Tata Laksana dokter, atau rencana/tindakan keperawatan; tetap bisa diedit sebelum kirim
+    const teksAsli = sel => { for (const doc of semuaDokumen()) { const el = doc.querySelector(sel); const v = el && (el.value || '').trim(); if (v) return v; } return ''; };
+    d.instruksi = teksAsli('#TataLaksana, [name="TataLaksana"]') ||
+      [teksAsli('#RencanaKeperawatan, [name="RencanaKeperawatan"]'), teksAsli('#TindakanKeperawatan, [name="TindakanKeperawatan"]')].filter(Boolean).join('\n') ||
+      cari(kumpulkanPasangan(), ['tata laksana', 'tatalaksana', 'planning', 'rencana tindakan', 'instruksi dokter']);
+    if (!d.keluhan) d.keluhan = teksAsli('#AmnesaDokter, [name="AmnesaDokter"]');
     return d;
   }
 
   /* ---------------- UI (Shadow DOM agar CSS C-Care tidak bentrok) ---------------- */
-  /* Penempatan: tab "SBAR" di tepi kanan tengah layar, laci dari kanan. Pojok kanan bawah sudah dipakai
-     Isi Cepat, daftar ringkas Dokter, dan toast, jadi tombol mengambang di sana akan bertumpuk. */
+  /* Penempatan: tombol SBAR di kapsul kanan bawah bersama status Notif Poli (ui/dok.js); laci dari kanan.
+     Dulu tab di tepi kanan, tapi menimpa kolom Aksi tabel Data Pasien (v3.9.0). */
 
   const host = document.createElement('div');
   host.id = 'sbar-ext-host';
@@ -515,19 +524,17 @@
       :host { --aksen:#2F5597; --aksen-tua:#1E3A6B; --aksen-muda:#E8F0FE; --garis:#E2E8F0; --teks:#0F172A; --teks-2:#586579; --isian:#F1F5F9; --merah:#B91C1C; --hijau:#2E7D32; }
       button { font-size:inherit; cursor:pointer; }
       :focus-visible { outline:2px solid var(--aksen); outline-offset:2px; }
-      .tab { position:fixed; right:0; top:50%; transform:translateY(-50%); writing-mode:vertical-rl; display:grid; place-items:center;
-             width:32px; min-height:88px; padding:12px 0; border:0; border-radius:8px 0 0 8px; background:var(--aksen); color:#fff;
-             font-size:13px; font-weight:700; letter-spacing:.08em; box-shadow:0 4px 12px rgba(15,23,42,.18);
-             transition:width 220ms cubic-bezier(.32,.72,0,1), background-color 160ms; }
-      .tab:hover { width:36px; background:var(--aksen-tua); }
-      .tab:active { transform:translateY(-50%) scale(.96); }
-      .tab[aria-expanded=true] { visibility:hidden; }
       .panel { position:fixed; top:0; right:0; bottom:0; width:min(400px,100vw); display:flex; flex-direction:column; background:#fff;
                color:var(--teks); font-size:13px; line-height:20px; border-left:1px solid var(--garis); box-shadow:-8px 0 28px rgba(15,23,42,.18);
                transform:translateX(100%); visibility:hidden; transition:transform 220ms cubic-bezier(.32,.72,0,1), visibility 0s 220ms; }
       .panel.show { transform:none; visibility:visible; transition:transform 220ms cubic-bezier(.32,.72,0,1); }
       .head { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:52px; padding:8px 8px 8px 16px; background:var(--aksen); color:#fff; }
-      .head b { font-size:15px; }
+      .head b { font-size:15px; margin-right:auto; }
+      .lompat { display:flex; gap:4px; }
+      .head .lompat button { display:grid; place-items:center; width:28px; height:28px; border:1px solid rgba(255,255,255,.4); border-radius:8px; background:transparent;
+               color:#fff; font-size:13px; font-weight:700; transition:background-color 160ms, color 160ms; }
+      .head .lompat button:hover { background:rgba(255,255,255,.16); }
+      .head .lompat button.lengkap { background:#fff; border-color:#fff; color:var(--aksen); }
       .head button { display:grid; place-items:center; width:36px; height:36px; border:0; border-radius:8px; background:transparent; color:#fff; font-size:20px; }
       .head button:hover { background:rgba(255,255,255,.16); }
       .isi { flex:1; overflow:auto; padding:12px 16px 16px; display:grid; gap:12px; align-content:start; }
@@ -564,9 +571,8 @@
       .ulang:hover { border-color:var(--aksen); }
       @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
     </style>
-    <button class="tab" id="fab" type="button" aria-expanded="false" aria-controls="panel" title="Operan SBAR">SBAR</button>
     <div class="panel" id="panel" role="dialog" aria-label="Operan SBAR">
-      <div class="head"><b>Operan SBAR</b><button id="tutup" type="button" title="Tutup (Esc)" aria-label="Tutup">×</button></div>
+      <div class="head"><b>Operan SBAR</b><nav class="lompat" id="lompat" aria-label="Lompat ke bagian"></nav><button id="tutup" type="button" title="Tutup (Esc)" aria-label="Tutup">×</button></div>
       <div class="isi">
         <div class="pilih" id="pilihWrap" style="display:none">
           <label for="pilihRow">Pilih pasien dari tabel C-CARE</label>
@@ -593,6 +599,14 @@
     BAGIAN.forEach(b => {
       const bag = document.createElement('section');
       bag.className = 'bag';
+      bag.id = 'bag_' + b.k;
+      const lo = document.createElement('button');
+      lo.type = 'button';
+      lo.id = 'lo_' + b.k;
+      lo.textContent = b.k;
+      lo.title = b.judul + ' (belum lengkap)';
+      lo.addEventListener('click', () => bag.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      $('lompat').appendChild(lo);
       bag.innerHTML = '<div class="bag-k"><i aria-hidden="true"></i><b></b><span></span></div><div class="bag-isi"></div>';
       bag.querySelector('i').textContent = b.k;
       bag.querySelector('b').textContent = b.k + ' · ' + b.judul;
@@ -639,6 +653,12 @@
     ['td', 'nadi', 'suhu', 'rr', 'spo2'].forEach(k => $('w_' + k).classList.toggle('luar', luar.some(x => x.id === k)));
     $('awas').textContent = luar.length ? 'Perlu perhatian: ' + luar.map(x => x.teks).join(' · ') : '';
     $('awas').classList.toggle('show', luar.length > 0);
+    // tanda bagian lengkap di kepala laci: putih = semua kolom bagian itu terisi
+    BAGIAN.forEach(b => {
+      const ok = b.f.every(([id]) => ($('f_' + id).value || '').trim());
+      $('lo_' + b.k).classList.toggle('lengkap', ok);
+      $('lo_' + b.k).title = b.judul + (ok ? ' (lengkap)' : ' (belum lengkap)');
+    });
   }
 
   function isiPanel(d) {
@@ -690,8 +710,8 @@
       if (!d.pemberi_nama && pemberiNama) d.pemberi_nama = pemberiNama;
     }
     isiPanel(d);
-    pesan(ringkasan(d));
     keAtas();
+    await lengkapiDariDetail(d, row && row.id);
   }
 
   async function muatPanel() {
@@ -726,11 +746,47 @@
 
     const { d } = await dataDefault();
     isiPanel(d);
-    pesan(barisTabel.length
-      ? 'Pilih pasien dari daftar di atas.'
-      : ringkasan(d));
     keAtas();
+    if (barisTabel.length) { pesan('Pilih pasien dari daftar di atas, atau klik barisnya di tabel C-CARE.'); return; }
+    const idHalaman = (location.pathname.match(/\/(?:Ubah|Mcu)\/(\d+)/i) || [])[1];
+    await lengkapiDariDetail(d, idHalaman);
   }
+
+  /* ---------------- SBAR otomatis: lengkapi dari halaman Detail pasien (hanya baca) ---------------- */
+  // /RekapRekamMedis/Detail/{id} = ringkasan kunjungan yang juga dibaca modul Dokter; tidak membuka Ubah, tidak menyimpan apa pun
+  let giliranDetail = 0;
+  async function lengkapiDariDetail(d, id) {
+    const saya = ++giliranDetail;
+    if (!id) { pesan(ringkasan(d)); return; }
+    pesan('Mengambil data lengkap pasien…');
+    let x = null;
+    try {
+      const r = await fetch('/RekapRekamMedis/Detail/' + id, { credentials: 'include', cache: 'no-store' });
+      if (r.ok && /RekapRekamMedis/i.test(r.url)) {
+        dokLuar = new DOMParser().parseFromString(await r.text(), 'text/html');
+        try { x = bacaHalaman(); } finally { dokLuar = null; }
+      }
+    } catch (e) { /* jaringan/login: tetap pakai data yang sudah terbaca */ }
+    if (saya !== giliranDetail) return;   // pengguna sudah memilih pasien lain
+    if (x) {
+      const kini = ambilNilaiMentah();
+      FIELD_UI.forEach(f => { if (f.id !== 'pemberi_waktu' && (!kini[f.id] || kini[f.id] === '-') && x[f.id] && x[f.id] !== '-') kini[f.id] = x[f.id]; });
+      isiPanel(kini);
+      simpanCache([kini]);
+      pesan(ringkasan(kini));
+    } else pesan(ringkasan(d) + ' Data lengkap tidak terambil (login C-CARE?).');
+  }
+  function ambilNilaiMentah() { const o = {}; FIELD_UI.forEach(f => { o[f.id] = ($('f_' + f.id).value || '').trim(); }); return o; }
+
+  // klik baris pasien di tabel C-CARE saat laci terbuka = pilih pasien itu (tanpa memakai dropdown)
+  document.addEventListener('click', e => {
+    if (!$('panel').classList.contains('show') || !barisTabel.length || host.contains(e.target)) return;
+    const tr = e.target.closest && e.target.closest('tr');
+    const i = tr ? barisTabel.findIndex(b => b.tr === tr) : -1;
+    if (i < 0 || e.target.closest('a, button, input, select, textarea')) return;
+    $('pilihRow').value = String(i);
+    terapkanBaris(i);
+  }, true);
 
   bangunForm();
 
@@ -917,13 +973,18 @@
 
   function bukaTutup(buka) {
     $('panel').classList.toggle('show', buka);
-    $('fab').setAttribute('aria-expanded', String(buka));
-    if (!buka) $('fab').focus();
+    fab.setAttribute('aria-expanded', String(buka));
+    if (!buka) fab.focus();
   }
-  $('fab').addEventListener('click', async () => { bukaTutup(true); await muatPanel(); });
+  const fab = ccpDok.sbar;
+  fab.hidden = false;
+  fab.addEventListener('click', async () => {
+    if ($('panel').classList.contains('show')) { bukaTutup(false); return; }
+    bukaTutup(true); await muatPanel();
+  });
   $('tutup').addEventListener('click', () => bukaTutup(false));
   $('panel').addEventListener('keydown', e => { if (e.key === 'Escape') bukaTutup(false); });
-  ['umur', 'td', 'nadi', 'suhu', 'rr', 'spo2'].forEach(k => $('f_' + k).addEventListener('input', nilaiTtv));
+  $('body').addEventListener('input', nilaiTtv);
   $('ulang').addEventListener('click', muatPanel);
 
   $('kirim').addEventListener('click', () => {

@@ -1,9 +1,9 @@
-/* CCare Klinik · Notif Poli di halaman C-CARE (Perawat): tanda "Notif aktif" di pojok kanan bawah, laporan ID ruangan
+/* CCare Klinik · Notif Poli di halaman C-CARE (Perawat & Dokter): status di kapsul kanan bawah, laporan ID ruangan
  * dari menu samping, dan detak tiap 8 detik supaya latar memeriksa daftar pasien. Tidak memuat ulang halaman. */
 (() => {
   if (window.__notifPoliCCare) return;
   window.__notifPoliCCare = true;
-  const { ROOMS, CFG_KEY, normCfg, cleanId } = NOTIF_POLI;
+  const { ROOMS, CFG_KEY, normCfg, cleanId, aktifUntuk, KUNCI_AKTIF } = NOTIF_POLI;
   const alive = () => { try { return !!chrome.runtime.id; } catch (e) { return false; } };
 
   function scan() {
@@ -31,32 +31,36 @@
   }
   chrome.runtime.onMessage.addListener((m, _s, send) => { if (m && m.notif === 'scan') send({ links: scan() }); });
 
-  /* ---- tanda kecil di pojok kanan bawah (tidak bisa diklik, tidak menghalangi) ---- */
-  const pill = document.createElement('div');
-  pill.setAttribute('role', 'status');
-  pill.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483000;background:#2F5597;color:#fff;' +
-    'font:600 12px/16px Inter,system-ui,"Segoe UI",sans-serif;padding:8px 12px;border-radius:999px;' +
-    'box-shadow:0 4px 12px rgba(15,23,42,.18);pointer-events:none;opacity:.94;white-space:nowrap';
-  document.documentElement.appendChild(pill);
-
+  /* ---- status di kapsul kanan bawah (ui/dok.js): titik, ruangan, jumlah menunggu; berdenyut saat jumlah naik ---- */
+  const { st, segar } = ccpDok;
+  const titik = st.querySelector('.titik'), tx = st.querySelector('.tx'), n = st.querySelector('.n');
+  let jumlahLalu = null;
   async function render() {
     if (!alive()) return;
-    const o = await chrome.storage.local.get([CFG_KEY, 'notifStatus', 'perawatAktif']);
-    pill.hidden = o.perawatAktif === false;
-    const cfg = normCfg(o[CFG_KEY]), st = o.notifStatus || {};
+    const o = await chrome.storage.local.get([CFG_KEY, 'notifStatus'].concat(KUNCI_AKTIF));
+    st.hidden = !aktifUntuk(o);
+    if (st.hidden) return;
+    const cfg = normCfg(o[CFG_KEY]), s = o.notifStatus || {};
     const act = ROOMS.filter(r => cfg.enabled[r.key] && cleanId(cfg.ids[r.key]));
-    let txt, bg = '#2F5597';
-    if (!cfg.master) { txt = '⏸ Notif dijeda'; bg = '#586579'; }
-    else if (!act.length) txt = '+ pilih ruangan di Pengaturan → Bunyi';
-    else if (st.error === 'LOGIN') { txt = '⚠ Login C-CARE dulu'; bg = '#B91C1C'; }
+    let teks, kelas = '', jumlah = '';
+    if (!cfg.master) teks = 'Notif dijeda';
+    else if (!act.length) { teks = 'Pilih ruangan: Pengaturan → Bunyi'; kelas = 'awas'; }
+    else if (s.error === 'LOGIN') { teks = 'Login C-CARE dulu'; kelas = 'galat'; }
     else {
-      const names = act.length > 2 ? act.length + ' ruangan' : act.map(r => r.name).join(', ');
-      txt = '● Notif aktif · ' + names + (st.waiting ? ' · ' + st.waiting + ' menunggu' : '');
+      teks = act.length > 2 ? act.length + ' ruangan' : act.map(r => r.name).join(', ');
+      kelas = 'ok';
+      jumlah = String(s.waiting || 0);
     }
-    pill.textContent = txt;
-    pill.style.background = bg;
+    titik.className = 'titik' + (kelas ? ' ' + kelas : '');
+    tx.textContent = teks;
+    n.textContent = jumlah;
+    n.classList.toggle('ada', +jumlah > 0);
+    n.setAttribute('aria-label', jumlah + ' pasien menunggu');
+    st.title = teks + (jumlah ? ' · ' + jumlah + ' menunggu' : '');
+    if (jumlahLalu !== null && jumlah !== String(jumlahLalu)) segar(+jumlah > +jumlahLalu);
+    jumlahLalu = jumlah;
   }
-  chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && (ch[CFG_KEY] || ch.notifStatus || ch.perawatAktif)) render(); });
+  chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && [CFG_KEY, 'notifStatus'].concat(KUNCI_AKTIF).some(k => ch[k])) render(); });
   render();
 
   report();
