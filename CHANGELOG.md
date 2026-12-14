@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.10.2 - 2026-12-14
+- **Cetak Etiket menanyakan jumlah label**: balon "Cetak berapa label?" dengan tombol 1–5 (atau tekan angka 1–9 di papan ketik). Batal atau Esc tidak mencetak apa pun.
+
 ## v3.10.1 - 2026-12-14
 - **Label lab dua panel dirapikan**: kiri pita KLINIK IPB DRAMAGA dan nama pasien, kanan pita tanggal periksa, No. RM, tanggal lahir, dan L/P. Jarak tengah disesuaikan dengan pita kepala cetak PC Lab yang mati (hasil self-test printer), jadi tidak ada huruf yang hilang.
 
