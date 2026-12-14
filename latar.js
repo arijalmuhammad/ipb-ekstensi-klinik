@@ -2,7 +2,7 @@
  * Modul Perawat & Farmasi tetap memakai kode aslinya; skrip halaman didaftarkan sesuai PERAN yang dipilih pegawai,
  * jadi modul peran lain tidak berjalan sama sekali. Modul TTD (kirim tanda tangan ke tablet) aktif untuk semua peran.
  */
-importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js', 'farmasi/latar.js', 'ttd/latar.js', 'cetak/latar.js', 'dokter/latar.js', 'dokter/scan-latar.js', 'notif/bersama.js', 'notif/latar.js', 'sbar/latar.js');   // scan-core dulu: tulisLog & setelan akun milik perawat/inti.js yang dipakai
+importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js', 'farmasi/latar.js', 'ttd/latar.js', 'cetak/latar.js', 'dokter/latar.js', 'dokter/scan-latar.js', 'notif/bersama.js', 'notif/latar.js', 'sbar/latar.js', 'lab/latar.js');   // scan-core dulu: tulisLog & setelan akun milik perawat/inti.js yang dipakai
 
 (() => {
   const CC = 'https://c-care.ipb.ac.id', PC = 'https://pcarejkn.bpjs-kesehatan.go.id';
@@ -48,18 +48,19 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'd-pcare', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-halaman.js'], runAt: 'document_idle' },
       { id: 'd-sbar', matches: [CC + '/*'], js: ['sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
+    atlm: [{ id: 'a-orderan', matches: [CC + '/Laboratorium', CC + '/Laboratorium/', CC + '/Laboratorium?*', CC + '/Laboratorium/Index*'], js: ['lab/orderan.js'], runAt: 'document_idle' }],   // v3.11.0: ATLM pantau orderan lab
     fo: [{ id: 'o-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }]   // v3.7.6: Data Pasien sama dengan Perawat
   };   // v3.3.0: profesi Prolanis dilepas; PC yang dulu memilih Prolanis diminta memilih profesi lagi
   const SEMUA = [{ id: 'ttd', matches: [CC + '/*'], css: ['ttd/kirim.css'], js: ['ttd/kirim.js'], runAt: 'document_idle' },
     { id: 'lab-etiket', matches: [CC + '/Laboratorium/*'], js: ['lab/label-tspl.js', 'lab/etiket.js'], runAt: 'document_idle' }];   // v3.10.0: Cetak Etiket lab langsung ke printer label
-  const POPUP = { perawat: 'balon.html', farmasi: 'balon.html', fo: 'balon.html', dokter: 'balon.html' };   // satu balon untuk semua: profesi | Aktif/Mati | Pengaturan
-  const MATI = { fo: 'foAktif' };   // Front Office belum punya sakelar di modulnya; profesi lain memakai sakelar modul masing-masing
-  const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter' };
+  const POPUP = { perawat: 'balon.html', farmasi: 'balon.html', fo: 'balon.html', dokter: 'balon.html', atlm: 'balon.html' };   // satu balon untuk semua: profesi | Aktif/Mati | Pengaturan
+  const MATI = { fo: 'foAktif', atlm: 'atlmAktif' };   // Front Office belum punya sakelar di modulnya; profesi lain memakai sakelar modul masing-masing
+  const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM' };
 
   let rantai = Promise.resolve();
   function pasangPeran() {
     rantai = rantai.then(async () => {
-      const st = await chrome.storage.local.get(['peran', 'foAktif']);
+      const st = await chrome.storage.local.get(['peran', 'foAktif', 'atlmAktif']);
       const peran = st.peran, mati = MATI[peran] && st[MATI[peran]] === false;
       const lama = await chrome.scripting.getRegisteredContentScripts();
       if (lama.length) await chrome.scripting.unregisterContentScripts({ ids: lama.map((s) => s.id) });
@@ -89,7 +90,7 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
   }
   chrome.runtime.onInstalled.addListener(matikanLama);
   chrome.runtime.onStartup.addListener(matikanLama);
-  chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && (c.peran || c.foAktif)) pasangPeran(); });
+  chrome.storage.onChanged.addListener((c, area) => { if (area === 'local' && (c.peran || c.foAktif || c.atlmAktif)) pasangPeran(); });
 
   // jawaban untuk halaman pemilih peran (popup/opsi)
   chrome.runtime.onMessage.addListener((m, _s, balas) => {

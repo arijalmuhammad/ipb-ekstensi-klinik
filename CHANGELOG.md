@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.11.0 - 2026-12-14
+- **Profesi baru ATLM** (laboratorium): seperti Farmasi memantau Pemberian Obat, halaman C-CARE Laboratorium dicek tiap 30 detik. Data lab baru → nama pasien disebut, notifikasi Windows (klik untuk membuka Laboratorium), dan lencana ikon menghitung data lab yang Nomor Lab-nya masih kosong. Hanya membaca; tab Laboratorium perlu tetap terbuka.
+- Cetak Etiket ke printer label tetap berjalan untuk semua profesi.
+
 ## v3.10.2 - 2026-12-14
 - **Cetak Etiket menanyakan jumlah label**: balon "Cetak berapa label?" dengan tombol 1–5 (atau tekan angka 1–9 di papan ketik). Batal atau Esc tidak mencetak apa pun.
 
