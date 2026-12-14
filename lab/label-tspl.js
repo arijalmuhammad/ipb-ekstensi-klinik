@@ -13,29 +13,47 @@ function jkSingkat(s) {
 }
 // g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa, rm } (tanggal sudah dd/mm/yyyy)
 function gambarLabel(g, d) {
-  const M = 16, LEBAR = LABEL_W - 2 * M, AKHIR = LABEL_W - M;
-  g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.fillStyle = '#000'; g.textBaseline = 'alphabetic';
-  g.font = 'bold 22px Arial'; g.textAlign = 'left'; g.fillText('KLINIK IPB DRAMAGA', M, 36);
-  g.textAlign = 'right'; g.fillText(d.periksa, AKHIR, 36);
-  const nama = String(d.nama || '').trim().replace(/\s+/g, ' ').toUpperCase();
+  const M = 12, AKHIR = LABEL_W - M, LEBAR = AKHIR - M;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.textBaseline = 'alphabetic';
+  // kepala: pita hitam, tulisan putih
+  g.fillStyle = '#000'; g.beginPath(); g.roundRect(M, 8, LEBAR, 36, 8); g.fill();
+  g.fillStyle = '#fff'; g.font = 'bold 20px Arial';
+  g.textAlign = 'left'; g.fillText('KLINIK IPB DRAMAGA', M + 12, 33);
+  g.textAlign = 'right'; g.fillText(d.periksa, AKHIR - 12, 33);
+  // nama: 1 baris 48 → 32 px, 2 baris 32 → 24 px, 3 baris 26 → 20 px (dipatah di spasi); elipsis hanya bila 3 baris 20 px pun tidak muat
+  g.fillStyle = '#000'; g.textAlign = 'left';
+  const kata = String(d.nama || '').trim().replace(/\s+/g, ' ').toUpperCase().split(' ');
   const muat = (t) => g.measureText(t).width <= LEBAR;
   const potong = (t) => { if (muat(t)) return t; while (t.length > 1 && !muat(t + '…')) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+  const patah = (n) => {   // bagi kata ke n baris secara rakus; sisa masuk baris terakhir
+    const b = []; let i = 0;
+    for (let k = 0; k < n && i < kata.length; k++) {
+      let j = i + 1;
+      if (k < n - 1) while (j < kata.length && muat(kata.slice(i, j + 1).join(' '))) j++; else j = kata.length;
+      b.push(kata.slice(i, j).join(' ')); i = j;
+    }
+    return b;
+  };
+  let px, baris;
+  cari: for (const [n, besar, kecil] of [[1, 48, 32], [2, 32, 24], [3, 26, 20]])
+    for (px = besar; px >= kecil; px -= 2) { g.font = 'bold ' + px + 'px Arial'; baris = patah(n); if (baris.every(muat)) break cari; }
+  const tinggi = Math.round(px * 1.15), atas = 48 + (88 - baris.length * tinggi) / 2;   // area nama y 48–136, rata tengah
+  baris.forEach((t, k) => g.fillText(potong(t), M, atas + k * tinggi + Math.round(px * 0.85)));
+  // garis pemisah, lalu baris bawah: RM tebal | Lahir, dan L/P di kotak hitam kanan
+  g.fillRect(M, 140, LEBAR - 56, 2);
+  const isi = [d.rm && ['RM', d.rm], ['Lahir', d.lahir]].filter(Boolean), RUANG = LEBAR - 56;
+  let kecil = 14, besar = 22, lebar;
+  const ukur = () => isi.reduce((w, [l, v]) => { g.font = kecil + 'px Arial'; w += g.measureText(l + ' ').width; g.font = 'bold ' + besar + 'px Arial'; return w + g.measureText(v).width; }, 0) + (isi.length - 1) * 22;
+  while ((lebar = ukur()) > RUANG && besar > 16) { besar -= 2; kecil = Math.max(12, kecil - 1); }
   g.textAlign = 'left';
-  let px = 48;
-  for (; px >= 32; px -= 2) { g.font = 'bold ' + px + 'px Arial'; if (muat(nama)) break; }
-  if (px >= 32) g.fillText(nama, M, 116);   // satu baris, huruf mengecil 48 → 32 px (6 → 4 mm)
-  else {   // nama panjang: dua baris 30 px, dipatah di spasi; sisa yang tidak muat dipotong dengan elipsis
-    g.font = 'bold 30px Arial';
-    const kata = nama.split(' ');
-    let i = 1;
-    while (i < kata.length && muat(kata.slice(0, i + 1).join(' '))) i++;
-    g.fillText(potong(kata.slice(0, i).join(' ')), M, 84);
-    g.fillText(potong(kata.slice(i).join(' ')), M, 124);
-  }
-  const bawah = 'Lahir ' + d.lahir + (d.rm ? '  RM ' + d.rm : '');
-  px = 28; do { g.font = px + 'px Arial'; } while (px-- > 20 && g.measureText(bawah).width > LEBAR - 40);   // 40 = ruang L/P di kanan
-  g.fillText(bawah, M, 176);
-  g.font = 'bold 36px Arial'; g.textAlign = 'right'; g.fillText(d.jk, AKHIR, 178);
+  let x = M;
+  isi.forEach(([l, v], k) => {
+    if (k) { g.fillRect(x + 10, 158, 2, 26); x += 22; }
+    g.font = kecil + 'px Arial'; g.fillText(l, x, 180); x += g.measureText(l + ' ').width;
+    g.font = 'bold ' + besar + 'px Arial'; g.fillText(v, x, 180); x += g.measureText(v).width;
+  });
+  g.beginPath(); g.roundRect(AKHIR - 44, 140, 44, 48, 8); g.fill();
+  g.fillStyle = '#fff'; g.font = 'bold 36px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', AKHIR - 22, 178);
 }
 // rgba: data RGBA 400 × 200 (ImageData.data). Hasil: Uint8Array perintah TSPL lengkap.
 function keTspl(rgba, salinan) {
