@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.11.0 - 2026-12-14
+- **Profesi baru ATLM** (laboratorium): seperti Farmasi memantau Pemberian Obat, halaman C-CARE Laboratorium dicek tiap 30 detik. Data lab baru → nama pasien disebut, notifikasi Windows (klik untuk membuka Laboratorium), dan lencana ikon menghitung data lab yang Nomor Lab-nya masih kosong. Hanya membaca; tab Laboratorium perlu tetap terbuka.
+- Cetak Etiket ke printer label tetap berjalan untuk semua profesi.
+
 ## v3.10.3 - 2026-12-14
 - **Notif Poli dan SBAR kini satu kapsul di kanan bawah**, untuk Perawat dan Dokter. Isinya titik status, ruangan, jumlah pasien menunggu, dan tombol SBAR. Kapsul menyusut sendiri setelah 6 detik (hanya titik, angka, dan ikon), melebar lagi saat kursor mendekat, dan berdenyut saat ada pasien baru. Tab SBAR di tepi kanan dihapus karena menimpa kolom Aksi, dan halaman diberi ruang bawah supaya baris tabel terakhir tidak tertutup.
 - **Dokter juga melihat jumlah Menunggu Pemeriksaan Dokter**, tanpa bunyi, karena bunyi Dokter tetap dari Siap dipanggil. Kapsul Dokter berada di atas balon Siap dipanggil.

@@ -13,6 +13,9 @@
     fo:      { nama: 'Front Office', dir: 'cetak',   ket: 'Pendaftaran, Pos Cetak surat, TTD General Consent di tablet.',
                skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
                peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // bagian FO = halaman printer itu sendiri
+    atlm:    { nama: 'ATLM',         dir: 'cetak',   ket: 'Orderan lab: bunyi + notifikasi data lab baru, cetak label tabung.',
+               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
+               peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // sama dengan FO: halaman printer
   };
   /* bagian milik profesi → tab tetap */
   const PETA = {

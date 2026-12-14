@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter' };
+const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM' };
 const POPUP = { perawat: '../perawat/popup.html', farmasi: '../farmasi/popup.html' };
 const kirim = (m) => chrome.runtime.sendMessage(m);
 const pesan = (t) => { $('pesan').textContent = t || ''; };
