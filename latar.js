@@ -2,7 +2,7 @@
  * Modul Perawat & Farmasi tetap memakai kode aslinya; skrip halaman didaftarkan sesuai PERAN yang dipilih pegawai,
  * jadi modul peran lain tidak berjalan sama sekali. Modul TTD (kirim tanda tangan ke tablet) aktif untuk semua peran.
  */
-importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js', 'farmasi/latar.js', 'ttd/latar.js', 'cetak/latar.js', 'dokter/latar.js', 'dokter/scan-latar.js');   // scan-core dulu: tulisLog & setelan akun milik perawat/inti.js yang dipakai
+importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js', 'farmasi/latar.js', 'ttd/latar.js', 'cetak/latar.js', 'dokter/latar.js', 'dokter/scan-latar.js', 'notif/bersama.js', 'notif/latar.js', 'sbar/latar.js');   // scan-core dulu: tulisLog & setelan akun milik perawat/inti.js yang dipakai
 
 (() => {
   const CC = 'https://c-care.ipb.ac.id', PC = 'https://pcarejkn.bpjs-kesehatan.go.id';
@@ -15,7 +15,9 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'p-peringatan', matches: [CC + '/*', PC + '/*'], js: ['perawat/umum.js', 'perawat/peringatan.js'], runAt: 'document_start' },
       { id: 'p-sesi', matches: [CC + '/*', PC + '/*'], js: ['perawat/umum.js', 'perawat/sesi.js'], runAt: 'document_idle' },
       { id: 'p-kaji', matches: [CC + '/Poli/Ubah/*'], css: ['perawat/pengkajian.css'], js: ['perawat/umum.js', 'perawat/data-sdki.js', 'perawat/pengkajian.js'], runAt: 'document_idle' },
-      { id: 'p-daftar', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js', 'perawat/rekap-ugd.js'], runAt: 'document_idle' }
+      { id: 'p-daftar', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js', 'perawat/rekap-ugd.js'], runAt: 'document_idle' },
+      { id: 'p-notif', matches: [CC + '/*'], js: ['notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.9.0: Notif Poli (dari ekstensi Notif + SBAR)
+      { id: 'p-sbar', matches: [CC + '/*'], js: ['sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
     farmasi: [
       { id: 'f-dt', matches: PO, js: ['farmasi/halaman-dt.js'], world: 'MAIN', runAt: 'document_idle' },
@@ -43,7 +45,8 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'd-ttd-layar', matches: [CC + '/*'], js: ['dokter/ttd-layar.js'], runAt: 'document_idle' },
       { id: 'd-ttd-depan', matches: [CC + '/Poli/Ubah/*', CC + '/Kia/Ubah/*'], js: ['dokter/lib-qr.js', 'dokter/ttd-depan.js'], runAt: 'document_idle' },
       { id: 'd-pcare-main', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-utama.js'], world: 'MAIN', runAt: 'document_start' },
-      { id: 'd-pcare', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-halaman.js'], runAt: 'document_idle' }
+      { id: 'd-pcare', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-halaman.js'], runAt: 'document_idle' },
+      { id: 'd-sbar', matches: [CC + '/*'], js: ['sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
     fo: [{ id: 'o-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }]   // v3.7.6: Data Pasien sama dengan Perawat
   };   // v3.3.0: profesi Prolanis dilepas; PC yang dulu memilih Prolanis diminta memilih profesi lagi

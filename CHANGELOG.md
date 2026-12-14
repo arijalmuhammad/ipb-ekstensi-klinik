@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.9.0 - 2026-12-14
+- **Operan SBAR tergabung di CCare Klinik (Perawat & Dokter).** Tab **SBAR** di tepi kanan halaman C-CARE membuka laci operan yang disusun per bagian: **S** Situation (identitas, keluhan, diagnosis), **B** Background (riwayat penyakit, alergi, terapi, penunjang), **A** Assessment (TD, nadi, suhu, RR, SpO2), **R** Recommendation (instruksi, pemberi instruksi, waktu). Isi otomatis dari tabel/halaman pasien dan kirim ke Google Sheet tetap sama dengan ekstensi SBAR 3.1.1; data yang dikirim tidak berubah, jadi Apps Script tidak perlu diubah.
+- **Assessment menandai tanda vital di luar batas dewasa** (mis. "Perlu perhatian: TD 150/95 tinggi · Suhu 38,2 tinggi"). Untuk pasien di bawah 18 tahun hanya suhu dan SpO2 yang dinilai.
+- **Notif Poli untuk Perawat**: nada dan nama pasien disebut saat ada pasien baru Menunggu Pemeriksaan di ruangan yang dipilih, dengan tanda "Notif aktif" di pojok kanan bawah. Diatur di Pengaturan → Bunyi.
+- Alamat Apps Script SBAR diisi sekali di Pengaturan → C-CARE → Operan SBAR (ikut akun Chrome). Ekstensi lama "C-Care Poli: Notif + SBAR" sebaiknya dimatikan supaya tidak bunyi dobel.
+
 ## v3.8.12 - 2026-12-13
 - **Dokter bisa menyimpan CPPT dan resep sebelum form Informasi Rencana Asuhan ditandatangani.** Pasien menandatangani form itu di akhir, saat menerima asuhan keperawatan, jadi peringatan "Formulir informasi rencana asuhan wajib diisi terlebih dahulu" tidak lagi menahan Simpan dokter. Hanya pemeriksaan di peramban yang dilepas, dan hanya untuk profesi Dokter. Tidak ada tanda tangan yang dibuat atau dikirim: form tetap tercatat belum TTD (lencana "Belum TTD" tetap tampil), dan perawat tetap meminta tanda tangan di akhir.
 - **Kotak tanda tangan form asuhan di CPPT disembunyikan** untuk Dokter (dulu terbuka sendiri bila tablet tidak terhubung). Untuk menampilkannya: klik lencana "Belum TTD" di kepala kartu CPPT, lalu **Tanda tangan di PC**.

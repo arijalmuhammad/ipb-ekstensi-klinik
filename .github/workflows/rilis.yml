@@ -30,6 +30,7 @@ jobs:
         run: |
           find . -name '*.js' -not -path './.git/*' -print0 | xargs -0 -n1 node --check
           python3 -c 'import json; json.load(open("manifest.json"))'
+          node rilis/uji-sbar-ttv.js
       - name: Bangun paket
         id: bangun
         run: rilis/bangun.sh
