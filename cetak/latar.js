@@ -72,12 +72,27 @@
     return { status: 'antre', online: k.printer_online, printer };
   }
 
+  // Label lab (lab/etiket.js): TSPL mentah ke agen PASANG-LABEL.bat di PC printer label (native messaging), tanpa driver.
+  const AGEN_LABEL = 'unitkesehatan.cetak_label', PRINTER_LABEL = 'Blueprint BP-TD110';
+  async function cetakLabel(m) {
+    if (typeof m.tspl !== 'string' || !/^[A-Za-z0-9+/=]+$/.test(m.tspl) || m.tspl.length > 200000) throw new Error('Data label rusak.');
+    let r;
+    try { r = await chrome.runtime.sendNativeMessage(AGEN_LABEL, { printer: PRINTER_LABEL, tspl: m.tspl }); }
+    catch (e) { throw new Error(/not found/i.test(String(e.message)) ? 'Agen label belum dipasang di komputer ini (jalankan PASANG-LABEL.bat).' : 'Agen label tidak menjawab (' + (e.message || e) + ').'); }
+    if (!r || !r.ok) throw new Error((r && r.galat) || 'Agen label tidak menjawab.');
+  }
+
   chrome.runtime.onMessage.addListener((m, _s, balas) => {
     if (!m || !m.cetak) return;
     (async () => {
       try {
         if (m.cetak === 'printer') return balas({ ok: true, data: await daftarPrinter() });
         if (m.cetak === 'kirim') return balas({ ok: true, data: await kirim(m) });
+        if (m.cetak === 'label') { await cetakLabel(m); return balas({ ok: true }); }
+        if (m.cetak === 'label-pdf') {   // cadangan: PDF etiket bawaan C-CARE di tab baru
+          if (!/^\/Laboratorium\/Etiket\?id=[^&]+&tgl=[\d-]+$/.test(m.jalur || '')) throw new Error('Alamat PDF label tidak sah.');
+          await chrome.tabs.create({ url: 'https://c-care.ipb.ac.id' + m.jalur }); return balas({ ok: true });
+        }
         if (m.cetak === 'atur') { await chrome.tabs.create({ url: chrome.runtime.getURL('cetak/pengaturan.html') }); return balas({ ok: true }); }
         balas({ ok: false, galat: 'perintah cetak tidak dikenal' });
       } catch (e) { balas({ ok: false, galat: String(e.message || e) }); }
