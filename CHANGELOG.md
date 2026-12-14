@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.10.1 - 2026-12-14
+- **Label lab dua panel dirapikan**: kiri pita KLINIK IPB DRAMAGA dan nama pasien, kanan pita tanggal periksa, No. RM, tanggal lahir, dan L/P. Jarak tengah disesuaikan dengan pita kepala cetak PC Lab yang mati (hasil self-test printer), jadi tidak ada huruf yang hilang.
+
 ## v3.10.0 - 2026-12-14
 - **Cetak Etiket lab langsung keluar di printer label** (Blueprint BP-TD110, 50 × 25 mm): tombol Cetak Etiket di C-CARE Laboratorium tidak lagi membuka PDF, tetapi mengirim label ke printer tanpa lewat driver, jadi ukuran kertas tidak perlu diatur. Isi label: KLINIK IPB DRAMAGA dan tanggal periksa, nama tebal (dua baris bila panjang), tanggal lahir, No. RM, dan L/P.
 - Sekali di PC yang dicolok printer label: klik 2× **cetak/PASANG-LABEL.bat** di folder ekstensi (tanpa izin administrator). Satu label uji tercetak untuk memeriksa posisi.
