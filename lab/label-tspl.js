@@ -1,7 +1,7 @@
 /* Label lab 50 × 25 mm (Blueprint BP-TD110, TSPL, 203 dpi = 400 × 200 titik): gambar canvas → perintah TSPL BITMAP.
  * Dipakai lab/etiket.js dan uji rilis/uji-label-tspl.js. Tanpa font printer: hasil sama di semua PC. */
 const LABEL_W = 400, LABEL_H = 200;
-const LABEL_MATI = [168, 212];   // titik x yang tidak tercetak di kepala printer PC Lab (uji 2026-12-14). Kepala diganti/bersih → null
+const LABEL_MATI = [168, 208];   // titik x yang tidak tercetak di kepala printer PC Lab (self-test 2026-12-14: ±170–205). Kepala diganti/bersih → null
 const LABEL_HITAM_BIT0 = true;   // TSPL umumnya: bit 0 = titik hitam. Bila label uji PASANG-LABEL.bat tidak menampilkan kotak hitam, ganti ke false.
 
 function tglId(s) {   // '1958-12-28T00:00:00' atau '1958-12-28' → '28/12/1958'
@@ -35,28 +35,30 @@ function tulisNama(g, nama, x, lebar, atas, tinggi, rencana) {
   baris.forEach((b, k) => g.fillText(potong(b), x, y0 + k * t + Math.round(px * 0.85)));
 }
 // Printer dengan area mati di tengah (LABEL_MATI): dua panel di kiri dan kanan area itu, tidak ada huruf yang jatuh di sana.
+// Kiri: pita "KLINIK IPB DRAMAGA" + nama. Kanan: pita tanggal periksa + No. RM, tanggal lahir, L/P.
 function gambarDuaPanel(g, d) {
   const KI = 16, KI_AKHIR = LABEL_MATI[0] - 4, KA = LABEL_MATI[1] + 4, KA_AKHIR = LABEL_W - 20;
   g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.textBaseline = 'alphabetic';
-  tulisNama(g, d.nama, KI, KI_AKHIR - KI, 12, 180, [[1, 40, 28], [2, 32, 20], [3, 24, 18], [4, 20, 16], [5, 16, 14]]);
-  const L = KA_AKHIR - KA;
-  g.fillStyle = '#000'; g.beginPath(); g.roundRect(KA, 12, L, 28, 8); g.fill();
-  g.fillStyle = '#fff'; g.textAlign = 'center';
-  for (let px = 16; px >= 11; px--) { g.font = 'bold ' + px + 'px Arial'; if (g.measureText('KLINIK IPB DRAMAGA').width <= L - 12) break; }
-  g.fillText('KLINIK IPB DRAMAGA', KA + L / 2, 32);
-  g.fillStyle = '#000'; g.textAlign = 'left';
-  const baris = (y, label, nilai) => {
-    g.font = '13px Arial'; g.fillText(label, KA, y);
-    const x = KA + 48; let px = 22;
-    do { g.font = 'bold ' + px + 'px Arial'; } while (g.measureText(nilai).width > KA_AKHIR - x && --px > 14);
-    g.fillText(nilai, x, y);
+  const pita = (x0, x1, teks) => {
+    g.fillStyle = '#000'; g.beginPath(); g.roundRect(x0, 12, x1 - x0, 28, 8); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center';
+    for (let px = 16; px >= 11; px--) { g.font = 'bold ' + px + 'px Arial'; if (g.measureText(teks).width <= x1 - x0 - 12) break; }
+    g.fillText(teks, (x0 + x1) / 2, 32);
   };
-  baris(72, 'Periksa', d.periksa);
-  if (d.rm) baris(108, 'RM', d.rm);
-  baris(144, 'Lahir', d.lahir);
-  g.beginPath(); g.roundRect(KA_AKHIR - 40, 152, 40, 40, 8); g.fill();
-  g.font = '13px Arial'; g.fillText('Jenis kelamin', KA, 180);
-  g.fillStyle = '#fff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', KA_AKHIR - 20, 183);
+  pita(KI, KI_AKHIR, 'KLINIK IPB DRAMAGA');
+  pita(KA, KA_AKHIR, d.periksa);
+  tulisNama(g, d.nama, KI, KI_AKHIR - KI, 48, 144, [[1, 36, 26], [2, 30, 20], [3, 24, 17], [4, 20, 15], [5, 16, 13]]);
+  g.fillStyle = '#000'; g.textAlign = 'left';
+  const isian = (y, judul, nilai, lebar) => {
+    g.font = '12px Arial'; g.fillText(judul, KA, y);
+    let px = 24; do { g.font = 'bold ' + px + 'px Arial'; } while (g.measureText(nilai).width > lebar && --px > 14);
+    g.fillText(nilai, KA, y + 24);
+  };
+  if (d.rm) isian(58, 'No. RM', d.rm, KA_AKHIR - KA);
+  isian(d.rm ? 108 : 58, 'Tanggal lahir', d.lahir, KA_AKHIR - KA - 48);
+  g.font = '12px Arial'; g.fillText('Jenis kelamin', KA, 176);
+  g.beginPath(); g.roundRect(KA_AKHIR - 40, 148, 40, 40, 8); g.fill();
+  g.fillStyle = '#fff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', KA_AKHIR - 20, 179);
 }
 // g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa, rm } (tanggal sudah dd/mm/yyyy)
 function gambarLabel(g, d) {
