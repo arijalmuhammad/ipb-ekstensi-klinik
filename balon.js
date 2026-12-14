@@ -1,4 +1,4 @@
-/* Balon ekstensi: profesi aktif | sakelar Aktif/Mati | Pengaturan, lalu pintasan per profesi.
+/* Balon ekstensi: profesi aktif | sakelar Aktif/Mati, pintasan utama per profesi, lalu bilah Log · Perbarui · Profesi · Atur.
    Sakelar memakai kunci yang sudah ada per profesi; hanya Front Office memakai kunci baru foAktif (dibaca latar.js). */
 const $ = (id) => document.getElementById(id);
 const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM' };
@@ -31,30 +31,34 @@ const G = {
   web: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>',
   log: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
   baru: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  atur: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
   ganti: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/>'
 };
 const PERBARUI = ['Perbarui', 'baru', 'pengaturan.html#pembaruan'];
-const GANTI = ['Ganti profesi', 'ganti', 'peran.html'];   // dibuka di balon ini juga, bukan tab baru
-const LOG = ['Log', 'log', 'pengaturan.html#log'], TTD = ['Tablet TTD', 'ttd', 'ttd/popup.html'], CCARE = ['C-CARE', 'daftar', CC], PCARE = ['PCare', 'pcare', PC];
+const GANTI = ['Profesi', 'ganti', 'peran.html'];   // dibuka di balon ini juga, bukan tab baru
+const LOG = ['Log', 'log', 'pengaturan.html#log'], ATUR = ['Atur', 'atur', 'pengaturan.html'], TTD = ['Tablet TTD', 'ttd', 'ttd/popup.html'], CCARE = ['C-CARE', 'daftar', CC], PCARE = ['PCare', 'pcare', PC];
 const PINTAS = {
-  perawat: [['Rekap UGD', 'rekap', CC + '/Poli/Index/5#rekap-ugd'], ['Daftar Poli', 'daftar', CC + '/Poli/Index/1'], PCARE, TTD, PERBARUI, GANTI],
-  dokter: [['Daftar Poli', 'daftar', CC + '/Poli/Index/1'], PCARE, TTD, LOG, PERBARUI, GANTI],
-  farmasi: [['Pemberian Obat', 'obat', CC + '/PemberianObat'], CCARE, TTD, LOG, PERBARUI, GANTI],
-  fo: [['Pos Cetak', 'cetak', 'pengaturan.html#cetak'], CCARE, TTD, LOG, PERBARUI, GANTI],
-  atlm: [['Laboratorium', 'daftar', CC + '/Laboratorium'], CCARE, TTD, LOG, PERBARUI, GANTI]
+  perawat: [['Rekap UGD', 'rekap', CC + '/Poli/Index/5#rekap-ugd'], ['Daftar Poli', 'daftar', CC + '/Poli/Index/1'], PCARE, TTD],
+  dokter: [['Daftar Poli', 'daftar', CC + '/Poli/Index/1'], PCARE, TTD],
+  farmasi: [['Pemberian Obat', 'obat', CC + '/PemberianObat'], CCARE, TTD],
+  fo: [['Pos Cetak', 'cetak', 'pengaturan.html#cetak'], CCARE, TTD],
+  atlm: [['Laboratorium', 'daftar', CC + '/Laboratorium'], CCARE, TTD]
+};
+const BAWAH = [LOG, PERBARUI, GANTI, ATUR];   // bilah bawah, sama untuk semua profesi
+const tombol = ([t, g, u]) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + G[g] + '</svg><span></span>';
+  b.lastChild.textContent = t;
+  b.addEventListener('click', () => {
+    if (u === 'peran.html') { location.href = u; return; }
+    chrome.tabs.create({ url: /^https:/.test(u) ? u : chrome.runtime.getURL(u) }); window.close();
+  });
+  return b;
 };
 function pintasan() {
-  $('pintas').replaceChildren(...(PINTAS[peran] || []).map(([t, g, u]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = '<span class="ub" aria-hidden="true"><svg viewBox="0 0 24 24">' + G[g] + '</svg></span><span></span>';
-    b.lastChild.textContent = t;
-    b.addEventListener('click', () => {
-      if (u === 'peran.html') { location.href = u; return; }
-      chrome.tabs.create({ url: /^https:/.test(u) ? u : chrome.runtime.getURL(u) }); window.close();
-    });
-    return b;
-  }));
+  $('pintas').replaceChildren(...(PINTAS[peran] || []).map(tombol));
+  $('bawah').replaceChildren(...BAWAH.map(tombol));
 }
 
 async function tampil() {
@@ -78,5 +82,4 @@ $('sakelar').addEventListener('click', async () => {
   await chrome.storage.local.set(KUNCI[peran].tulis(on, d));
   tampil();
 });
-$('atur').addEventListener('click', () => { chrome.tabs.create({ url: chrome.runtime.getURL('pengaturan.html') }); window.close(); });
 tampil();

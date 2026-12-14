@@ -94,8 +94,9 @@
   (async () => {
     try {
       $('versiInti').textContent = 'v' + chrome.runtime.getManifest().version;
-      const { peran = 'dokter' } = await chrome.storage.local.get('peran');
-      const kini = PERAN[peran] ? peran : 'dokter';
+      const { peran, dokterBuka } = await chrome.storage.local.get(['peran', 'dokterBuka']);
+      if (!dokterBuka && peran !== 'dokter') pilih.querySelector('[value="dokter"]').remove();   // Dokter tersembunyi, lihat peran.js
+      const kini = PERAN[peran] ? peran : 'perawat';
       pilih.value = kini;
       $('chipPeran').textContent = PERAN[kini].nama;
       $('peranKet').textContent = PERAN[kini].ket;
