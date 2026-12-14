@@ -4,7 +4,9 @@
  * Apoteker (Farmasi). Profesi Perawat di Poli Umum/Kunjungan Sehat melihat tokoh Perawat.
  * Keadaan: tidur/diam (napas + kedip), siaga (lencana angka), baru/bicara (mulut buka-tutup + badan memantul, gelembung
  * 2 baris), putus (abu-abu). Ganti tokoh = muncul memantul 0,8 → 1. Dipakai notif/halaman.js, farmasi/daftar.js,
- * lab/orderan.js lewat ccpDok.tampil(), dan pesan singkat lewat ccpDok.ucap(). Tab SBAR tetap di tepi kanan. */
+ * lab/orderan.js lewat ccpDok.tampil(), dan pesan singkat lewat ccpDok.ucap(). Tab SBAR tetap di tepi kanan.
+ * v3.15.0 interaktif: mata mengikuti kursor, badan condong saat kursor dekat, mulut terbuka saat disorot, klik = menekuk
+ * lalu melompat + bunyi pendek + satu kalimat penyemangat yang dibacakan, tertidur setelah 8 detik tanpa gerak kursor (hanya saat tidak ada antrean). */
 globalThis.ccpDok = globalThis.ccpDok || (() => {
   let peran = '';
   const TOKOH_RUANG = { umum: 'dokter', sehat: 'dokter', tindakan: 'perawat', gigi: 'gigi', kia: 'bidan', gizi: 'gizi', prolanis: 'gizi', farmasi: 'apoteker', lab: 'atlm' };
@@ -34,6 +36,9 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
       border:2px solid #fff;font:800 12px/18px Nunito,Inter,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
     .n:empty,.putus .n{display:none}
     .mt-tutup,.mu-buka{opacity:0}
+    .gbr{display:block;transform-origin:50% 95%}
+    .ting:hover .mu-buka{opacity:1}.ting:hover .mu-senyum{opacity:0}
+    .diam.lelap .mt-buka{animation:none;opacity:0}.diam.lelap .mt-tutup{animation:none;opacity:1}
     .putus svg{filter:grayscale(1);opacity:.7}
     .diam .tokoh,.siaga .tokoh{animation:napas 3s ease-in-out infinite}
     .bicara .tokoh{animation:pantul 480ms ease-in-out 6;transform-origin:50% 100%}
@@ -57,7 +62,69 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
   const dok = root.querySelector('.dok'), ting = root.querySelector('.ting'), gbr = root.querySelector('.gbr');
   const judul = root.querySelector('.gel b'), isi = root.querySelector('.gel span'), n = root.querySelector('.n');
   let tunda = null, klik = null, tokohKini = '', terakhir = null;
-  ting.addEventListener('click', () => { if (klik) klik(); else segar(); });
+  /* Gerak interaktif: pegas (nilai mengejar target, hampir tanpa pantulan). Putaran gambar hanya jalan selama ada gerak. */
+  const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const pegas = (k, c) => ({ x: 0, v: 0, t: 0, k, c });
+  const P = { mx: pegas(260, 26), my: pegas(260, 26), miring: pegas(170, 20), tegak: pegas(170, 20), lompat: pegas(300, 16), tekuk: pegas(420, 24) };
+  let jalan = false, lalu = 0, lelap = null, sapa = 0;
+  function langkah(now) {
+    const dt = Math.min(0.032, (now - lalu) / 1000); lalu = now;
+    let gerak = false;
+    Object.values(P).forEach((p) => {
+      p.v += (-p.k * (p.x - p.t) - p.c * p.v) * dt; p.x += p.v * dt;
+      if (Math.abs(p.x - p.t) > 0.005 || Math.abs(p.v) > 0.005) gerak = true;
+    });
+    gbr.style.transform = `translateY(${Math.min(0, P.lompat.x) * 4}%) rotate(${P.miring.x}deg) scale(${1 + P.tekuk.x * 0.1},${1 + P.tegak.x - P.tekuk.x * 0.12})`;
+    const mata = gbr.querySelector('.mt-buka');
+    if (mata) mata.style.transform = `translate(${P.mx.x}px,${P.my.x}px)`;
+    if (gerak) requestAnimationFrame(langkah); else jalan = false;
+  }
+  const gerakkan = () => { if (tenang || jalan) return; jalan = true; lalu = performance.now(); requestAnimationFrame(langkah); };
+  function bangun() {
+    dok.classList.remove('lelap');
+    clearTimeout(lelap);
+    lelap = setTimeout(() => {
+      if (!dok.classList.contains('diam')) return;
+      dok.classList.add('lelap');
+      P.mx.t = P.my.t = 0; P.miring.t = -5; P.tegak.t = -0.03; gerakkan();
+    }, 8000);
+  }
+  document.addEventListener('pointermove', (e) => {
+    if (dok.hidden || tenang) return;
+    const r = ting.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.4), j = Math.hypot(dx, dy) || 1;
+    const dekat = Math.max(0, 1 - j / 220);
+    P.mx.t = dx / j * Math.min(1, j / 60) * 1.5; P.my.t = dy / j * Math.min(1, j / 60) * 1.2;
+    P.miring.t = dekat * Math.max(-1, Math.min(1, dx / 160)) * 5; P.tegak.t = dekat * 0.05;
+    bangun(); gerakkan();
+  }, { passive: true });
+  /* Suara saat diklik (pilihan Arijal): "pop" pendek + kalimat dibacakan suara Bahasa Indonesia bawaan peramban bila ada. */
+  try { speechSynthesis.getVoices(); } catch (e) { /* daftar suara dimuat di belakang */ }
+  function suara(teks) {
+    try {
+      const ac = suara.ac || (suara.ac = new AudioContext()), o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.08);
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.15);
+      const v = speechSynthesis.getVoices().find((x) => /^id/i.test(x.lang));
+      if (!teks || !v) return;
+      const u = new SpeechSynthesisUtterance(teks);
+      u.voice = v; u.lang = 'id-ID'; u.pitch = 1.3; u.rate = 1.05;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } catch (e) { /* tanpa perangkat suara: maskot tetap bergerak */ }
+  }
+  ting.addEventListener('click', () => {
+    P.tekuk.x = 1; P.lompat.v = -9; bangun(); gerakkan();
+    const sedangBicara = dok.classList.contains('bicara');   // kabar pasien jangan tertimpa kalimat penyemangat
+    if (klik) klik(); else segar();
+    if (!sedangBicara) {
+      const s = peran === 'dokter' ? 'Dok' : 'Kak';
+      const KALIMAT = [`Semangat, ${s}!`, 'Jangan lupa minum air.', 'Tarik napas dulu, 10 detik.', `Kerja bagus hari ini, ${s}.`, 'Regangkan bahu sebentar, yuk.'];
+      const kalimat = KALIMAT[sapa++ % KALIMAT.length];
+      ucap(kalimat, terakhir && terakhir.ruang, 2600);
+      suara(kalimat);
+    } else suara('');
+  });
 
   /** tampilkan gelembung, lalu susutkan lagi 6 detik kemudian */
   function segar() {
@@ -89,6 +156,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     isi.hidden = !o.isi;
     ting.setAttribute('aria-label', [t && t.nama, o.judul, o.isi].filter(Boolean).join(', '));
     klik = o.klik || null;
+    if (keadaan !== 'diam') { P.miring.t = 0; P.tegak.t = 0; bangun(); gerakkan(); }   // ada antrean atau kabar: bangun dan tegak
     if ((keadaan !== lalu && keadaan !== 'diam') || keadaan === 'bicara') segar();
     clearTimeout(tampil.reda);
     if (keadaan === 'bicara') tampil.reda = setTimeout(() => { dok.classList.replace('bicara', 'siaga'); }, 8000);
