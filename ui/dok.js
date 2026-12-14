@@ -1,8 +1,8 @@
-/* CCare Klinik · maskot profesi di kanan bawah C-CARE (v3.13.0), pengganti semua balon kanan bawah yang lama.
+/* CCare Klinik · maskot profesi di kanan bawah C-CARE (v3.13.0; v3.14.0: hewan medis, 48 px diam dan 64 px saat bicara).
  * Gambar tokoh di ui/maskot.js (CCP_TOKOH). Tokoh dipilih dari ruangan: Perawat (Meja Perawat, Ruang Tindakan),
  * Dokter Umum (Poli Umum, Kunjungan Sehat), Dokter Gigi, Nutrisionis (Gizi, Prolanis), Bidan (KIA), Analis (Lab),
  * Apoteker (Farmasi). Profesi Perawat di Poli Umum/Kunjungan Sehat melihat tokoh Perawat.
- * Keadaan: tidur/diam (napas + kedip), siaga (lencana angka), baru/bicara (mulut buka-tutup + tangan mengayun, gelembung
+ * Keadaan: tidur/diam (napas + kedip), siaga (lencana angka), baru/bicara (mulut buka-tutup + badan memantul, gelembung
  * 2 baris), putus (abu-abu). Ganti tokoh = muncul memantul 0,8 → 1. Dipakai notif/halaman.js, farmasi/daftar.js,
  * lab/orderan.js lewat ccpDok.tampil(), dan pesan singkat lewat ccpDok.ucap(). Tab SBAR tetap di tepi kanan. */
 globalThis.ccpDok = globalThis.ccpDok || (() => {
@@ -25,27 +25,28 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     .ringkas .gel{opacity:0;transform:scale(.9);pointer-events:none}
     .dok:hover .gel,.dok:focus-within .gel{opacity:1;transform:none}
     .putus .gel{border-color:#CBD5E1}
-    .ting{position:relative;width:56px;height:56px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:50%;
-      box-shadow:0 4px 12px rgba(15,23,42,.16)}
+    .ting{position:relative;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:12px;
+      filter:drop-shadow(0 2px 4px rgba(15,23,42,.25));transform-origin:100% 100%;transition:transform 200ms cubic-bezier(.32,.72,0,1)}
+    .bicara .ting{transform:scale(1.333)}.bicara .gel{margin-right:16px}   /* 48 px diam, 64 px saat bicara */
     .ting:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-    .ting svg{display:block;width:56px;height:56px}
+    .ting svg{display:block;width:48px;height:48px;overflow:visible}
     .n{position:absolute;top:-4px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#C62828;color:#fff;
       border:2px solid #fff;font:800 12px/18px Nunito,Inter,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
     .n:empty,.putus .n{display:none}
     .mt-tutup,.mu-buka{opacity:0}
     .putus svg{filter:grayscale(1);opacity:.7}
     .diam .tokoh,.siaga .tokoh{animation:napas 3s ease-in-out infinite}
+    .bicara .tokoh{animation:pantul 480ms ease-in-out 6;transform-origin:50% 100%}
     .mt-buka{animation:kedipA 4.5s infinite}.mt-tutup{animation:kedipB 4.5s infinite}
     .bicara .mu-buka{animation:mulutA 360ms steps(1) 8}.bicara .mu-senyum{animation:mulutB 360ms steps(1) 8}
-    .bicara .tangan{animation:ayun 720ms ease-in-out 4;transform-origin:46px 54px}
-    .pop .ting{animation:pop 200ms cubic-bezier(.34,1.56,.64,1)}
-    @keyframes napas{50%{transform:translateY(2px)}}
+    .pop .ting{animation:pop 300ms ease-out}
+    @keyframes napas{50%{transform:translateY(-2px) scaleY(1.02)}}
+    @keyframes pantul{50%{transform:scale(1.05,.95)}}
     @keyframes kedipA{0%,95%,100%{opacity:1}97%{opacity:0}}
     @keyframes kedipB{0%,95%,100%{opacity:0}97%{opacity:1}}
     @keyframes mulutA{0%{opacity:0}50%{opacity:1}}
     @keyframes mulutB{0%{opacity:1}50%{opacity:0}}
-    @keyframes ayun{50%{transform:rotate(-8deg)}}
-    @keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+    @keyframes pop{0%{transform:scale(.6) rotate(-8deg);opacity:0}70%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   </style>
   <div class="dok ringkas diam" hidden>
@@ -104,7 +105,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     peran = s.peran || '';
     if (terakhir) { tokohKini = ''; tampil(terakhir); }   // tokoh bergantung pada profesi
     const b = document.body;
-    if (b && parseFloat(getComputedStyle(b).paddingBottom) < 96) b.style.paddingBottom = '96px';   // maskot 56 px + jarak
+    if (b && parseFloat(getComputedStyle(b).paddingBottom) < 96) b.style.paddingBottom = '96px';   // maskot 64 px saat bicara + jarak
   }).catch(() => {});
   return { root, tampil, ucap, segar };
 })();
