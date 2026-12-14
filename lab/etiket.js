@@ -20,7 +20,7 @@
     if (!p || !p.Nama) throw new Error('Data pasien tidak terbaca dari C-CARE.');
     const c = document.createElement('canvas'); c.width = LABEL_W; c.height = LABEL_H;
     const g = c.getContext('2d', { willReadFrequently: true });
-    gambarLabel(g, { nama: p.Nama, lahir: tglId(p.TanggalLahir), jk: jkSingkat(p.JenisKelamin), periksa: tglId(tgl) });
+    gambarLabel(g, { nama: p.Nama, lahir: tglId(p.TanggalLahir), jk: jkSingkat(p.JenisKelamin), periksa: tglId(tgl), rm: p.NoRekamMedis || '' });
     const t = keTspl(g.getImageData(0, 0, LABEL_W, LABEL_H).data, 1);
     let s = ''; for (let i = 0; i < t.length; i += 0x8000) s += String.fromCharCode.apply(null, t.subarray(i, i + 0x8000));
     const j = await chrome.runtime.sendMessage({ cetak: 'label', tspl: btoa(s) });

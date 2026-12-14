@@ -11,7 +11,7 @@ function jkSingkat(s) {
   const t = String(s || '').trim().toLowerCase();
   return t.startsWith('l') ? 'L' : t.startsWith('p') ? 'P' : '';
 }
-// g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa } (tanggal sudah dd/mm/yyyy)
+// g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa, rm } (tanggal sudah dd/mm/yyyy)
 function gambarLabel(g, d) {
   const M = 16, LEBAR = LABEL_W - 2 * M, AKHIR = LABEL_W - M;
   g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.fillStyle = '#000'; g.textBaseline = 'alphabetic';
@@ -32,7 +32,9 @@ function gambarLabel(g, d) {
     g.fillText(potong(kata.slice(0, i).join(' ')), M, 84);
     g.fillText(potong(kata.slice(i).join(' ')), M, 124);
   }
-  g.font = '28px Arial'; g.fillText('Lahir ' + d.lahir, M, 176);
+  const bawah = 'Lahir ' + d.lahir + (d.rm ? '  RM ' + d.rm : '');
+  px = 28; do { g.font = px + 'px Arial'; } while (px-- > 20 && g.measureText(bawah).width > LEBAR - 40);   // 40 = ruang L/P di kanan
+  g.fillText(bawah, M, 176);
   g.font = 'bold 36px Arial'; g.textAlign = 'right'; g.fillText(d.jk, AKHIR, 178);
 }
 // rgba: data RGBA 400 × 200 (ImageData.data). Hasil: Uint8Array perintah TSPL lengkap.
