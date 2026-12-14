@@ -1,0 +1,106 @@
+/* CCare Klinik · Notif Poli di dokumen offscreen bersama (farmasi/offscreen.html): nada notifikasi & pembaca tabel pasien.
+ * Pesan bertanda target "notif"; bunyi Farmasi/Dokter (target "bunyi") tetap dijawab farmasi/offscreen.js. */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
+
+function parseRows(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rows = [];
+  doc.querySelectorAll('table tr').forEach(tr => {
+    const tds = [...tr.children].filter(e => e.tagName === 'TD');
+    if (tds.length < 4) return;
+    const cells = tds.map(td => clean(td.textContent));
+    const txt = clean(tr.textContent);
+    let tag = '';
+    if (/menunggu\s+pemeriksaan\s+perawat/i.test(txt)) tag = 'perawat';
+    else if (/menunggu\s+pemeriksaan\s+dokter/i.test(txt)) tag = 'dokter';
+    const a = tr.querySelector('a[href*="/Poli/Ubah/"]');
+    const idm = a && (a.getAttribute('href') || '').match(/\/Poli\/Ubah\/([^/?#]+)/);
+    const mi = cells.findIndex(c => /^\d{6,}$/.test(c));
+    const name = (mi >= 0 ? cells[mi + 1] : cells[3]) || '';
+    const mrn = mi >= 0 ? cells[mi] : '';
+    const date = cells[1] || '';
+    const key = (idm ? idm[1] : (mrn || name) + '@' + date) + '|' + tag;
+    rows.push({ key, name, tag, status: tag || '' });
+  });
+  let form = null;
+  const df = doc.querySelector('input[type=date]');
+  const fe = df && df.closest('form');
+  if (fe) {
+    const fields = [];
+    [...fe.elements].forEach(el => {
+      if (!el.name || el.disabled) return;
+      const t = (el.type || '').toLowerCase();
+      if (['submit', 'button', 'file', 'reset', 'image'].includes(t)) return;
+      if ((t === 'checkbox' || t === 'radio') && !el.checked) return;
+      fields.push([el.name, el.value || '', t]);
+    });
+    form = { method: fe.getAttribute('method') || 'get', action: fe.getAttribute('action') || '', fields };
+  }
+  return { rows, form };
+}
+
+function parseSidebar(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const links = [];
+  doc.querySelectorAll('a[href*="Poli/Index/" i]').forEach(a => {
+    const m = (a.getAttribute('href') || '').match(/Poli\/Index\/(\d+)/i);
+    if (m) links.push({ id: m[1], text: clean(a.textContent) });
+  });
+  return { links };
+}
+
+async function chime(name, vol) {
+  const ctx = new AudioContext();
+  await ctx.resume();
+  const master = ctx.createGain();
+  master.gain.value = Math.max(0, Math.min(1, Number(vol) || 0.8));
+  master.connect(ctx.destination);
+  const t0 = ctx.currentTime + 0.05;
+  let end = 0;
+  const note = (f, t, d, type = 'sine', g = 0.5) => {
+    const o = ctx.createOscillator(), e = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0 + t);
+    e.gain.setValueAtTime(0.0001, t0 + t);
+    e.gain.exponentialRampToValueAtTime(g, t0 + t + 0.015);
+    e.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d);
+    o.connect(e); e.connect(master); o.start(t0 + t); o.stop(t0 + t + d + 0.05);
+    end = Math.max(end, t + d);
+  };
+  const bell = (f, t, d, g = 0.5) => { note(f, t, d, 'sine', g); note(f * 2.01, t, d * 0.6, 'sine', g * 0.3); note(f * 3.02, t, d * 0.35, 'sine', g * 0.15); };
+  const sweep = (t, d) => {
+    const o = ctx.createOscillator(), e = ctx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(600, t0 + t);
+    o.frequency.linearRampToValueAtTime(900, t0 + t + d / 2);
+    o.frequency.linearRampToValueAtTime(600, t0 + t + d);
+    e.gain.setValueAtTime(0.0001, t0 + t);
+    e.gain.exponentialRampToValueAtTime(0.35, t0 + t + 0.1);
+    e.gain.setValueAtTime(0.35, t0 + t + d - 0.2);
+    e.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d);
+    o.connect(e); e.connect(master); o.start(t0 + t); o.stop(t0 + t + d + 0.05);
+    end = Math.max(end, t + d);
+  };
+  switch (name) {
+    case 'ding':    bell(1319, 0, 1.4, 0.6); break;
+    case 'monitor': [0, 0.22, 0.44].forEach(t => note(1000, t, 0.14, 'sine', 0.5)); break;
+    case 'lonceng': [523, 659, 784, 1046].forEach((f, i) => bell(f, i * 0.18, 1.0, 0.4)); break;
+    case 'sirine':  sweep(0, 1.3); break;
+    case 'harmoni': [392, 494, 587, 784].forEach((f, i) => note(f, i * 0.25, 1.0, 'sine', 0.4)); break;
+    case 'bel':
+    default:        bell(784, 0, 1.0, 0.6); bell(622, 0.5, 1.4, 0.6);
+  }
+  await sleep((end + 0.35) * 1000);
+  ctx.close();
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, send) => {
+  if (!msg || msg.target !== 'notif') return;
+  (async () => {
+    if (msg.op === 'parseRows') return parseRows(msg.html);
+    if (msg.op === 'parseSidebar') return parseSidebar(msg.html);
+    if (msg.op === 'chime') { await chime(msg.sound, msg.volume); return { ok: true }; }
+    return {};
+  })().then(send).catch(e => send({ error: String(e) }));
+  return true;
+});

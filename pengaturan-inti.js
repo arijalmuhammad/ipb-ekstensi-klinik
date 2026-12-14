@@ -5,9 +5,9 @@
 (() => {
   const PERAN = {
     dokter:  { nama: 'Dokter',       dir: 'dokter',  ket: 'Semua poli: isi cepat, CPPT, surat, resep; MCU + interpretasi lab.',
-               skrip: ['dokter/scan-core.js','mcu/isi-cepat-bawaan.js','dokter/pengaturan.js','dokter/pcare-pengaturan.js','dokter/lib-qr.js','dokter/pengaturan-tablet.js','dokter/pengaturan-qr.js','dokter/perbarui.js','dokter/update-server.js','dokter/pengaturan-cari.js'] },
+               skrip: ['dokter/scan-core.js','mcu/isi-cepat-bawaan.js','dokter/pengaturan.js','dokter/pcare-pengaturan.js','dokter/lib-qr.js','dokter/pengaturan-tablet.js','dokter/pengaturan-qr.js','dokter/perbarui.js','dokter/update-server.js','dokter/pengaturan-cari.js','sbar/pengaturan.js'] },
     perawat: { nama: 'Perawat',      dir: 'perawat', ket: 'Pengkajian Ulang, login otomatis C-CARE & PCare, rekap poli.',
-               skrip: ['dokter/perbarui.js','perawat/inti.js','perawat/umum.js','perawat/data-sdki.js','perawat/pengaturan.js','dokter/update-server.js'] },
+               skrip: ['dokter/perbarui.js','perawat/inti.js','perawat/umum.js','perawat/data-sdki.js','perawat/pengaturan.js','dokter/update-server.js','notif/bersama.js','notif/pengaturan.js','sbar/pengaturan.js'] },
     farmasi: { nama: 'Farmasi',      dir: 'farmasi', ket: 'Menunggu Obat, bunyi pasien baru, ceklis PIO, paraf pasien.',
                skrip: ['farmasi/perbarui.js','farmasi/pengaturan.js','dokter/update-server.js'] },
     fo:      { nama: 'Front Office', dir: 'cetak',   ket: 'Pendaftaran, Pos Cetak surat, TTD General Consent di tablet.',
