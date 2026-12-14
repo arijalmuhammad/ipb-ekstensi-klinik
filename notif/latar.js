@@ -1,8 +1,9 @@
 /* CCare Klinik · Notif Poli di service worker (dari "Notif Poli C-Care" v2.3.0): pantau pasien Menunggu Pemeriksaan
- * di ruangan yang dipilih, bunyikan nada + sebut nama pasien. Hanya berjalan bila profesi = Perawat dan Perawat aktif.
+ * di ruangan yang dipilih. Perawat: nada + sebut nama pasien. Dokter: hanya jumlah di kapsul (tanpa bunyi, supaya tidak
+ * dobel dengan "Siap dipanggil"). Berjalan bila sakelar profesi itu Aktif.
  * Dokumen offscreen dipakai bersama modul Farmasi/Dokter (farmasi/offscreen.html, satu dokumen per ekstensi). */
 (() => {
-const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom } = NOTIF_POLI;
+const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk } = NOTIF_POLI;
 const BASE = 'https://c-care.ipb.ac.id';
 let chain = Promise.resolve();        // antrean kerja data (polling, reset catatan)
 let speechChain = Promise.resolve();  // antrean suara
@@ -12,7 +13,8 @@ let lastRun = 0;
 const enqueue = (fn) => (chain = chain.then(fn).catch(e => console.warn('[notif]', e)));
 const enqueueSpeech = (fn) => (speechChain = speechChain.then(fn).catch(e => console.warn('[notif]', e)));
 const localDate = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const aktif = async () => { const s = await chrome.storage.local.get(['peran', 'perawatAktif']); return s.peran === 'perawat' && s.perawatAktif !== false; };
+const peranAktif = async () => { const s = await chrome.storage.local.get(KUNCI_AKTIF); return aktifUntuk(s) ? s.peran : null; };
+const aktif = async () => !!(await peranAktif());
 
 /* ---------- Offscreen (nada + pembaca HTML) ---------- */
 async function off(msg) {
@@ -81,13 +83,15 @@ async function getRows(id) {
   return (p && p.rows) || [];
 }
 
-const wantRow = (row, cfg) => (row.tag === 'perawat' && cfg.statuses.perawat) || (row.tag === 'dokter' && cfg.statuses.dokter);
+const wantRow = (row, st) => (row.tag === 'perawat' && st.perawat) || (row.tag === 'dokter' && st.dokter);
 const setStatus = (s) => chrome.storage.local.set({ notifStatus: s });
 
 async function runPoll() {
   lastRun = Date.now();
-  if (!(await aktif())) return;
+  const peran = await peranAktif();
+  if (!peran) return;
   const cfg = await getCfg();
+  const statuses = statusUntuk(cfg, peran);
   if (!cfg.master) { await setStatus({ ts: Date.now(), paused: true, waiting: 0 }); return; }
   const active = ROOMS.filter(r => cfg.enabled[r.key] && cleanId(cfg.ids[r.key]));
   if (!active.length) { await setStatus({ ts: Date.now(), waiting: 0, none: true }); return; }
@@ -102,7 +106,7 @@ async function runPoll() {
     let rows;
     try { rows = await getRows(cleanId(cfg.ids[room.key])); }
     catch (e) { error = String(e.message || e); if (error === 'LOGIN') break; continue; }
-    const want = rows.filter(r => wantRow(r, cfg));
+    const want = rows.filter(r => wantRow(r, statuses));
     waiting += want.length;
     if (base[room.key] !== today) {            // pertama kali / hari baru: catat saja, jangan bunyi
       seen[room.key] = {};
@@ -116,7 +120,7 @@ async function runPoll() {
 
   await chrome.storage.local.set({ notifSeen: seen, notifBase: base });
   await setStatus({ ts: Date.now(), waiting, error });
-  if (announce.length) enqueueSpeech(() => doAnnounce(cfg, announce));
+  if (announce.length && peran === 'perawat') enqueueSpeech(() => doAnnounce(cfg, announce));
 }
 
 function triggerPoll() {
@@ -179,9 +183,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
 
 /* ---------- Pengaturan berubah: reset catatan agar tidak bunyi massal ---------- */
 chrome.storage.onChanged.addListener((ch, area) => {
-  if (area !== 'local' || !ch[CFG_KEY]) return;
-  const o = normCfg(ch[CFG_KEY].oldValue), n = normCfg(ch[CFG_KEY].newValue);
-  const all = o.master !== n.master || o.statuses.perawat !== n.statuses.perawat || o.statuses.dokter !== n.statuses.dokter;
+  if (area !== 'local' || !(ch[CFG_KEY] || ch.peran)) return;   // ganti profesi = status yang dipantau berubah
+  const o = normCfg(ch[CFG_KEY] ? ch[CFG_KEY].oldValue : null), n = normCfg(ch[CFG_KEY] ? ch[CFG_KEY].newValue : null);
+  const all = !!ch.peran || o.master !== n.master || o.statuses.perawat !== n.statuses.perawat || o.statuses.dokter !== n.statuses.dokter;
   const reset = ROOMS.filter(r => all || o.enabled[r.key] !== n.enabled[r.key] || o.ids[r.key] !== n.ids[r.key]).map(r => r.key);
   if (!reset.length) return;
   enqueue(async () => {

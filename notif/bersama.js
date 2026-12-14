@@ -1,5 +1,5 @@
 /* CCare Klinik · Notif Poli (dari ekstensi "Notif Poli C-Care" v2.3.0): konfigurasi bersama latar, halaman, dan Pengaturan.
- * Hanya untuk profesi Perawat. Dibungkus satu objek NOTIF_POLI supaya tidak bentrok dengan nama global modul lain. */
+ * Untuk profesi Perawat (nada + sebut nama) dan Dokter (hanya jumlah di kapsul; bunyi Dokter tetap dari "Siap dipanggil"). Dibungkus satu objek NOTIF_POLI supaya tidak bentrok dengan nama global modul lain. */
 globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const ROOMS = [
     { key: 'umum',     name: 'Poli Umum',       re: /umum/ },
@@ -50,7 +50,12 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     const m = v.match(/Index\/(\d+)/i) || v.match(/(\d+)\s*\/?\s*$/);
     return m ? m[1] : '';
   }
+  /** Notif berjalan bila profesi Perawat/Dokter dan sakelar profesi itu Aktif (sama dengan balon ekstensi) */
+  const aktifUntuk = (s) => (s.peran === 'perawat' && s.perawatAktif !== false) || (s.peran === 'dokter' && !(s.isiCepat && s.isiCepat.mati));
+  const KUNCI_AKTIF = ['peran', 'perawatAktif', 'isiCepat'];
+  // Dokter memantau pasien Menunggu Pemeriksaan Dokter saja
+  const statusUntuk = (cfg, peran) => (peran === 'dokter' ? { perawat: false, dokter: true } : cfg.statuses);
   function matchRoom(text) { const t = String(text || '').toLowerCase(); return ROOMS.find(r => r.re.test(t)) || null; }
 
-  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom };
+  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk };
 })();
