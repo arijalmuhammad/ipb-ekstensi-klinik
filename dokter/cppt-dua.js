@@ -1,8 +1,8 @@
-/* CPPT dokter "Dua kolom kerja" (arah B) — hanya susunan di layar Anda; data, nama isian, dan tombol C-CARE tidak berubah.
- *  - Kepala pasien lengket: nama, No. RM, usia, JK, jenis pasien, ALERGI (merah), jam daftar/perawat; identitas & riwayat dilipat (1 klik).
- *  - Strip TTV dari pengkajian perawat (abnormal = kuning/merah + teks).
- *  - Kiri: anamnesa, pemeriksaan fisik (2 kolom), diagnosa, tata laksana.  Kanan (lengket): resep (ringkas), alkes, lab,
- *    tindak lanjut, status kunjungan, surat istirahat, rujukan.  Bilah Simpan selalu terlihat di bawah.
+/* CPPT dokter "Dua kolom kerja" (desain 3.17.0) — hanya susunan di layar Anda; data, nama isian, dan tombol C-CARE tidak berubah.
+ *  - Banner pasien: nama, ALERGI (merah), jenis pasien, chip RM/umur/JK/jam; 8 ubin TTV (abnormal = kuning/merah + teks).
+ *  - Kiri: kartu S·O (anamnesa, pemeriksaan fisik), A (diagnosa), P (tata laksana, pengobatan).
+ *  - Kanan: resep obat + alat kesehatan + total harga, surat istirahat & lab, kartu Tindak lanjut.  Bilah Simpan selalu terlihat.
+ *  - Pengobatan terisi otomatis dari resep (versi singkat) selama belum diketik sendiri.
  *  - Elemen C-CARE DIPINDAHKAN (bukan disalin) di dalam formulir yang sama → semua isian tetap terkirim saat Simpan.
  * Bisa dimatikan: tombol "Tampilan asli" di kepala pasien, atau Pengaturan → Tampilan → CPPT dua kolom. */
 (() => {
@@ -40,102 +40,139 @@
     if (!tr) return [];
     return [...tr.cells].slice(1).map(c => (bersih(c.textContent).match(/(\d{1,2})[.:](\d{2})/) || []).slice(1, 3).join('.'));
   };
-  /* ---------- gaya ---------- */
+  /* ---------- gaya (palet & komponen dari desain Arijal, jarak kelipatan 4 px) ---------- */
   const gaya = document.createElement('style'); gaya.id = 'sjc-dua-gaya';
   gaya.textContent = `
+  @font-face{font-family:Inter;src:url(${chrome.runtime.getURL('ui/inter.woff2')}) format("woff2");font-weight:400 700}
+  html[data-sjc-dua]{--d-bg:#eef3fb;--d-sub:#f6f9fe;--d-aks:#e6f0ff;--d-ok:#e7f7ef;--d-wrn:#fff6e5;--d-bhy:#fdecec;--d-p:#1d6fe8;--d-ph:#1559bf;--d-t:#142033;--d-tm:#5a6b85;--d-g:#dce5f2;--d-gk:#c3d2e8;--d-f:Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html[data-sjc-dua] .content-wrapper{background:linear-gradient(180deg,#e7effc 0%,var(--d-bg) 260px,#f4f7fc 100%)}
   html[data-sjc-dua] .sjc-dua-sembunyi{display:none!important}
-  .sjc-kepala{position:sticky;top:50px;z-index:1020;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 12px;padding:10px 16px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;font:14px/1.35 "Source Sans 3","Source Sans Pro","Segoe UI",system-ui,sans-serif;color:#0F172A;box-shadow:0 2px 8px rgba(15,23,42,.06)}
-  .sjc-kepala .nm{font-size:18px;font-weight:700}.sjc-kepala .m{color:#586579;font-variant-numeric:tabular-nums}
-  .sjc-kepala .alergi{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:#FDECEC;color:#B91C1C;font-weight:700;font-size:13px}
-  .sjc-kepala .alergi.tidak{background:#F1F5F9;color:#586579;font-weight:600}
-  .sjc-kepala svg{width:16px;height:16px;fill:currentColor;flex:none}
-  .sjc-kepala .alur{display:flex;font-size:12px;color:#586579}.sjc-kepala .alur span{padding:0 8px;border-left:1px solid #EEF2F6}.sjc-kepala .alur span:first-child{border:0;padding-left:0}.sjc-kepala .alur b{color:#0F172A}
-  .sjc-kepala .kanan{margin-left:auto;display:flex;gap:8px}
-  .sjc-kepala button{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border:1px solid #E2E8F0;border-radius:10px;background:#fff;color:#0F172A;font-size:13px;font-weight:600;line-height:1;font-family:inherit;cursor:pointer}
-  .sjc-kepala button:focus-visible{outline:2px solid #2F5597;outline-offset:2px}
-  .sjc-ttv{display:flex;flex-wrap:wrap;margin:0 0 12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;overflow:hidden;font-family:"Source Sans 3","Source Sans Pro","Segoe UI",system-ui,sans-serif}
-  .sjc-ttv div{flex:1 1 96px;padding:6px 12px;border-right:1px solid #EEF2F6;color:#0F172A}.sjc-ttv div:last-child{border-right:0}
-  .sjc-ttv small{display:block;color:#586579;font-size:12px}.sjc-ttv b{font-size:15px;font-variant-numeric:tabular-nums}
-  .sjc-ttv .kuning{background:#FFF5E6}.sjc-ttv .kuning b,.sjc-ttv .kuning em{color:#B45309}.sjc-ttv .merah{background:#FDECEC}.sjc-ttv .merah b,.sjc-ttv .merah em{color:#B91C1C}
-  .sjc-ttv em{font-style:normal;font-weight:700;font-size:12px}
+  html[data-sjc-dua] form:has(#Pemeriksaan_tab){font-family:var(--d-f);color:var(--d-t)}
+  html[data-sjc-dua] .box:has(#Pemeriksaan_tab),html[data-sjc-dua] .card:has(#Pemeriksaan_tab){background:transparent;border:0;box-shadow:none}
+  .sjc-kepala{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:center;margin:0 0 16px;padding:16px 20px;background:linear-gradient(135deg,#fff 0%,#f3f8ff 100%);border:1px solid var(--d-g);border-left:4px solid var(--d-p);border-radius:16px;box-shadow:0 6px 20px rgba(20,32,51,.05);font:14px/1.5 var(--d-f);color:var(--d-t)}
+  .sjc-kepala .baris{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.sjc-kepala .baris + .baris{margin-top:8px}
+  .sjc-kepala .nm{margin:0;font-size:20px;font-weight:700;line-height:1.3}
+  .sjc-lencana{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--d-aks);color:var(--d-p)}
+  .sjc-lencana.bahaya{background:var(--d-bhy);color:#b91c1c}.sjc-lencana.netral{background:var(--d-sub);color:var(--d-tm)}.sjc-lencana.awas{background:var(--d-wrn);color:#b45309}
+  .sjc-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 12px;border:1px solid var(--d-g);border-radius:999px;background:var(--d-sub);font-size:12.5px;color:var(--d-tm);white-space:nowrap;font-variant-numeric:tabular-nums}.sjc-chip b{color:var(--d-t);font-weight:600}
+  .sjc-kepala svg,.sjc-blok svg,.sjc-bilah svg{width:16px;height:16px;fill:currentColor;flex:none}
+  .sjc-kepala .tautan{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0;border:0;background:none;color:var(--d-p);font:600 13px var(--d-f);cursor:pointer}
+  .sjc-kepala .tautan + .tautan{margin-left:16px}
+  .sjc-kepala button:focus-visible,.sjc-blok button:focus-visible,.sjc-bilah button:focus-visible,.sjc-bilah a:focus-visible{outline:2px solid var(--d-p);outline-offset:2px}
+  .sjc-ttv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .sjc-ttv div{min-width:0;padding:8px 12px;background:#fff;border:1px solid var(--d-g);border-radius:12px}
+  .sjc-ttv small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--d-tm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sjc-ttv b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sjc-ttv em{font-style:normal;font-weight:700;text-transform:none}
+  .sjc-ttv .kuning{background:var(--d-wrn);border-color:#f6d594}.sjc-ttv .kuning b,.sjc-ttv .kuning em{color:#b45309}
+  .sjc-ttv .merah{background:var(--d-bhy);border-color:#f3b4b4}.sjc-ttv .merah b,.sjc-ttv .merah em{color:#b91c1c}
+  /* tab tahap C-CARE → tombol pil */
+  html[data-sjc-dua] .card-header:has(> .nav-tabs a[href="#Pemeriksaan_tab"]){background:none;border:0;padding:0 0 16px!important}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]){display:flex;flex-wrap:wrap;gap:8px;border:0}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li{float:none;margin:0}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a{display:flex;align-items:center;height:40px;margin:0;padding:0 16px;border:1px solid var(--d-g)!important;border-radius:12px;background:var(--d-sub);color:var(--d-tm);font:600 13px var(--d-f);text-transform:none}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a strong{font-weight:600;text-transform:capitalize}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a:hover{border-color:var(--d-p)!important;color:var(--d-p)}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a.active,html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li.active > a{background:var(--d-p);border-color:var(--d-p)!important;color:#fff}
+  html[data-sjc-dua] .sjc-draf-info{gap:12px;margin:0 0 16px;padding:12px 16px;background:var(--d-wrn);border-color:#f6d594;border-radius:12px;font:13px/1.5 var(--d-f);color:var(--d-t)}
+  html[data-sjc-dua] .sjc-draf-info button{height:32px;padding:0 12px;border-color:var(--d-gk);font:600 13px var(--d-f)}
   html[data-sjc-dua] #Pemeriksaan_tab > .box-body{padding:0}
-  .sjc-dua{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
-  .sjc-dua > *{min-width:0}
-  .sjc-dua-kanan{overflow-x:hidden}   /* resep memanjang ke bawah (tanpa gulir di dalam kolom) */
+  .sjc-dua{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);gap:20px;align-items:start;font:14px/1.5 var(--d-f);color:var(--d-t)}
+  .sjc-dua > *{min-width:0;display:flex;flex-direction:column;gap:16px}
   .sjc-dua .form-group{margin-left:0!important;margin-right:0!important}
   .sjc-dua [class*="col-md-"]{width:100%!important;max-width:100%!important;flex:0 0 100%!important;float:none!important;padding-left:0!important;padding-right:0!important}
-  .sjc-blok{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:12px 16px;margin-bottom:12px}
-  .sjc-blok > h3{margin:0 0 10px;font-size:13px;font-weight:700;line-height:1.2;font-family:"Source Sans 3","Source Sans Pro","Segoe UI",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#586579}
-  /* kiri: tabel isian dokter → kisi label-di-atas */
+  .sjc-blok{min-width:0;background:#fff;border:1px solid var(--d-g);border-radius:16px;box-shadow:0 6px 20px rgba(20,32,51,.05);padding:20px}
+  .sjc-blok > h3{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--d-g);font:700 16px/1.3 var(--d-f);color:var(--d-t);letter-spacing:0;text-transform:none}
+  .sjc-blok > h3 .sjc-lencana{height:24px;padding:0 8px}
+  .sjc-dua .form-control{height:40px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:13.5px var(--d-f);padding:8px 12px;box-shadow:none}
+  .sjc-dua textarea.form-control{height:auto;min-height:88px;line-height:1.5}
+  .sjc-dua .form-control:focus{border-color:var(--d-p);box-shadow:0 0 0 3px rgba(29,111,232,.14);outline:0}
+  .sjc-dua .select2-container .select2-selection{min-height:40px;border:1px solid var(--d-gk)!important;border-radius:8px!important}
+  .sjc-dua .select2-container{max-width:100%!important;min-width:0!important}.sjc-dua .select2-selection__rendered{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* kiri: tabel isian dokter → kisi label-di-atas (6 kolom: penuh / setengah / sepertiga) */
   .sjc-dua-kiri table.table-bordered{display:block;border:0;margin:0}
-  .sjc-dua-kiri table.table-bordered > tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+  .sjc-dua-kiri table.table-bordered > tbody{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
   .sjc-dua-kiri table.table-bordered > tbody > tr{display:flex;flex-direction:column;gap:4px;grid-column:1/-1;min-width:0}
-  .sjc-dua-kiri table.table-bordered > tbody > tr.sjc-setengah{grid-column:auto}
+  .sjc-dua-kiri table.table-bordered > tbody > tr.sjc-setengah{grid-column:span 3}.sjc-dua-kiri table.table-bordered > tbody > tr.sjc-sepertiga{grid-column:span 2}
   .sjc-dua-kiri table.table-bordered > tbody > tr > td,.sjc-dua-kiri table.table-bordered > tbody > tr > th{display:block;width:auto!important;border:0!important;padding:0!important;background:none!important}
-  .sjc-dua-kiri table.table-bordered > tbody > tr > td.text-bold{font-size:13px;color:#0F172A}
+  .sjc-dua-kiri table.table-bordered > tbody > tr > td.text-bold{font-size:13px;font-weight:600;color:var(--d-t)}
   .sjc-dua-kiri table.table-bordered > thead,.sjc-dua-kiri table.table-bordered > tbody > tr:has(> th){display:none}   /* judul "ISIAN DOKTER" saja; baris isian tidak pernah disembunyikan */
-  .sjc-dua-kiri textarea.form-control{border-radius:10px;border-color:#E2E8F0;background:#F1F5F9}
-  .sjc-dua-kiri textarea.form-control:focus{background:#fff;border-color:#2F5597}
-  /* kanan: resep ringkas (baris label → kisi 2 kolom) */
-  .sjc-dua-kanan #GrupResep > tr > td{padding:6px!important}
-  .sjc-dua-kanan #GrupResep table.no-border{margin:0}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr{display:flex;align-items:center;gap:6px;min-width:0}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr > td{padding:0!important;border:0!important;width:auto!important}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr > td:first-child{flex:none;width:76px!important;font-size:12px;color:#586579;white-space:nowrap}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr > td:not(:first-child){flex:1;min-width:0}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr{grid-column:1/-1;order:9}
+  /* kanan: resep obat & alkes jadi kartu per item */
+  .sjc-dua-kanan table.table-bordered:has(#GrupResep),.sjc-dua-kanan table.table-bordered:has(#GrupResepAlkes){display:block;border:0;margin:0}
+  .sjc-dua-kanan table:has(#GrupResep) > thead,.sjc-dua-kanan table:has(#GrupResepAlkes) > thead{display:block;margin-bottom:12px}
+  .sjc-dua-kanan table:has(#GrupResep) > thead > tr,.sjc-dua-kanan table:has(#GrupResepAlkes) > thead > tr{display:flex;align-items:center;gap:8px}
+  .sjc-dua-kanan table:has(#GrupResep) > thead th,.sjc-dua-kanan table:has(#GrupResepAlkes) > thead th{display:block;padding:0!important;border:0!important;background:none!important;width:auto!important;font:700 12px var(--d-f);letter-spacing:.04em;color:var(--d-tm);text-align:left!important}
+  .sjc-dua-kanan table:has(#GrupResep) > thead th:first-child,.sjc-dua-kanan table:has(#GrupResepAlkes) > thead th:first-child{display:none}
+  .sjc-dua-kanan table:has(#GrupResep) > thead th:nth-child(2),.sjc-dua-kanan table:has(#GrupResepAlkes) > thead th:nth-child(2){flex:1}
+  .sjc-dua-kanan table:has(#GrupResep) > thead th:last-child,.sjc-dua-kanan table:has(#GrupResepAlkes) > thead th:last-child{display:flex;gap:8px}
+  .sjc-dua-kanan thead .btn,.sjc-dua-kanan tfoot .btn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:8px}
+  .sjc-dua-kanan #GrupResep,.sjc-dua-kanan #GrupResepAlkes{display:flex;flex-direction:column;gap:12px}
+  .sjc-dua-kanan #GrupResep > tr,.sjc-dua-kanan #GrupResepAlkes > tr{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:12px;background:var(--d-sub);border:1px solid var(--d-g);border-radius:12px}
+  .sjc-dua-kanan #GrupResep > tr:has(> td[colspan="3"]),.sjc-dua-kanan #GrupResepAlkes > tr:has(> td[colspan="3"]){display:block;padding:12px 16px;color:var(--d-tm);background:#fff;border-style:dashed}
+  .sjc-dua-kanan #GrupResep > tr > td,.sjc-dua-kanan #GrupResepAlkes > tr > td{display:block;padding:0!important;border:0!important;background:none!important;width:auto!important}
+  .sjc-dua-kanan #GrupResep > tr > td.text-center,.sjc-dua-kanan #GrupResepAlkes > tr > td.text-center{font-weight:700;color:var(--d-p);text-align:left!important}
+  .sjc-dua-kanan table.no-border{margin:0;background:none}
+  .sjc-dua-kanan table.no-border > tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .sjc-dua-kanan table.no-border > tbody > tr{display:flex;align-items:center;gap:8px;min-width:0;grid-column:1/-1;order:9}
+  .sjc-dua-kanan table.no-border > tbody > tr > td{padding:0!important;border:0!important;width:auto!important}
+  .sjc-dua-kanan table.no-border > tbody > tr > td:first-child{flex:none;width:72px!important;font-size:12px;font-weight:600;color:var(--d-tm);white-space:nowrap}
+  .sjc-dua-kanan table.no-border > tbody > tr > td:first-child p{margin:0}.sjc-dua-kanan table.no-border .media-right{display:none}
+  .sjc-dua-kanan table.no-border > tbody > tr > td:not(:first-child){flex:1;min-width:0}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:nth-child(1){order:1}.sjc-dua-kanan #GrupResep table.no-border > tbody > tr:nth-child(2){order:2}
+  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has(input[type=radio][name$="IsRacikan"]) > td:last-child{display:inline-flex;flex:none;align-items:center;gap:4px 12px;padding:4px 12px!important;border-radius:8px;background:var(--d-bg);font-size:12px;font-weight:600}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id^="jumlah_obat_"]){order:3;grid-column:auto}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]){order:4;grid-column:auto}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]){order:5}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__Keterangan"]){order:6;flex-wrap:wrap}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:first-child::before{content:"Waktu"}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;line-height:1.3}
+  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;line-height:1.3}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:last-child label,
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:last-child .sjc-waktu-opsi{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:0}
-  .sjc-dua-kanan #GrupResep .sjc-memori-ket{flex-basis:100%;margin-top:2px}
-  .sjc-dua-kanan #GrupResep > tr > td.text-center{width:28px!important;padding:6px 2px!important;color:#586579}
-  .sjc-dua-kanan #GrupResep > tr + tr > td{border-top:1px solid #EEF2F6!important}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has(input[type=radio][name$="IsRacikan"]) td:first-child{width:76px!important}
+  .sjc-dua-kanan #GrupResep .sjc-memori-ket{flex-basis:100%;margin-top:4px}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(2),.sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(4){flex:0 0 56px}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(3){flex:none;color:#586579}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(5){flex:0 0 128px;min-width:0}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(5) select,.sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(5) .select2-selection{font-size:12px;padding-left:6px!important;padding-right:20px!important}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(5) .select2-selection__rendered{overflow:hidden;text-overflow:ellipsis}
-  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]){grid-column:1/-1}
-  .sjc-dua-kanan #GrupResep .form-control{height:32px;padding:4px 8px}
-  .sjc-dua-kanan table.table-bordered > thead th{padding:6px 8px!important}
-  /* bilah Simpan selalu terlihat */
-  html[data-sjc-dua] form .box-footer:has(#btn-simpan){display:none}
-  .sjc-bilah{position:sticky;bottom:0;z-index:1010;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 16px;background:#fff;border-top:1px solid #E2E8F0;font-family:"Source Sans 3","Source Sans Pro","Segoe UI",system-ui,sans-serif;color:#0F172A}
-  .sjc-bilah svg{width:16px;height:16px;fill:currentColor;flex:none}
-  .sjc-bilah button,.sjc-bilah a.kembali{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#586579;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;text-decoration:none}
-  .sjc-bilah button:hover,.sjc-bilah a.kembali:hover{background:#F1F5F9;color:#0F172A}
-  .sjc-bilah button:focus-visible,.sjc-bilah a:focus-visible{outline:2px solid #2F5597;outline-offset:2px}
-  .sjc-bilah .wajib{color:#B45309}.sjc-bilah .wajib.lengkap{color:#2E7D32;cursor:default}.sjc-bilah .wajib:disabled:hover{background:transparent;color:#2E7D32}
-  .sjc-bilah .spasi{flex:1}
-  .sjc-bilah .tl{display:inline-flex;align-items:center;gap:4px;padding:0 4px 0 0;border-right:1px solid #E2E8F0;margin-right:4px}
-  .sjc-bilah button.pilih{background:#E8F0FE;color:#1E3A6B}
-  .sjc-bilah button.pilih.kurang{background:#FFF4E5;color:#B45309}
-  .sjc-bilah button.utama{margin-left:4px;height:36px;padding:0 16px;background:#2F5597;color:#fff}.sjc-bilah button.utama:hover{background:#24467F;color:#fff}
-  .sjc-pop-wadah{position:relative;display:inline-flex}
-  .sjc-pop{position:absolute;right:0;bottom:calc(100% + 8px);z-index:1030;width:min(560px,90vw);max-height:70vh;overflow:auto;padding:16px;background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.14);text-align:left}
-  .sjc-pop h4{margin:0 0 8px;font-size:15px;font-weight:700}
+  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(3){flex:none;color:var(--d-tm)}
+  .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]) td:nth-child(5){flex:1 1 128px;min-width:0}
+  .sjc-dua-kanan #GrupResep .form-control,.sjc-dua-kanan #GrupResepAlkes .form-control{height:40px;padding:8px 12px}
+  .sjc-dua-kanan tfoot{display:block;margin-top:12px}.sjc-dua-kanan tfoot > tr{display:flex}.sjc-dua-kanan tfoot > tr:last-child{display:none}   /* baris judul ganda di bawah */
+  .sjc-dua-kanan tfoot > tr > td{flex:1;padding:0!important;border:0!important;background:none!important}
+  .sjc-dua-kanan tfoot td.h4{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;padding:12px 16px!important;background:var(--d-aks)!important;border:1px solid #bfd7ff!important;border-radius:12px;font:700 14px var(--d-f);text-align:left!important}
+  .sjc-dua-kanan #total-harga-semua-obat{font-size:16px;color:var(--d-p);font-variant-numeric:tabular-nums}
+  .sjc-dua-kanan table:has(#GrupResepAlkes){margin-top:20px;padding-top:16px;border-top:1px solid var(--d-g)}
+  .sjc-dua-kanan .form-group:has(#GrupResepAlkes){margin-top:20px}
+  /* kartu Tindak lanjut */
+  .sjc-tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sjc-tl button,.sjc-tl .sjc-pop-wadah > button{display:flex;align-items:center;width:100%;height:44px;padding:0 12px;border:1px solid var(--d-g);border-radius:8px;background:var(--d-sub);color:var(--d-t);font:600 13px var(--d-f);text-align:left;cursor:pointer}
+  .sjc-tl button:hover{border-color:var(--d-p);color:var(--d-p)}
+  .sjc-tl button[aria-pressed=true]{background:var(--d-aks);border-color:var(--d-p);color:var(--d-p)}
+  .sjc-st{margin-top:12px}.sjc-st > span{display:block;margin-bottom:4px;font-size:13px;font-weight:600}
+  .sjc-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;height:40px;padding:4px;border-radius:8px;background:var(--d-bg)}
+  .sjc-seg button{border:0;border-radius:4px;background:transparent;color:var(--d-tm);font:600 13px var(--d-f);cursor:pointer}
+  .sjc-seg button[aria-pressed=true]{background:#fff;color:var(--d-p);box-shadow:0 1px 4px rgba(20,32,51,.1)}
+  .sjc-seg button.kurang[aria-pressed=true]{color:#b45309}
+  .sjc-pop-wadah{position:relative;display:block}
+  .sjc-pop{position:absolute;right:0;top:calc(100% + 8px);z-index:1030;width:min(560px,90vw);max-height:70vh;overflow:auto;padding:16px;background:#fff;border:1px solid var(--d-g);border-radius:16px;box-shadow:0 12px 28px rgba(20,32,51,.1);text-align:left}
+  .sjc-pop h4{margin:0 0 8px;font:700 15px var(--d-f)}
   .sjc-pop .sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin:0 0 12px}
-  .sjc-pop .sp button{height:32px;padding:0 12px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#0F172A;font-size:13px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
-  .sjc-pop .sp button[aria-pressed=true]{border-color:#2F5597;background:#E8F0FE;color:#2F5597}
-  .sjc-pop .isi{border-top:1px solid #EEF2F6;padding-top:8px}
+  .sjc-pop .sp button{height:32px;padding:0 12px;border:1px solid var(--d-g);border-radius:8px;background:#fff;color:var(--d-t);font:600 13px var(--d-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .sjc-pop .sp button[aria-pressed=true]{border-color:var(--d-p);background:var(--d-aks);color:var(--d-p)}
+  .sjc-pop .isi{border-top:1px solid var(--d-g);padding-top:8px}
   .sjc-pop .isi .form-group{margin:0 0 8px!important;display:block}.sjc-pop .isi [class*="col-md-"]{width:100%!important;padding:0!important;float:none!important}
-  .sjc-pop .kaki{display:flex;justify-content:flex-end}.sjc-pop .kaki button{height:32px;border-color:#E2E8F0;color:#0F172A;font-size:13px}
-  .sjc-sorot{outline:3px solid #E9B872!important;outline-offset:2px;transition:outline-color .2s}
-  .sjc-dua .select2-container{max-width:100%!important;min-width:0!important}.sjc-dua .select2-selection__rendered{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (max-width:1199px){.sjc-dua{grid-template-columns:1fr}.sjc-dua-kanan{position:static;max-height:none;overflow:visible}}
-  @media (max-width:640px){.sjc-dua-kiri table.table-bordered > tbody{grid-template-columns:1fr}.sjc-dua-kiri table.table-bordered > tbody > tr.sjc-setengah{grid-column:1/-1}.sjc-dua-kanan #GrupResep table.no-border > tbody{grid-template-columns:1fr}.sjc-kepala .kanan{margin-left:0}}`;
+  .sjc-pop .kaki{display:flex;justify-content:flex-end}.sjc-pop .kaki button{height:32px;padding:0 12px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;font:600 13px var(--d-f);cursor:pointer}
+  /* bilah bawah (ikut bergulir) */
+  html[data-sjc-dua] form .box-footer:has(#btn-simpan){display:none}
+  .sjc-bilah{position:sticky;bottom:0;z-index:1010;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;padding:12px 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border:1px solid var(--d-g);border-radius:16px;box-shadow:0 12px 28px rgba(20,32,51,.1);font:14px var(--d-f);color:var(--d-t)}
+  .sjc-bilah button,.sjc-bilah a.kembali{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:600 13px var(--d-f);cursor:pointer;white-space:nowrap;text-decoration:none}
+  .sjc-bilah button:hover,.sjc-bilah a.kembali:hover{background:var(--d-sub);color:var(--d-t)}
+  .sjc-bilah .wajib{background:var(--d-wrn);border-color:#f6d594;color:#b45309}.sjc-bilah .wajib.lengkap{background:var(--d-ok);border-color:#b7e4c9;color:#15803d;cursor:default}
+  .sjc-bilah .spasi{flex:1}.sjc-bilah .petunjuk{font-size:12px;color:var(--d-tm)}
+  .sjc-bilah button.utama{height:44px;padding:0 24px;border-color:var(--d-p);background:var(--d-p);color:#fff}.sjc-bilah button.utama:hover{background:var(--d-ph);color:#fff}
+  .sjc-sorot{outline:3px solid #f6d594!important;outline-offset:2px;transition:outline-color .2s}
+  @media (max-width:1024px){.sjc-kepala,.sjc-dua{grid-template-columns:1fr}}
+  @media (max-width:680px){.sjc-dua-kiri table.table-bordered > tbody > tr.sjc-setengah,.sjc-dua-kiri table.table-bordered > tbody > tr.sjc-sepertiga{grid-column:1/-1}.sjc-ttv{grid-template-columns:repeat(2,minmax(0,1fr))}.sjc-blok{padding:16px}.sjc-dua-kanan table.no-border > tbody{grid-template-columns:1fr}.sjc-dua-kanan table.no-border > tbody > tr{grid-column:1/-1!important}.sjc-bilah .petunjuk,.sjc-bilah a.kembali{display:none}.sjc-bilah .utama{flex:1 1 100%}}`;
   /* ---------- susun ---------- */
-  let kepala = null, ttv = null, kotak = null, asal = [], terbuka = false, aktif = false, klip = [];
+  let kepala = null, kotak = null, asal = [], terbuka = false, aktif = false, klip = [];
   const pindah = (el, ke) => { if (!el) return; asal.push([el, el.parentNode, el.nextSibling]); ke.appendChild(el); };
-  const barisDengan = sel => { const e = tabelDokter.querySelector(sel); return e && e.closest('tr'); };
+  const barisDengan = sel => { const e = pane.querySelector(sel); return e && e.closest('tr'); };
   function bangunKepala() {
     const nama = nilaiIdentitas('Nama Pasien'), rm = nilaiIdentitas('Nomor RM'), umur = nilaiIdentitas('Umur').replace(/(\d+)\s*Tahun\s*(\d+)\s*Bulan.*/i, '$1 th $2 bln'),
       jk = nilaiIdentitas('Jenis Kelamin'), jp = nilaiIdentitas('Jenis Pasien'), al = nilaiIdentitas('Riwayat Alergi Obat') || nilaiTtv('Riwayat Alergi Obat'),
@@ -143,18 +180,18 @@
       tgl = nilaiIdentitas('Tanggal Lahir').replace(/\b(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)\w*/i, '$1');
     const adaAlergi = al && !/^(-|tidak( ada)?|tdk|disangkal|negatif|nihil|\(-\))$/i.test(al);
     const w = riwayatWaktu();
-    kepala = document.createElement('div'); kepala.className = 'sjc-kepala'; kepala.setAttribute('role', 'region'); kepala.setAttribute('aria-label', 'Pasien');
-    kepala.innerHTML = `<span class="nm"></span><span class="m"></span><span class="alergi${adaAlergi ? '' : ' tidak'}">${adaAlergi ? IK.alergi : ''}<span></span></span>
-      <span class="alur"><span>Daftar <b>${esc(w[0] || '—')}</b></span><span>Perawat <b>${esc(w[1] || '—')}</b></span></span>
-      <span class="kanan"><button type="button" data-a="identitas" aria-expanded="false" title="Identitas lengkap &amp; riwayat status kunjungan (waktu &amp; PIC tiap tahap)">Detail pasien ${IK.bawah}</button><button type="button" data-a="asli" title="Kembali ke tampilan C-CARE asli">${IK.tukar}Tampilan asli</button></span>`;
+    kepala = document.createElement('section'); kepala.className = 'sjc-kepala'; kepala.setAttribute('aria-label', 'Pasien');
+    const chip = (l, v) => v ? `<span class="sjc-chip">${l ? esc(l) + ' ' : ''}<b>${esc(v)}</b></span>` : '';
+    kepala.innerHTML = `<div><div class="baris"><h2 class="nm"></h2><span class="sjc-lencana${adaAlergi ? ' bahaya' : ' netral'}">${adaAlergi ? IK.alergi : ''}<span class="al"></span></span>${jp ? `<span class="sjc-lencana">${esc(jp)}</span>` : ''}</div>
+      <div class="baris">${chip('RM', rm)}${umur ? `<span class="sjc-chip">${esc(umur)}</span>` : ''}${tgl ? `<span class="sjc-chip">${esc(tgl)}</span>` : ''}${jk ? `<span class="sjc-chip">${esc(jk)}</span>` : ''}${chip('Daftar', w[0] || '—')}${chip('Perawat', w[1] || '—')}</div>
+      <div class="baris" style="gap:0"><button type="button" class="tautan" data-a="identitas" aria-expanded="false" title="Identitas lengkap &amp; riwayat status kunjungan (waktu &amp; PIC tiap tahap)">Detail pasien ${IK.bawah}</button><button type="button" class="tautan" data-a="asli" title="Kembali ke tampilan C-CARE asli">${IK.tukar}Tampilan asli</button></div></div>`;
     kepala.querySelector('.nm').textContent = nama || 'Pasien';
     if (nama) document.title = nama;          // nama pasien di judul tab — mudah dibedakan saat banyak tab CPPT terbuka
-    kepala.querySelector('.m').textContent = [rm && 'RM ' + rm, umur, tgl, jk, jp].filter(Boolean).join(' · ');
-    kepala.querySelector('.alergi span').textContent = adaAlergi ? 'Alergi: ' + al : 'Tidak ada alergi tercatat';
+    kepala.querySelector('.al').textContent = adaAlergi ? 'Alergi: ' + al : 'Tidak ada alergi tercatat';
     kepala.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]'); if (!b) return;
       if (b.dataset.a === 'asli') { chrome.storage.local.get('isiCepat', s => { const ic = s.isiCepat || {}; ic.duaMati = true; chrome.storage.local.set({ isiCepat: ic }); }); return; }
-      terbuka = !terbuka; kartuLipat().forEach(k => k.classList.toggle('sjc-dua-sembunyi', !terbuka));
+      terbuka = !terbuka; kartuAtas().forEach(k => k.classList.toggle('sjc-dua-sembunyi', !terbuka));
       b.setAttribute('aria-expanded', String(terbuka)); b.innerHTML = 'Detail pasien ' + (terbuka ? IK.atas : IK.bawah);
     });
     const ttvData = [
@@ -166,33 +203,46 @@
       ['BB / TB', (() => { const b = angka(vital('BeratBadan', 'Berat Badan')), t = angka(vital('TinggiBadan', 'Tinggi Badan')); return isNaN(b) && isNaN(t) ? null : { v: `${isNaN(b) ? '–' : b} / ${isNaN(t) ? '–' : t}`, k: '' }; })()],
       ['IMT', (() => { const n = angka(vital('Imt', 'IMT')); return isNaN(n) ? null : { v: String(n).replace('.', ','), k: n >= 30 || n < 17 ? 'kuning' : '', t: n < 17 ? 'kurang' : 'obesitas' }; })()],
       ['Nyeri', (() => { const n = angka(vital('SkalaNyeri', 'Skala Nyeri')); return isNaN(n) ? null : { v: n + '/10', k: n >= 7 ? 'merah' : n >= 4 ? 'kuning' : '', t: n >= 7 ? 'berat' : 'sedang' }; })()]
-    ].filter(x => x[1]);
-    if (ttvData.length) {
-      ttv = document.createElement('div'); ttv.className = 'sjc-ttv'; ttv.setAttribute('aria-label', 'Tanda vital dari perawat');
-      ttv.innerHTML = ttvData.map(([l, x]) => `<div class="${x.k}"><small>${l}${x.k ? ' · <em>' + x.t + '</em>' : ''}</small><b>${esc(x.v)}</b></div>`).join('');
+    ];
+    if (ttvData.some(x => x[1])) {               // ubin tetap 8 (kosong = "—") agar kisi 4×2 selalu rata
+      const ttv = document.createElement('div'); ttv.className = 'sjc-ttv'; ttv.setAttribute('aria-label', 'Tanda vital dari perawat');
+      ttv.innerHTML = ttvData.map(([l, x]) => x ? `<div class="${x.k}"><small>${l}${x.k ? ' · <em>' + x.t + '</em>' : ''}</small><b>${esc(x.v)}</b></div>` : `<div><small>${l}</small><b>—</b></div>`).join('');
+      kepala.appendChild(ttv);
     }
   }
-  /* kartu Identitas Pasien & Riwayat Status Kunjungan dilipat bersama (jam & data penting sudah ada di kepala); awalnya terlipat */
-  const kartuLipat = () => kartuAtas();
+  /* kartu Identitas Pasien & Riwayat Status Kunjungan dilipat (jam & data penting sudah ada di banner); awalnya terlipat */
   const kartuAtas = () => { const f = pane.closest('form'), s = document.querySelector('section.content'); return s ? [...s.querySelectorAll(':scope > .box')].filter(b => !b.contains(f) && !b.classList.contains('modal')) : []; };
   function pasang() {
     if (aktif) return; aktif = true; asal = [];
     if (!gaya.isConnected) document.head.appendChild(gaya);
     document.documentElement.setAttribute('data-sjc-dua', '');
-    /* AdminLTE: .wrapper{overflow:hidden} membuat posisi lengket (kepala & bilah) tidak jalan → ganti 'clip' (tetap memotong, tanpa wadah gulir) */
+    /* AdminLTE: .wrapper{overflow:hidden} membuat posisi lengket (bilah) tidak jalan → ganti 'clip' (tetap memotong, tanpa wadah gulir) */
     for (let x = pane.closest('form'); x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') { klip.push([x, x.style.overflow]); x.style.overflow = 'clip'; } }
     bangunKepala();
     const kartuForm = pane.closest('form') && pane.closest('form').closest('.box') || pane.closest('.card');
-    kartuForm.before(kepala); if (ttv) kartuForm.before(ttv);
-    kartuLipat().forEach(k => k.classList.add('sjc-dua-sembunyi'));
+    kartuForm.before(kepala);
+    kartuAtas().forEach(k => k.classList.add('sjc-dua-sembunyi'));
     kotak = document.createElement('div'); kotak.className = 'sjc-dua';
-    kotak.innerHTML = '<div class="sjc-dua-kiri"><div class="sjc-blok" data-b="soa"><h3>Anamnesa, pemeriksaan &amp; diagnosa</h3></div></div><div class="sjc-dua-kanan"><div class="sjc-blok" data-b="resep"><h3>Resep</h3></div><div class="sjc-blok" data-b="lain"><h3>Surat istirahat &amp; lab</h3></div><div class="sjc-blok sjc-dua-sembunyi" data-b="tl"><h3>Tindak lanjut lengkap</h3><table class="table sjc-tl-tabel"><tbody></tbody></table></div></div>';
+    const tabelBaru = () => '<table class="table table-bordered"><tbody></tbody></table>';
+    kotak.innerHTML = `<div class="sjc-dua-kiri"><div class="sjc-blok" data-b="soa"><h3><span class="sjc-lencana">S · O</span>Anamnesa &amp; pemeriksaan fisik</h3></div>
+      <div class="sjc-blok" data-b="a"><h3><span class="sjc-lencana">A</span>Diagnosa</h3>${tabelBaru()}</div>
+      <div class="sjc-blok" data-b="p"><h3><span class="sjc-lencana">P</span>Rencana</h3>${tabelBaru()}</div></div>
+      <div class="sjc-dua-kanan"><div class="sjc-blok" data-b="resep"><h3>Resep obat &amp; alat kesehatan</h3></div>
+      <div class="sjc-blok" data-b="lain"><h3>Surat istirahat &amp; lab</h3></div>
+      <div class="sjc-blok" data-b="tlk"><h3>Tindak lanjut <span style="color:#dc2626">*</span></h3></div>
+      <div class="sjc-blok sjc-dua-sembunyi" data-b="tl"><h3>Tindak lanjut lengkap</h3><table class="table sjc-tl-tabel"><tbody></tbody></table></div></div>`;
     fh.prepend(kotak);
     const kiri = kotak.querySelector('[data-b=soa]'), resep = kotak.querySelector('[data-b=resep]'), tl = kotak.querySelector('[data-b=tl]'), lain = kotak.querySelector('[data-b=lain]');
-    /* kiri: tabel isian dokter (pemeriksaan fisik & tata laksana jadi setengah lebar) */
+    /* kiri: tabel isian dokter; baris Diagnosa → kartu A, Tata Laksana dst. → kartu P (baris tetap di dalam formulir yang sama) */
     const fgDokter = tabelDokter.closest('.form-group') || tabelDokter;
     pindah(fgDokter, kiri);
-    ['#KepalaMuka', '#Thorax', '#Abdomen', '#Extremitas', '#TataLaksana', '#Pengobatan'].forEach(s => { const r = barisDengan(s); if (r) r.classList.add('sjc-setengah'); });
+    let tahap = null;
+    [...tabelDokter.querySelectorAll(':scope > tbody > tr')].forEach(tr => {
+      if (tr.querySelector('#KodePenyakit')) tahap = 'a'; else if (tr.querySelector('#TataLaksana')) tahap = 'p';
+      if (tahap) pindah(tr, kotak.querySelector(`[data-b=${tahap}] tbody`));
+    });
+    [['#KepalaMuka', '#Thorax', '#Abdomen', '#Extremitas', '#TataLaksana', '#Pengobatan'], ['#Ekg', '#FileEkg', '#FileDokumenPenunjang']].forEach((ss, i) =>
+      ss.forEach(s => { const r = barisDengan(s); if (r) r.classList.add(i ? 'sjc-sepertiga' : 'sjc-setengah'); }));
     /* kanan: resep obat, alkes, lab, lalu tindak lanjut + kotak status kunjungan (dari luar tab) */
     const resepObat = document.getElementById('GrupResep'), alkes = document.getElementById('GrupResepAlkes') || (document.getElementById('TambahResepAlkes') || {}).closest?.call(document.getElementById('TambahResepAlkes'), 'table');
     const bungkus = el => el && (el.closest('span') && el.closest('span').parentElement === fh ? el.closest('span') : el.closest('.form-group'));
@@ -201,22 +251,23 @@
     const lab = [...fh.children].find(c => c !== kotak && /Pemeriksaan Lab/i.test(bersih(c.textContent).slice(0, 40)));
     const trTl = barisDengan('#TindakLanjutPengobatanId'); if (trTl) pindah(trTl, tl.querySelector('tbody'));
     const st = document.getElementById('boxFormStatusKunjungan'); if (st) pindah(st, tl);
-    /* Tindak lanjut diganti bilah bawah (kotaknya disembunyikan, isiannya tetap di formulir); surat istirahat & lab tetap terlihat */
+    /* Tindak lanjut diganti kartu tombol (kotak aslinya disembunyikan, isiannya tetap di formulir); surat istirahat & lab tetap terlihat */
     const pindahSurat = () => { const sf = document.querySelector('.sjc-surat-fg') || (document.getElementById('sjcSurat') || {}).parentElement; if (sf && !lain.contains(sf)) pindah(sf, lain); };
     pindahSurat(); setTimeout(pindahSurat, 900);   // ulang sekali untuk tombol surat yang datang belakangan
     if (lab) pindah(lab, lain);
     pasangBilah();
     setTimeout(() => window.dispatchEvent(new Event('resize')), 50);              // select2 & kotak teks menyesuaikan lebar baru
   }
-  /* ---------- bilah bawah (ikut bergulir): isian wajib · Ctrl+S · aksi Simpan di kanan ---------- */
-  let bilah = null, jamWajib = 0;   // jamWajib: satu jam untuk tanda tombol + isian wajib
+  /* ---------- bilah bawah (ikut bergulir) & kartu Tindak lanjut ---------- */
+  let bilah = null, kartuTl = null, jamWajib = 0;   // jamWajib: satu jam untuk tanda tombol, isian wajib & Pengobatan
   const IKB = {
-    simpan: '<svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z"/></svg>'
+    simpan: '<svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>'
   };
-  /* isian bertanda * yang masih kosong (label C-CARE), plus Status Kunjungan */
+  /* isian bertanda * yang masih kosong (label C-CARE), plus Tindak lanjut & Status Kunjungan */
   function isianWajibKosong() {
     const hasil = [];
-    tabelDokter.querySelectorAll('tr').forEach(tr => {
+    pane.querySelectorAll('table.table-bordered tr').forEach(tr => {
       const lbl = tr.cells[0]; if (!lbl || !/\*/.test(lbl.textContent)) return;
       const el = tr.querySelector('textarea, select, input:not([type=hidden])'); if (!el || el.disabled) return;
       const kosong = el.tagName === 'SELECT' ? (el.multiple ? !el.selectedOptions.length : !el.value) : !bersih(el.value);
@@ -230,7 +281,7 @@
     if (!bilah) return;
     const k = isianWajibKosong(), b = bilah.querySelector('.wajib');
     b.classList.toggle('lengkap', !k.length);
-    b.textContent = k.length ? `${k.length} wajib kosong` : 'Lengkap'; b.title = k.length ? 'Ke isian wajib yang kosong' : 'Isian wajib lengkap';
+    b.innerHTML = IKB.info + (k.length ? `${k.length} isian wajib kosong` : 'Isian wajib lengkap'); b.title = k.length ? 'Ke isian wajib yang kosong' : 'Isian wajib lengkap';
     b.disabled = !k.length;
   }
   function tuju(el) {
@@ -255,70 +306,96 @@
   }
   function simpan() { const k = isianWajibKosong(); if (k.length) { tuju(k[0]); return; } const b = document.getElementById('btn-simpan'); if (b) b.click(); }
   const SPESIALIS = ['Penyakit Dalam', 'Bedah', 'Mata', 'Kulit dan Kelamin', 'Jiwa', 'Anak', 'Saraf', 'THT', 'Obstetri dan Ginekologi', 'Paru', 'Jantung', 'Orthopedi'];
-  function keadaanTl() {                                       // tombol mana yang sedang berlaku (dari isian C-CARE)
-    const tl = (document.getElementById('TindakLanjutPengobatanId') || {}).value, st = (document.getElementById('StatusKunjunganID') || {}).value;
-    return tl === '4' ? 'rujuk' : tl === '1' && st === '4' ? 'obat' : tl === '1' && st === '5' ? 'selesai' : tl && !['1', '4'].includes(tl) ? 'tl-' + tl : '';
-  }
   function tandaiTombol() {
-    if (!bilah) return; const k = keadaanTl();
-    bilah.querySelectorAll('[data-pilih]').forEach(b => { const on = b.dataset.pilih === k; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('pilih', on); });
-    const ob = bilah.querySelector('[data-pilih=obat]'), kurang = k === 'obat' && !adaObat(); ob.classList.toggle('kurang', kurang); ob.title = kurang ? 'Resep masih kosong' : 'Pulang + status Menunggu Obat (belum disimpan)';
+    if (!kartuTl) return;
+    const tl = (document.getElementById('TindakLanjutPengobatanId') || {}).value || '', st = (document.getElementById('StatusKunjunganID') || {}).value || '';
+    kartuTl.querySelectorAll('[data-pilih]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pilih === tl)));
+    kartuTl.querySelector('.sjc-st').hidden = tl !== '1';
+    kartuTl.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', String(tl === '1' && b.dataset.st === st)));
+    const ob = kartuTl.querySelector('[data-st="4"]'), kurang = !adaObat(); ob.classList.toggle('kurang', kurang); ob.title = kurang ? 'Resep masih kosong' : 'Status Menunggu Obat (belum disimpan)';
+  }
+  /* Pengobatan = ringkasan resep ("Paracetamol 500 3×1, Ambroxol 30 3×1") selama belum diketik sendiri */
+  let pengobatanOto = '';
+  function ringkasResep() {
+    return [...document.querySelectorAll('#GrupResep > tr[id^="Resep_"]')].filter(tr => tr.style.display !== 'none').map(tr => {
+      const i = tr.id.split('_')[1], racik = (document.getElementById('isRacikan_' + i) || {}).checked;
+      let nama = '';
+      if (racik) nama = bersih((document.getElementById(`ListResep_${i}__NamaRacikan`) || {}).value) || 'Racikan';
+      else { const s = document.getElementById('obat_' + i), o = s && s.selectedIndex > 0 && s.value ? s.options[s.selectedIndex] : null; if (o) nama = bersih(o.text.split('[')[0].replace(/\(.*$/, '').replace(/\s+mg\b/i, '')); }
+      if (!nama) return '';
+      const a = bersih((document.getElementById(`ListResep_${i}__IntensitasDosis`) || {}).value), b = bersih((document.getElementById(`ListResep_${i}__JumlahDosis`) || {}).value);
+      return a ? `${nama} ${a}×${b || 1}` : nama;
+    }).filter(Boolean).join(', ');
+  }
+  function sinkronPengobatan() {
+    const el = document.getElementById('Pengobatan'); if (!el) return;
+    const v = bersih(el.value), baru = ringkasResep();
+    if (!(v === '' || /^terlampir$/i.test(v) || v === pengobatanOto) || !baru || v === baru) return;
+    el.value = pengobatanOto = baru; el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  function aksi(e) {
+    const sp = e.target.closest('[data-sp]');
+    if (sp) {                                                        // poli spesialis → tombol Auto Fill di bawah Tata Laksana (atau langsung)
+      const asli = document.querySelector(`.isi-sp button[data-sp="${sp.dataset.sp}"]`);
+      if (asli) asli.click(); else { const t = document.getElementById('TataLaksana'); if (t) { t.value = 'Rencana merujuk ke FKRTL ke Poli Spesialis ' + sp.dataset.sp; t.dispatchEvent(new Event('input', { bubbles: true })); } }
+      kartuTl.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', String(x === sp))); return;
+    }
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const tl = document.getElementById('TindakLanjutPengobatanId'), pop = kartuTl.querySelector('.sjc-pop');
+    const a = b.dataset.a;
+    if (a === 'wajib') { const k = isianWajibKosong(); if (k.length) tuju(k[0]); }
+    else if (a === 'simpan') simpan();
+    else if (a === 'autofill') document.dispatchEvent(new CustomEvent('sjc-buka-autofill'));
+    else if (a === 'tutup') pop.hidden = true;
+    else if (a === 'pulang') pilihTl(adaObat() ? '4' : '5');           // memilih tindak lanjut (TIDAK menyimpan)
+    else if (a === 'st') pilihTl(b.dataset.st);
+    else if (a === 'tl') { clearInterval(jamTl); ubahSelect(tl, b.dataset.v); const k = kotak && kotak.querySelector('[data-b=tl]'); if (k) k.classList.remove('sjc-dua-sembunyi'); setTimeout(() => { tandaiTombol(); perbaruiWajib(); }, 300); }   // isian lanjutan (poli internal, dll.) tampil di kotak kanan
+    else if (a === 'rujuk') {
+      if (tl && tl.value !== '4') ubahSelect(tl, '4');
+      pop.hidden = !pop.hidden; setTimeout(() => { ['rujukanEksternal', 'keteranganRujukan'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = ''; }); tandaiTombol(); perbaruiWajib(); }, 300);
+    }
   }
   function pasangBilah() {
     const form = pane.closest('form'); if (!form || bilah) return;
-    bilah = document.createElement('div'); bilah.className = 'sjc-bilah'; bilah.setAttribute('role', 'toolbar'); bilah.setAttribute('aria-label', 'Tindak lanjut & simpan');
+    bilah = document.createElement('div'); bilah.className = 'sjc-bilah'; bilah.setAttribute('role', 'toolbar'); bilah.setAttribute('aria-label', 'Simpan CPPT');
     const kembali = [...(form.querySelector('.box-footer') || form).querySelectorAll('a[href]')].find(a => /kembali/i.test(a.textContent));
     bilah.innerHTML = `<button type="button" class="wajib" data-a="wajib"></button>
       <button type="button" data-a="autofill" title="Buka ringkasan Auto Fill">Auto Fill</button>
       ${kembali ? `<a class="kembali" href="${esc(kembali.getAttribute('href'))}">Kembali</a>` : ''}<span class="spasi"></span>
-      <span class="tl" role="group" aria-label="Tindak lanjut">
-      <button type="button" data-a="obat" data-pilih="obat" title="Pulang + status Menunggu Obat (belum disimpan)">Menunggu obat</button>
-      <span class="sjc-pop-wadah"><button type="button" data-a="rujuk" data-pilih="rujuk" aria-haspopup="dialog" title="Tindak lanjut Rujuk eksternal">Rujuk</button>
-        <div class="sjc-pop" role="dialog" aria-label="Rujuk eksternal" hidden><h4>Rujuk eksternal</h4><div class="sp">${SPESIALIS.map(n => `<button type="button" data-sp="${n}">${n}</button>`).join('')}</div><div class="isi"></div><div class="kaki"><button type="button" data-a="tutup">Tutup</button></div></div></span>
-      <button type="button" data-a="selesai" data-pilih="selesai" title="Pulang + status Selesai tanpa obat (belum disimpan)">Selesai</button>
-      ${[...((document.getElementById('TindakLanjutPengobatanId') || {}).options || [])].filter(o => o.value && !['1', '4'].includes(o.value)).map(o => `<button type="button" data-a="tl" data-v="${esc(o.value)}" data-pilih="tl-${esc(o.value)}">${esc(bersih(o.text))}</button>`).join('')}</span>
-      <button type="button" class="utama" data-a="simpan" title="Simpan (Ctrl+S)">${IKB.simpan}Simpan</button>`;
+      <span class="petunjuk">${/Mac/i.test(navigator.platform) ? '⌘S' : 'Ctrl+S'}</span>
+      <button type="button" class="utama" data-a="simpan" title="Simpan">${IKB.simpan}Simpan</button>`;
     form.appendChild(bilah);
+    /* kartu Tindak lanjut: pilihan dari select C-CARE; Pulang → status Menunggu obat / Selesai */
+    kartuTl = kotak.querySelector('[data-b=tlk]');
+    const opsi = [...((document.getElementById('TindakLanjutPengobatanId') || {}).options || [])].filter(o => o.value);
+    const isiTl = document.createElement('div'); isiTl.className = 'sjc-tl'; isiTl.setAttribute('role', 'group'); isiTl.setAttribute('aria-label', 'Tindak lanjut');
+    isiTl.innerHTML = opsi.map(o => o.value === '1' ? `<button type="button" data-a="pulang" data-pilih="1">${esc(bersih(o.text))}</button>`
+      : o.value === '4' ? `<span class="sjc-pop-wadah"><button type="button" data-a="rujuk" data-pilih="4" aria-haspopup="dialog">${esc(bersih(o.text))}</button>
+        <div class="sjc-pop" role="dialog" aria-label="Rujuk eksternal" hidden><h4>Rujuk eksternal</h4><div class="sp">${SPESIALIS.map(n => `<button type="button" data-sp="${n}">${n}</button>`).join('')}</div><div class="isi"></div><div class="kaki"><button type="button" data-a="tutup">Tutup</button></div></div></span>`
+      : `<button type="button" data-a="tl" data-v="${esc(o.value)}" data-pilih="${esc(o.value)}">${esc(bersih(o.text))}</button>`).join('');
+    kartuTl.appendChild(isiTl);
+    const stBox = document.createElement('div'); stBox.className = 'sjc-st'; stBox.hidden = true;
+    stBox.innerHTML = '<span>Status kunjungan</span><div class="sjc-seg" role="group" aria-label="Status kunjungan"><button type="button" data-a="st" data-st="4">Menunggu obat</button><button type="button" data-a="st" data-st="5">Selesai</button></div>';
+    kartuTl.appendChild(stBox);
     /* isian rujukan eksternal C-CARE (BPJS/Umum, formulir, keterangan) dipindah ke panel — tetap di dalam formulir */
-    const pop = bilah.querySelector('.sjc-pop'), isiPop = pop.querySelector('.isi');
+    const pop = kartuTl.querySelector('.sjc-pop'), isiPop = pop.querySelector('.isi');
     ['rujukanEksternal', 'keteranganRujukan'].forEach(id => { const el = document.getElementById(id); if (el) pindah(el, isiPop); });
-    const tutupPop = () => { pop.hidden = true; };
-    document.addEventListener('mousedown', e => { if (!pop.hidden && !e.target.closest('.sjc-pop-wadah')) tutupPop(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupPop(); });
-    bilah.addEventListener('click', e => {
-      const sp = e.target.closest('[data-sp]');
-      if (sp) {                                                        // poli spesialis → tombol Auto Fill di bawah Tata Laksana (atau langsung)
-        const asli = document.querySelector(`.isi-sp button[data-sp="${sp.dataset.sp}"]`);
-        if (asli) asli.click(); else { const t = document.getElementById('TataLaksana'); if (t) { t.value = 'Rencana merujuk ke FKRTL ke Poli Spesialis ' + sp.dataset.sp; t.dispatchEvent(new Event('input', { bubbles: true })); } }
-        pop.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', String(x === sp))); return;
-      }
-      const b = e.target.closest('button[data-a]'); if (!b) return;
-      const tl = document.getElementById('TindakLanjutPengobatanId'), st = document.getElementById('StatusKunjunganID');
-      const a = b.dataset.a;
-      if (a === 'wajib') { const k = isianWajibKosong(); if (k.length) tuju(k[0]); }
-      else if (a === 'simpan') simpan();
-      else if (a === 'autofill') document.dispatchEvent(new CustomEvent('sjc-buka-autofill'));
-      else if (a === 'tutup') tutupPop();
-      else if (a === 'tl') { clearInterval(jamTl); ubahSelect(tl, b.dataset.v); const k = kotak && kotak.querySelector('[data-b=tl]'); if (k) k.classList.remove('sjc-dua-sembunyi'); setTimeout(() => { tandaiTombol(); perbaruiWajib(); }, 300); }   // isian lanjutan (poli internal, dll.) tampil di kotak kanan
-      else if (a === 'obat' || a === 'selesai') {                       // memilih tindak lanjut (TIDAK menyimpan)
-        pilihTl(a === 'obat' ? '4' : '5');
-      } else if (a === 'rujuk') {
-        if (tl && tl.value !== '4') ubahSelect(tl, '4');
-        pop.hidden = !pop.hidden; setTimeout(() => { ['rujukanEksternal', 'keteranganRujukan'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = ''; }); tandaiTombol(); perbaruiWajib(); }, 300);
-      }
-    });
-    tandaiTombol(); perbaruiWajib();
+    document.addEventListener('mousedown', e => { if (!pop.hidden && !e.target.closest('.sjc-pop-wadah')) pop.hidden = true; });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
+    bilah.addEventListener('click', aksi); kartuTl.addEventListener('click', aksi);
+    const segar = () => { tandaiTombol(); perbaruiWajib(); sinkronPengobatan(); };
+    segar();
     document.addEventListener('input', perbaruiWajib, true); document.addEventListener('change', perbaruiWajib, true);
     document.addEventListener('isicepat-ubah', perbaruiWajib);
-    clearInterval(jamWajib); jamWajib = setInterval(() => { if (!document.hidden) { tandaiTombol(); perbaruiWajib(); } }, 1000);   // select2 tidak selalu memicu 'change' di dunia ekstensi
+    clearInterval(jamWajib); jamWajib = setInterval(() => { if (!document.hidden) segar(); }, 1000);   // select2 tidak selalu memicu 'change' di dunia ekstensi
   }
   function lepas() {
     if (!aktif) return; aktif = false;
     for (let i = asal.length - 1; i >= 0; i--) { const [el, induk, berikut] = asal[i]; if (induk) induk.insertBefore(el, berikut && berikut.parentNode === induk ? berikut : null); }
     asal = [];
-    document.querySelectorAll('.sjc-setengah').forEach(r => r.classList.remove('sjc-setengah'));
+    document.querySelectorAll('.sjc-setengah, .sjc-sepertiga').forEach(r => r.classList.remove('sjc-setengah', 'sjc-sepertiga'));
     kartuAtas().forEach(k => k.classList.remove('sjc-dua-sembunyi'));
-    [kotak, kepala, ttv, bilah].forEach(e => e && e.remove()); kotak = kepala = ttv = bilah = null; clearInterval(jamWajib);
+    [kotak, kepala, bilah].forEach(e => e && e.remove()); kotak = kepala = bilah = kartuTl = null; clearInterval(jamWajib);
     klip.forEach(([x, o]) => { x.style.overflow = o; }); klip = [];
     document.documentElement.removeAttribute('data-sjc-dua'); gaya.remove();
     setTimeout(() => window.dispatchEvent(new Event('resize')), 50);

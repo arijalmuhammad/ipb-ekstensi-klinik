@@ -1,5 +1,12 @@
 # Catatan perubahan CCare Klinik
 
+## v3.17.0 - 2026-12-15
+- **CPPT dokter tampil baru** sesuai desain yang disetujui: banner pasien dengan alergi merah dan 8 ubin tanda vital, tab tahap berbentuk tombol, kartu S·O, A, dan P di kiri, serta resep, surat & lab, dan kartu Tindak lanjut di kanan. Huruf Inter, jarak kelipatan 4 px, dan rapi di HP.
+- **Resep obat dan alat kesehatan** tampil sebagai kartu per item, dengan Total harga obat di bawahnya.
+- **Pengobatan terisi otomatis dari resep** dalam versi singkat, misalnya "Paracetamol 500 3×1", selama belum diketik sendiri.
+- **Diagnosa cepat per kategori**: tombol hanya menampilkan kode, lebarnya sama, dan nama penyakit muncul saat tetikus diarahkan. Kategori disusun di Pengaturan → Tampilan.
+- **ICD-10 tidak lagi terisi otomatis dari anamnesa**, dan Auto Fill tidak lagi mengisi Pengobatan "Terlampir". Keduanya bisa dinyalakan lagi di Pengaturan → Auto Fill.
+
 ## v3.16.0 - 2026-12-15
 - **Laci SBAR lebih ringkas dan rapi**: identitas pasien jadi satu kartu (tombol Ubah untuk mengedit), dan tanda vital jadi lima ubin sejajar.
 - **Kotak teks setinggi isinya**, tanpa gulir kecil di dalam kotak dan tanpa ruang kosong; kotak yang sebaris selalu sama tinggi.

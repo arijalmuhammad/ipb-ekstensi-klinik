@@ -48,14 +48,16 @@
   .sjc-surat .sjc-dg{flex:1 1 260px;min-width:0;height:36px;border:1px solid #E2E8F0;border-radius:8px;padding:0 10px;font:inherit}
   .sjc-st{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;flex-basis:100%}
   .sjc-st.ok{color:#2E7D32}.sjc-st.awas{color:#B45309}.sjc-st.info{color:#586579}
-  .sjc-fav{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin:0 0 8px}
-  .sjc-fav button{display:flex;align-items:center;gap:8px;min-width:0;height:34px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#0F172A;padding:0 10px 0 6px;font-size:13px;line-height:1.2;text-align:left;cursor:pointer}
-  .sjc-fav button i{flex:none;width:20px;height:20px;display:grid;place-items:center;border-radius:6px;background:#F1F5F9;color:#586579;font-style:normal;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
-  .sjc-fav button b{flex:none;font-variant-numeric:tabular-nums}.sjc-fav button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#586579}
-  .sjc-fav button[aria-pressed=true] i{background:#2F5597;color:#fff}.sjc-fav button[aria-pressed=true] span{color:#2F5597}
-  .sjc-fav .sjc-fav-j{grid-column:1/-1}
-  .sjc-fav button:hover{border-color:#2F5597;color:#2F5597}.sjc-fav button[aria-pressed=true]{background:#E8F0FE;border-color:#2F5597;color:#2F5597}
-  .sjc-fav .sjc-fav-j{display:inline-flex;align-items:center;gap:4px;color:#586579;font-size:12px;font-weight:600}
+  .sjc-fav{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;padding:12px;border:1px solid #dce5f2;border-radius:12px;background:#f6f9fe}
+  .sjc-fav .kat{display:grid;grid-template-columns:160px minmax(0,1fr);gap:12px;align-items:start}
+  .sjc-fav .katn{display:flex;align-items:center;gap:8px;min-height:32px;font-size:13px;font-weight:600;color:#142033}
+  .sjc-fav .katn i{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:999px;background:#e6f0ff;color:#1d6fe8;font-style:normal;font-size:12px;font-weight:700}
+  .sjc-fav .kodes{display:grid;grid-template-columns:repeat(auto-fill,64px);gap:8px;min-width:0}
+  .sjc-fav button{width:64px;height:32px;padding:0;border:1px solid #c3d2e8;border-radius:999px;background:#fff;color:#142033;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;cursor:pointer}
+  .sjc-fav button:hover{border-color:#1d6fe8;color:#1d6fe8}.sjc-fav button[aria-pressed=true]{background:#e6f0ff;border-color:#1d6fe8;color:#1d6fe8}
+  .sjc-fav button:focus-visible{outline:2px solid #1d6fe8;outline-offset:2px}
+  .sjc-fav .sjc-fav-j{display:inline-flex;align-items:center;gap:4px;color:#5a6b85;font-size:12px;font-weight:600}
+  @media (max-width:680px){.sjc-fav .kat{grid-template-columns:1fr;gap:8px}}
   .sjc-kunci{display:inline-block;margin-left:8px;padding:1px 6px;border:1px solid #E2E8F0;border-radius:6px;color:#586579;font:600 11px/1.4 inherit;vertical-align:middle}`;
 
   function setNilai(el, v) {
@@ -191,16 +193,20 @@
     const s = kp(); if (!s) return;
     const trDg = s.closest('tr'), sel = trDg ? [...trDg.cells].find(c => c.contains(s)) : s.parentElement;
     if (!sel || sel.querySelector('.sjc-fav')) return;
-    const { icdFavorit = {}, icdPilihan = [] } = await chrome.storage.local.get(['icdFavorit', 'icdPilihan']);
-    /* daftar 1–12 yang Anda atur sendiri (Pengaturan → Tampilan) didahulukan; bila belum diatur → 12 tersering */
+    const { icdFavorit = {}, icdPilihan = [], icdKategori = [] } = await chrome.storage.local.get(['icdFavorit', 'icdPilihan', 'icdKategori']);
+    /* kategori yang Anda susun (Pengaturan → Tampilan) didahulukan; bila kosong → daftar 1–12 sendiri, lalu 12 tersering */
+    const kat = icdKategori.filter(k => k && (k.kode || []).length);
     const top = icdPilihan.filter(x => x && x.kode).length
       ? icdPilihan.filter(x => x && x.kode).slice(0, 12).map(x => [x.kode, { teks: x.teks || x.kode }])
       : Object.entries(icdFavorit).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t).slice(0, 12);
-    top.forEach(([k, x]) => { if (!icdFavorit[k]) icdFavorit[k] = x; });
-    const w = document.createElement('div'); w.className = 'sjc-fav'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'ICD-10 yang sering dipakai');
-    if (!top.length) { w.innerHTML = `<span class="sjc-fav-j">${IK.bintang}ICD-10 favorit muncul setelah beberapa CPPT disimpan</span>`; sel.prepend(w); return; }
+    const grup = kat.length ? kat.map(k => ({ nama: k.nama, isi: k.kode.map(x => [x.kode, { teks: x.teks || x.kode }]) })) : top.length ? [{ nama: 'Sering dipakai', isi: top }] : [];
+    grup.forEach(g => g.isi.forEach(([k, x]) => { if (!icdFavorit[k] || kat.length) icdFavorit[k] = Object.assign({}, icdFavorit[k], x); }));
+    const w = document.createElement('div'); w.className = 'sjc-fav'; w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Diagnosa cepat ICD-10');
+    if (!grup.length) { w.innerHTML = `<span class="sjc-fav-j">${IK.bintang}Diagnosa cepat muncul setelah beberapa CPPT disimpan, atau susun kategorinya di Pengaturan</span>`; sel.prepend(w); return; }
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    w.innerHTML = top.map(([kode, x], i) => `<button type="button" data-k="${esc(kode)}" title="${esc(x.teks)}"><i>${i + 1}</i><b>${esc(kode)}</b><span>${esc(x.teks.replace(/^[A-Z]\d+(\.\d+)?\s*\/\s*/, ''))}</span></button>`).join('');
+    const titik = k => /^[A-Z]\d{3,}$/.test(k) ? k.slice(0, 3) + '.' + k.slice(3) : k;      // R509 → R50.9 (tampilan saja)
+    w.innerHTML = `<span class="sjc-fav-j">Diagnosa cepat · arahkan tetikus untuk melihat nama</span>` + grup.map((g, i) => `<div class="kat"><span class="katn"><i>${i + 1}</i>${esc(g.nama)}</span><div class="kodes">${
+      g.isi.map(([kode, x]) => { const nm = x.teks.replace(/^[A-Z]\d+(\.\d+)?\s*\/\s*/, ''); return `<button type="button" data-k="${esc(kode)}" title="${esc(titik(kode) + ' — ' + nm)}" aria-label="${esc(titik(kode) + ' ' + nm)}">${esc(titik(kode))}</button>`; }).join('')}</div></div>`).join('');
     sel.prepend(w);
     const tanda = () => { const ada = new Set(icdTerpilih().map(x => x.kode)); w.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(ada.has(b.dataset.k)))); };
     w.addEventListener('click', e => {

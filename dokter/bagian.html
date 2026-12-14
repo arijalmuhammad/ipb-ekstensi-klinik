@@ -86,7 +86,7 @@
         <label class="sk"><input type="checkbox" role="switch" id="balonAnamnesa" checked><span class="st"></span></label></div>
       <div class="baris"><div class="t"><b>Daftar pasien ringkas</b><span>Urut Menunggu Dokter → Obat → Perawat, tanpa kolom tanggal, status pendek.</span></div>
         <label class="sk"><input type="checkbox" role="switch" id="icTanggal" checked><span class="st"></span></label></div>
-      <div class="baris"><div class="t"><b>CPPT dua kolom</b><span>Kepala pasien lengket (alergi merah), strip TTV, kiri anamnesa–diagnosa, kanan resep &amp; tindak lanjut, bilah Simpan selalu terlihat.</span></div>
+      <div class="baris"><div class="t"><b>CPPT dua kolom</b><span>Banner pasien (alergi merah) dengan 8 ubin TTV, kiri kartu S·O / A / P, kanan resep &amp; alkes, surat &amp; lab, kartu Tindak lanjut; Pengobatan otomatis dari resep; bilah Simpan selalu terlihat.</span></div>
         <label class="sk"><input type="checkbox" role="switch" id="icDua" checked><span class="st"></span></label></div>
       <div class="baris"><div class="t"><b>CPPT ringkas</b><span>Kolom label lebih sempit, kotak teks setinggi isinya; Upload Resep, Foto EKG, Dokumen Penunjang disembunyikan.</span></div>
         <label class="sk"><input type="checkbox" role="switch" id="icCppt" checked><span class="st"></span></label></div>
@@ -97,6 +97,11 @@
       <div class="icd-atur">
         <ol id="icdDaftar" aria-label="Urutan ICD-10 favorit"></ol>
         <div class="icd-aksi"><span id="icdKet" role="status" aria-live="polite"></span><button type="button" class="kedua" id="icdIsiSering">Isi dari 12 tersering</button><button type="button" class="kedua" id="icdKosong">Kosongkan 1–12</button></div>
+      </div>
+      <div class="baris"><div class="t"><b>Kategori diagnosa cepat</b><span>Satu baris satu kategori: nama, titik dua, lalu kode dipisah koma. Contoh: <code>Penyakit kronis: E11.9, I10</code>. Bila diisi, CPPT menampilkan kategori ini (bernomor 1, 2, 3, …) menggantikan daftar 1–12. Nama penyakit muncul saat tetikus diarahkan ke kode.</span></div></div>
+      <div class="icd-atur">
+        <textarea id="icdKategoriTeks" rows="5" aria-label="Kategori diagnosa cepat" placeholder="Penyakit kronis: E11.9, I10&#10;Saluran napas: J00, J02.9, J06.9&#10;Gejala umum: R50.9, R51" style="width:100%;min-height:120px;padding:8px 12px;border:1px solid var(--garis);border-radius:8px;font:inherit;resize:vertical"></textarea>
+        <div class="icd-aksi"><span id="icdKatKet" role="status" aria-live="polite"></span><button type="button" class="kedua" id="icdKatSimpan">Simpan kategori</button></div>
       </div>
       <div class="baris"><div class="t"><b>Memori resep</b><span>Obat yang sering Anda resepkan tampil sekali klik di atas Resep; jumlah, dosis, satuan, waktu makan, dan keterangan terakhir per obat diisi otomatis. <span id="jumlahResep"></span></span></div>
         <div class="baris-aksi"><button type="button" class="kedua" id="hapusResep">Kosongkan</button><label class="sk"><input type="checkbox" role="switch" id="icResep" checked><span class="st"></span></label></div></div>
