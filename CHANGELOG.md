@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.18.0 - 2026-12-15
+- **Kolom Aksi Dokter sama dengan Perawat**: tombol Rekap Tindakan kini juga ada di daftar pasien Dokter. Tombol centang "sudah dihitung" tetap hanya untuk Perawat.
+- **Centang Perawat terlihat di semua komputer Perawat**: disimpan di server cetak Unit Kesehatan, diperbarui tiap 30 detik. Centang lama di komputer ini ikut dikirim sekali.
+- **Semua ikon Aksi sama besar (24 px) dan sejajar**, termasuk tombol Ubah, Batal, dan Rekap Rekam Medis milik C-CARE.
+- **Menu Cetak surat lebih ringkas**: klik Surat sakit, Surat berobat, atau Surat sehat langsung mencetak. Printer mengikuti Tujuan bawaan di Pengaturan → Printer (tautan Ubah di bawah menu).
+
 ## v3.16.0 - 2026-12-15
 - **Laci SBAR lebih ringkas dan rapi**: identitas pasien jadi satu kartu (tombol Ubah untuk mengedit), dan tanda vital jadi lima ubin sejajar.
 - **Kotak teks setinggi isinya**, tanpa gulir kecil di dalam kotak dan tanpa ruang kosong; kotak yang sebaris selalu sama tinggi.
