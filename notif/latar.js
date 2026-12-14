@@ -119,7 +119,8 @@ async function runPoll() {
   }
 
   await chrome.storage.local.set({ notifSeen: seen, notifBase: base });
-  await setStatus({ ts: Date.now(), waiting, error });
+  const b = announce[announce.length - 1];   // pasien baru terakhir untuk maskot Ting di halaman
+  await setStatus({ ts: Date.now(), waiting, error, baru: b ? { nama: titleCase(b.name), ruang: b.room.key, n: announce.length } : null });
   if (announce.length && peran === 'perawat') enqueueSpeech(() => doAnnounce(cfg, announce));
 }
 

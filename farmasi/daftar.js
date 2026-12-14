@@ -107,6 +107,12 @@
     const n = daftarMenunggu.length;
     if (ui) { ui.n.textContent = n; ui.n.classList.toggle('nol', n === 0); if (!ui.lembar.hidden) gambarLembar(); }
     if (tglTampil() === hariIni() && n !== perbaruiAngka.lalu) { perbaruiAngka.lalu = n; chrome.runtime.sendMessage({ jenis: 'lencana', n }).catch(() => {}); }
+    // maskot Ting (ui/dok.js): pasien yang belum ada di putaran sebelumnya = baru
+    const id = new Set(daftarMenunggu.map((b) => b.id)), lalu = perbaruiAngka.id;
+    const baru = lalu ? daftarMenunggu.filter((b) => !lalu.has(b.id)) : [];
+    perbaruiAngka.id = id;
+    if (baru.length) ccpDok.tampil({ ruang: 'farmasi', keadaan: 'baru', jumlah: n, judul: baru.length > 1 ? baru.length + ' pasien baru!' : 'Pasien baru!', isi: baru[0].nama + ' · Farmasi' });
+    else ccpDok.tampil({ ruang: 'farmasi', keadaan: n ? 'siaga' : 'tidur', jumlah: n, judul: n ? n + ' menunggu obat' : 'Belum ada pasien', isi: 'Farmasi' });
   }
 
   // ---------- riwayat hari ini: siapa pernah Menunggu Obat & kapan selesai (diamati ekstensi) ----------

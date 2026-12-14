@@ -21,7 +21,7 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
     ],
     farmasi: [
       { id: 'f-dt', matches: PO, js: ['farmasi/halaman-dt.js'], world: 'MAIN', runAt: 'document_idle' },
-      { id: 'f-daftar', matches: PO, js: ['farmasi/umum.js', 'farmasi/waktu-tunggu.js', 'farmasi/daftar.js'], css: ['farmasi/panel.css'], runAt: 'document_idle' },
+      { id: 'f-daftar', matches: PO, js: ['ui/dok.js', 'farmasi/umum.js', 'farmasi/waktu-tunggu.js', 'farmasi/daftar.js'], css: ['farmasi/panel.css'], runAt: 'document_idle' },
       { id: 'f-ubah-main', matches: POU, js: ['farmasi/ubah-main.js'], world: 'MAIN', runAt: 'document_idle' },
       { id: 'f-ubah', matches: POU, js: ['farmasi/umum.js', 'farmasi/ubah.js'], css: ['farmasi/panel.css'], runAt: 'document_idle' },
       { id: 'f-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }   // v3.7.6: Data Pasien sama dengan Perawat
@@ -49,7 +49,7 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'd-notif', matches: [CC + '/*'], js: ['ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.10.3: jumlah menunggu (tanpa bunyi; bunyi Dokter = Siap dipanggil)
       { id: 'd-sbar', matches: [CC + '/*'], js: ['sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
-    atlm: [{ id: 'a-orderan', matches: [CC + '/Laboratorium', CC + '/Laboratorium/', CC + '/Laboratorium?*', CC + '/Laboratorium/Index*'], js: ['lab/orderan.js'], runAt: 'document_idle' }],   // v3.11.0: ATLM pantau orderan lab
+    atlm: [{ id: 'a-orderan', matches: [CC + '/Laboratorium', CC + '/Laboratorium/', CC + '/Laboratorium?*', CC + '/Laboratorium/Index*'], js: ['ui/dok.js', 'lab/orderan.js'], runAt: 'document_idle' }],   // v3.11.0: ATLM pantau orderan lab; v3.12.0: maskot Ting
     fo: [{ id: 'o-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }]   // v3.7.6: Data Pasien sama dengan Perawat
   };   // v3.3.0: profesi Prolanis dilepas; PC yang dulu memilih Prolanis diminta memilih profesi lagi
   const SEMUA = [{ id: 'ttd', matches: [CC + '/*'], css: ['ttd/kirim.css'], js: ['ttd/kirim.js'], runAt: 'document_idle' },
