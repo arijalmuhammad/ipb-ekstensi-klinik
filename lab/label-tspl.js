@@ -13,13 +13,13 @@ function jkSingkat(s) {
 }
 // g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa, rm } (tanggal sudah dd/mm/yyyy)
 function gambarLabel(g, d) {
-  const M = 12, AKHIR = LABEL_W - M, LEBAR = AKHIR - M;
+  const M = 20, AKHIR = LABEL_W - M, LEBAR = AKHIR - M;   // 20 titik (2,5 mm) dari tepi: uji PC Lab memotong tepi kanan & atas label
   g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.textBaseline = 'alphabetic';
   // kepala: pita hitam, tulisan putih
-  g.fillStyle = '#000'; g.beginPath(); g.roundRect(M, 8, LEBAR, 36, 8); g.fill();
+  g.fillStyle = '#000'; g.beginPath(); g.roundRect(M, 12, LEBAR, 32, 8); g.fill();
   g.fillStyle = '#fff'; g.font = 'bold 20px Arial';
-  g.textAlign = 'left'; g.fillText('KLINIK IPB DRAMAGA', M + 12, 33);
-  g.textAlign = 'right'; g.fillText(d.periksa, AKHIR - 12, 33);
+  g.textAlign = 'left'; g.fillText('KLINIK IPB DRAMAGA', M + 12, 35);
+  g.textAlign = 'right'; g.fillText(d.periksa, AKHIR - 12, 35);
   // nama: 1 baris 48 → 32 px, 2 baris 32 → 24 px, 3 baris 26 → 20 px (dipatah di spasi); elipsis hanya bila 3 baris 20 px pun tidak muat
   g.fillStyle = '#000'; g.textAlign = 'left';
   const kata = String(d.nama || '').trim().replace(/\s+/g, ' ').toUpperCase().split(' ');
