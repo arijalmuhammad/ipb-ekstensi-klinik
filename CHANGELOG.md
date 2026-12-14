@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.15.0 - 2026-12-14
+- **Maskot kanan bawah kini interaktif**: matanya mengikuti kursor, badannya condong saat kursor mendekat, dan mulutnya terbuka saat disorot.
+- **Klik maskot** membuatnya menekuk lalu melompat kecil sambil mengucapkan satu kalimat penyemangat, lengkap dengan bunyi pendek dan suara Bahasa Indonesia. Daftar pasien atau antrean tetap terbuka seperti biasa.
+- Klik maskot Perawat di halaman ruangannya sendiri tidak lagi memuat ulang halaman.
+- Maskot tertidur setelah 8 detik tanpa gerak kursor bila tidak ada antrean, dan bangun saat kursor bergerak atau ada pasien baru.
+
 ## v3.14.2 - 2026-12-14
 - **Isian otomatis SBAR kini diambil tepat dari Detail Rekam Medis**, tidak lagi menebak dari label halaman, sehingga data tidak tertukar.
 - **Situation** memuat Data Subyektif lengkap dan Anamnesa Dokter; **Diagnosa** memuat kode ICD beserta namanya.
