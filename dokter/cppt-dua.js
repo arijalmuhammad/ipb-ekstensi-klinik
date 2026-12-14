@@ -71,7 +71,8 @@
   html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]){display:flex;flex-wrap:wrap;gap:8px;border:0}
   html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li{float:none;margin:0}
   html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a{display:flex;align-items:center;height:40px;margin:0;padding:0 16px;border:1px solid var(--d-g)!important;border-radius:12px;background:var(--d-sub);color:var(--d-tm);font:600 13px var(--d-f);text-transform:none}
-  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a strong{font-weight:600;text-transform:capitalize}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a strong{display:inline-block;font-weight:600;text-transform:lowercase}
+  html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a strong::first-letter{text-transform:uppercase}
   html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a:hover{border-color:var(--d-p)!important;color:var(--d-p)}
   html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li > a.active,html[data-sjc-dua] .nav-tabs:has(a[href="#Pemeriksaan_tab"]) > li.active > a{background:var(--d-p);border-color:var(--d-p)!important;color:#fff}
   html[data-sjc-dua] .sjc-draf-info{gap:12px;margin:0 0 16px;padding:12px 16px;background:var(--d-wrn);border-color:#f6d594;border-radius:12px;font:13px/1.5 var(--d-f);color:var(--d-t)}
@@ -96,6 +97,9 @@
   .sjc-dua-kiri table.table-bordered > tbody > tr.sjc-setengah{grid-column:span 3}.sjc-dua-kiri table.table-bordered > tbody > tr.sjc-sepertiga{grid-column:span 2}
   .sjc-dua-kiri table.table-bordered > tbody > tr > td,.sjc-dua-kiri table.table-bordered > tbody > tr > th{display:block;width:auto!important;border:0!important;padding:0!important;background:none!important}
   .sjc-dua-kiri table.table-bordered > tbody > tr > td.text-bold{font-size:13px;font-weight:600;color:var(--d-t)}
+  .sjc-dua-kiri table.table-bordered > tbody > tr:has(#IsCito){flex-direction:row;align-items:center;gap:8px}
+  .sjc-dua .media-right{display:none}
+  .sjc-blok[data-b=lain] .btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;font:600 13px var(--d-f)}
   .sjc-dua-kiri table.table-bordered > thead,.sjc-dua-kiri table.table-bordered > tbody > tr:has(> th){display:none}   /* judul "ISIAN DOKTER" saja; baris isian tidak pernah disembunyikan */
   /* kanan: resep obat & alkes jadi kartu per item */
   .sjc-dua-kanan table.table-bordered:has(#GrupResep),.sjc-dua-kanan table.table-bordered:has(#GrupResepAlkes){display:block;border:0;margin:0}
@@ -115,7 +119,7 @@
   .sjc-dua-kanan table.no-border > tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
   .sjc-dua-kanan table.no-border > tbody > tr{display:flex;align-items:center;gap:8px;min-width:0;grid-column:1/-1;order:9}
   .sjc-dua-kanan table.no-border > tbody > tr > td{padding:0!important;border:0!important;width:auto!important}
-  .sjc-dua-kanan table.no-border > tbody > tr > td:first-child{flex:none;width:72px!important;font-size:12px;font-weight:600;color:var(--d-tm);white-space:nowrap}
+  .sjc-dua-kanan table.no-border > tbody > tr > td:first-child{flex:none;width:72px!important;font-size:12px;font-weight:600;line-height:1.3;color:var(--d-tm)}
   .sjc-dua-kanan table.no-border > tbody > tr > td:first-child p{margin:0}.sjc-dua-kanan table.no-border .media-right{display:none}
   .sjc-dua-kanan table.no-border > tbody > tr > td:not(:first-child){flex:1;min-width:0}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:nth-child(1){order:1}.sjc-dua-kanan #GrupResep table.no-border > tbody > tr:nth-child(2){order:2}
