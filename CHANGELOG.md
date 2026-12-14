@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.14.0 - 2026-12-14
+- **Maskot kanan bawah kini tujuh hewan medis**: kucing (Perawat), burung hantu toska (Dokter Umum), berang-berang (Dokter Gigi), kelinci (Nutrisionis), domba (Bidan), penguin (Analis Lab), dan tupai (Apoteker). Gayanya datar tanpa garis tepi, seluruh badan, bermata besar.
+- Maskot berukuran 48 px saat diam dan membesar ke 64 px sambil memantul saat menyampaikan pasien atau info baru.
+
 ## v3.13.0 - 2026-12-14
 - **Tujuh maskot profesi menggantikan semua balon kanan bawah**: Perawat, Dokter Umum, Dokter Gigi, Nutrisionis, Bidan, Analis, dan Apoteker. Tokoh berganti sesuai ruangan: Poli Umum dan Kunjungan Sehat memakai Dokter Umum (bagi Perawat: tokoh Perawat), Ruang Tindakan memakai Perawat, Poli Gigi memakai Dokter Gigi, Gizi dan Prolanis memakai Nutrisionis, KIA memakai Bidan, Laboratorium memakai Analis, dan Farmasi memakai Apoteker.
 - **Maskot "bicara" saat ada pasien atau info baru**: mulutnya bergerak, tangan mengayun, dan gelembung 2 baris menyebut nama pasien dan ruangan. Saat diam, maskot bernapas pelan dan berkedip. Pesan singkat kanan bawah (etiket lab, surat, rekap UGD, Auto Fill formulir) kini juga diucapkan maskot.
