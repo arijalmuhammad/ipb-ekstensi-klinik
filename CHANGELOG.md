@@ -3,6 +3,7 @@
 ## v3.10.0 - 2026-12-14
 - **Cetak Etiket lab langsung keluar di printer label** (Blueprint BP-TD110, 50 × 25 mm): tombol Cetak Etiket di C-CARE Laboratorium tidak lagi membuka PDF, tetapi mengirim label ke printer tanpa lewat driver, jadi ukuran kertas tidak perlu diatur. Isi label: KLINIK IPB DRAMAGA dan tanggal periksa, nama tebal (dua baris bila panjang), tanggal lahir, No. RM, dan L/P.
 - Sekali di PC yang dicolok printer label: klik 2× **cetak/PASANG-LABEL.bat** di folder ekstensi (tanpa izin administrator). Satu label uji tercetak untuk memeriksa posisi.
+- Printer PC Lab punya pita ±5 mm di tengah yang tidak tercetak: selama belum diperbaiki, label memakai dua panel (nama di kiri, data di kanan) sehingga tidak ada huruf yang hilang.
 - Bila printer mati, kabel lepas, atau agen belum dipasang, muncul pesan merah dan PDF label lama dari C-CARE terbuka seperti biasa.
 
 ## v3.9.0 - 2026-12-14

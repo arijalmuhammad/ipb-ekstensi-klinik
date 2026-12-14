@@ -1,6 +1,7 @@
 /* Label lab 50 × 25 mm (Blueprint BP-TD110, TSPL, 203 dpi = 400 × 200 titik): gambar canvas → perintah TSPL BITMAP.
  * Dipakai lab/etiket.js dan uji rilis/uji-label-tspl.js. Tanpa font printer: hasil sama di semua PC. */
 const LABEL_W = 400, LABEL_H = 200;
+const LABEL_MATI = [168, 212];   // titik x yang tidak tercetak di kepala printer PC Lab (uji 2026-12-14). Kepala diganti/bersih → null
 const LABEL_HITAM_BIT0 = true;   // TSPL umumnya: bit 0 = titik hitam. Bila label uji PASANG-LABEL.bat tidak menampilkan kotak hitam, ganti ke false.
 
 function tglId(s) {   // '1958-12-28T00:00:00' atau '1958-12-28' → '28/12/1958'
@@ -11,21 +12,14 @@ function jkSingkat(s) {
   const t = String(s || '').trim().toLowerCase();
   return t.startsWith('l') ? 'L' : t.startsWith('p') ? 'P' : '';
 }
-// g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa, rm } (tanggal sudah dd/mm/yyyy)
-function gambarLabel(g, d) {
-  const M = 20, AKHIR = LABEL_W - M, LEBAR = AKHIR - M;   // 20 titik (2,5 mm) dari tepi: uji PC Lab memotong tepi kanan & atas label
-  g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.textBaseline = 'alphabetic';
-  // kepala: pita hitam, tulisan putih
-  g.fillStyle = '#000'; g.beginPath(); g.roundRect(M, 12, LEBAR, 32, 8); g.fill();
-  g.fillStyle = '#fff'; g.font = 'bold 20px Arial';
-  g.textAlign = 'left'; g.fillText('KLINIK IPB DRAMAGA', M + 12, 35);
-  g.textAlign = 'right'; g.fillText(d.periksa, AKHIR - 12, 35);
-  // nama: 1 baris 48 → 32 px, 2 baris 32 → 24 px, 3 baris 26 → 20 px (dipatah di spasi); elipsis hanya bila 3 baris 20 px pun tidak muat
+// nama dipatah di spasi ke n baris (rencana [[n, px besar, px kecil], ...], dicoba berurutan), rata tengah di area x..x+lebar, atas..atas+tinggi
+// elipsis hanya bila rencana terakhir pun tidak muat
+function tulisNama(g, nama, x, lebar, atas, tinggi, rencana) {
   g.fillStyle = '#000'; g.textAlign = 'left';
-  const kata = String(d.nama || '').trim().replace(/\s+/g, ' ').toUpperCase().split(' ');
-  const muat = (t) => g.measureText(t).width <= LEBAR;
+  const kata = String(nama || '').trim().replace(/\s+/g, ' ').toUpperCase().split(' ');
+  const muat = (t) => g.measureText(t).width <= lebar;
   const potong = (t) => { if (muat(t)) return t; while (t.length > 1 && !muat(t + '…')) t = t.slice(0, -1); return t.trimEnd() + '…'; };
-  const patah = (n) => {   // bagi kata ke n baris secara rakus; sisa masuk baris terakhir
+  const patah = (n) => {   // rakus; sisa masuk baris terakhir
     const b = []; let i = 0;
     for (let k = 0; k < n && i < kata.length; k++) {
       let j = i + 1;
@@ -35,10 +29,46 @@ function gambarLabel(g, d) {
     return b;
   };
   let px, baris;
-  cari: for (const [n, besar, kecil] of [[1, 48, 32], [2, 32, 24], [3, 26, 20]])
+  cari: for (const [n, besar, kecil] of rencana)
     for (px = besar; px >= kecil; px -= 2) { g.font = 'bold ' + px + 'px Arial'; baris = patah(n); if (baris.every(muat)) break cari; }
-  const tinggi = Math.round(px * 1.15), atas = 48 + (88 - baris.length * tinggi) / 2;   // area nama y 48–136, rata tengah
-  baris.forEach((t, k) => g.fillText(potong(t), M, atas + k * tinggi + Math.round(px * 0.85)));
+  const t = Math.round(px * 1.15), y0 = atas + (tinggi - baris.length * t) / 2;
+  baris.forEach((b, k) => g.fillText(potong(b), x, y0 + k * t + Math.round(px * 0.85)));
+}
+// Printer dengan area mati di tengah (LABEL_MATI): dua panel di kiri dan kanan area itu, tidak ada huruf yang jatuh di sana.
+function gambarDuaPanel(g, d) {
+  const KI = 16, KI_AKHIR = LABEL_MATI[0] - 4, KA = LABEL_MATI[1] + 4, KA_AKHIR = LABEL_W - 20;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.textBaseline = 'alphabetic';
+  tulisNama(g, d.nama, KI, KI_AKHIR - KI, 12, 180, [[1, 40, 28], [2, 32, 20], [3, 24, 18], [4, 20, 16], [5, 16, 14]]);
+  const L = KA_AKHIR - KA;
+  g.fillStyle = '#000'; g.beginPath(); g.roundRect(KA, 12, L, 28, 8); g.fill();
+  g.fillStyle = '#fff'; g.textAlign = 'center';
+  for (let px = 16; px >= 11; px--) { g.font = 'bold ' + px + 'px Arial'; if (g.measureText('KLINIK IPB DRAMAGA').width <= L - 12) break; }
+  g.fillText('KLINIK IPB DRAMAGA', KA + L / 2, 32);
+  g.fillStyle = '#000'; g.textAlign = 'left';
+  const baris = (y, label, nilai) => {
+    g.font = '13px Arial'; g.fillText(label, KA, y);
+    const x = KA + 48; let px = 22;
+    do { g.font = 'bold ' + px + 'px Arial'; } while (g.measureText(nilai).width > KA_AKHIR - x && --px > 14);
+    g.fillText(nilai, x, y);
+  };
+  baris(72, 'Periksa', d.periksa);
+  if (d.rm) baris(108, 'RM', d.rm);
+  baris(144, 'Lahir', d.lahir);
+  g.beginPath(); g.roundRect(KA_AKHIR - 40, 152, 40, 40, 8); g.fill();
+  g.font = '13px Arial'; g.fillText('Jenis kelamin', KA, 180);
+  g.fillStyle = '#fff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', KA_AKHIR - 20, 183);
+}
+// g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa, rm } (tanggal sudah dd/mm/yyyy)
+function gambarLabel(g, d) {
+  if (LABEL_MATI) return gambarDuaPanel(g, d);
+  const M = 20, AKHIR = LABEL_W - M, LEBAR = AKHIR - M;   // 20 titik (2,5 mm) dari tepi: uji PC Lab memotong tepi kanan & atas label
+  g.fillStyle = '#fff'; g.fillRect(0, 0, LABEL_W, LABEL_H); g.textBaseline = 'alphabetic';
+  // kepala: pita hitam, tulisan putih
+  g.fillStyle = '#000'; g.beginPath(); g.roundRect(M, 12, LEBAR, 32, 8); g.fill();
+  g.fillStyle = '#fff'; g.font = 'bold 20px Arial';
+  g.textAlign = 'left'; g.fillText('KLINIK IPB DRAMAGA', M + 12, 35);
+  g.textAlign = 'right'; g.fillText(d.periksa, AKHIR - 12, 35);
+  tulisNama(g, d.nama, M, LEBAR, 48, 88, [[1, 48, 32], [2, 32, 24], [3, 26, 20]]);
   // garis pemisah, lalu baris bawah: RM tebal | Lahir, dan L/P di kotak hitam kanan
   g.fillRect(M, 140, LEBAR - 56, 2);
   const isi = [d.rm && ['RM', d.rm], ['Lahir', d.lahir]].filter(Boolean), RUANG = LEBAR - 56;
