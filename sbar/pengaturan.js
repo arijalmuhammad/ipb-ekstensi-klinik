@@ -6,7 +6,7 @@
   tab.querySelector(':scope > .kosong-tab')?.remove();
   tab.insertAdjacentHTML('beforeend', `
     <div class="kartu" id="kartuSbar">
-      <div class="kk"><h2>Operan SBAR</h2><p>Tombol <b>SBAR</b> di kapsul kanan bawah C-CARE menyusun operan Situation, Background, Assessment, Recommendation lalu mengirimnya ke Google Sheet lewat Apps Script.</p></div>
+      <div class="kk"><h2>Operan SBAR</h2><p>Tab <b>SBAR</b> di tepi kanan halaman C-CARE menyusun operan Situation, Background, Assessment, Recommendation lalu mengirimnya ke Google Sheet lewat Apps Script.</p></div>
       <div class="baris"><div class="t g2">
         <div class="fld"><label for="sbarUrl">URL web app Apps Script</label><input type="url" id="sbarUrl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
           <small class="ket">Apps Script: Deploy → Manage deployments → salin URL berakhiran /exec. Tersimpan di akun Chrome ini.</small></div>
