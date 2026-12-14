@@ -5,6 +5,7 @@
   let sibuk = false, kotak = null;
 
   function kabar(teks, galat) {
+    if (globalThis.ccpDok) return ccpDok.ucap(teks, 'lab', galat ? 12000 : 4000);   // v3.13.0: diucapkan maskot
     if (!kotak) {
       kotak = document.createElement('div'); kotak.setAttribute('role', 'status'); kotak.setAttribute('aria-live', 'polite');
       kotak.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:2147483646;max-width:360px;padding:12px 16px;border-radius:8px;color:#fff;font:14px/20px system-ui,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.2)';

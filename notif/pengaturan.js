@@ -15,7 +15,7 @@
       #kartuNotif input[aria-invalid=true]{border-color:var(--merah)}
     </style>
     <div class="kartu" id="kartuNotif">
-      <div class="kk"><h2>Notif Poli</h2><p>Nada dan nama pasien disebut saat ada pasien baru <b>Menunggu Pemeriksaan</b> di ruangan yang dipilih. Status dan jumlah menunggu tampil pada maskot Sapa di kanan bawah C-CARE.</p></div>
+      <div class="kk"><h2>Notif Poli</h2><p>Nada dan nama pasien disebut saat ada pasien baru <b>Menunggu Pemeriksaan</b> di ruangan yang dipilih. Status dan jumlah menunggu tampil pada maskot di kanan bawah C-CARE.</p></div>
       <div class="baris utama"><div class="t"><b>Notif Poli aktif</b><span id="notifStatus">Memeriksa…</span></div>${sk('notifMaster')}</div>
       <div id="notifRuang"></div>
       <div class="baris"><div class="t"><b>ID ruangan</b><span>Angka dari alamat /Poli/Index/ID (boleh tempel alamat lengkap). Deteksi mengisi otomatis dari menu C-CARE yang sudah login.</span></div>
@@ -114,9 +114,9 @@
     status();
     chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.notifStatus) status(); });
     const { peran } = await chrome.storage.local.get('peran');
-    if (peran === 'dokter') {   // Dokter: hanya jumlah Menunggu Pemeriksaan Dokter di maskot Sapa; bunyi tetap dari "Siap dipanggil"
+    if (peran === 'dokter') {   // Dokter: hanya jumlah Menunggu Pemeriksaan Dokter di maskot; bunyi tetap dari "Siap dipanggil"
       ['notifStPerawat', 'notifNada', 'notifVolume', 'notifSebut', 'notifSuara', 'notifKecepatan'].forEach((id) => { $(id).closest('.baris').hidden = true; });
-      $('kartuNotif').querySelector('.kk p').textContent = 'Jumlah pasien Menunggu Pemeriksaan Dokter di ruangan yang dipilih tampil pada maskot Sapa di kanan bawah C-CARE; klik Sapa untuk daftar Siap dipanggil. Tanpa bunyi: bunyi Dokter tetap dari Siap dipanggil.';
+      $('kartuNotif').querySelector('.kk p').textContent = 'Jumlah pasien Menunggu Pemeriksaan Dokter di ruangan yang dipilih tampil pada maskot di kanan bawah C-CARE; klik maskot untuk daftar Siap dipanggil. Tanpa bunyi: bunyi Dokter tetap dari Siap dipanggil.';
     }
     if (ROOMS.some((r) => !cleanId(cfg.ids[r.key]))) deteksi(true);   // ID kosong dicari otomatis
     chrome.runtime.sendMessage({ notif: 'pollNow' }).catch(() => {});

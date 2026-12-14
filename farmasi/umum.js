@@ -105,7 +105,8 @@ const CF = (() => {
   .ib.putar .ik{animation:putar .8s linear}
   @keyframes putar{to{transform:rotate(360deg)}}
   .ok-t{color:#2E7D32}.awas-t{color:#B45309}.galat-t{color:#B91C1C}
-  .lembar{position:fixed;right:28px;bottom:62px;z-index:2147483000;width:300px;max-height:min(60vh,420px);overflow:auto;background:#fff;border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 6px 24px rgba(15,23,42,.18);color:#0F172A;font-size:13px;line-height:1.4}
+  .pil{display:none!important}   /* v3.13.0: balon kanan bawah diganti maskot Apoteker (ui/dok.js); klik maskot membuka lembar */
+  .lembar{position:fixed;right:28px;bottom:96px;z-index:2147483000;width:300px;max-height:min(60vh,420px);overflow:auto;background:#fff;border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 6px 24px rgba(15,23,42,.18);color:#0F172A;font-size:13px;line-height:1.4}
   .lembar .kp{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #EEF2F6;font-weight:700;position:sticky;top:0;background:#fff}
   .lembar .kp .ket{font-weight:400}
   .lembar .kp .ib{margin-left:auto}

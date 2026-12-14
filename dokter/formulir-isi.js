@@ -108,6 +108,7 @@
     pesan(diisi.length ? `Auto Fill: ${diisi.length} isian terisi. Periksa sebelum Simpan.` : 'Auto Fill: tidak ada yang perlu diisi.');
   }
   function pesan(t) {
+    if (globalThis.ccpDok) return ccpDok.ucap(t, '', 8000);   // v3.13.0: diucapkan maskot
     const h = document.createElement('div'); h.id = 'sjc-formulir';
     h.setAttribute('role', 'status');
     h.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9999;max-width:360px;background:#0F172A;color:#fff;border-radius:12px;padding:10px 12px 10px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(15,23,42,.25);display:flex;gap:10px;align-items:flex-start';
