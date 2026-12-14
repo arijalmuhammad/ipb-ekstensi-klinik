@@ -16,7 +16,7 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'p-sesi', matches: [CC + '/*', PC + '/*'], js: ['perawat/umum.js', 'perawat/sesi.js'], runAt: 'document_idle' },
       { id: 'p-kaji', matches: [CC + '/Poli/Ubah/*'], css: ['perawat/pengkajian.css'], js: ['perawat/umum.js', 'perawat/data-sdki.js', 'perawat/pengkajian.js'], runAt: 'document_idle' },
       { id: 'p-daftar', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js', 'perawat/rekap-ugd.js'], runAt: 'document_idle' },
-      { id: 'p-notif', matches: [CC + '/*'], js: ['ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.9.0: Notif Poli (dari ekstensi Notif + SBAR); v3.10.2: di kapsul ui/dok.js
+      { id: 'p-notif', matches: [CC + '/*'], js: ['ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.9.0: Notif Poli (dari ekstensi Notif + SBAR); v3.10.3: di kapsul ui/dok.js
       { id: 'p-sbar', matches: [CC + '/*'], js: ['ui/dok.js', 'sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
     farmasi: [
@@ -46,7 +46,7 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'd-ttd-depan', matches: [CC + '/Poli/Ubah/*', CC + '/Kia/Ubah/*'], js: ['dokter/lib-qr.js', 'dokter/ttd-depan.js'], runAt: 'document_idle' },
       { id: 'd-pcare-main', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-utama.js'], world: 'MAIN', runAt: 'document_start' },
       { id: 'd-pcare', matches: [PC + '/eclaim/*'], js: ['dokter/pcare-halaman.js'], runAt: 'document_idle' },
-      { id: 'd-notif', matches: [CC + '/*'], js: ['ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.10.2: jumlah menunggu (tanpa bunyi; bunyi Dokter = Siap dipanggil)
+      { id: 'd-notif', matches: [CC + '/*'], js: ['ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },   // v3.10.3: jumlah menunggu (tanpa bunyi; bunyi Dokter = Siap dipanggil)
       { id: 'd-sbar', matches: [CC + '/*'], js: ['ui/dok.js', 'sbar/ttv.js', 'sbar/panel.js'], runAt: 'document_idle' }   // v3.9.0: Operan SBAR
     ],
     fo: [{ id: 'o-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }]   // v3.7.6: Data Pasien sama dengan Perawat
