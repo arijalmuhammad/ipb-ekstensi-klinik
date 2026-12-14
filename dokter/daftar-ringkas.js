@@ -96,7 +96,8 @@
   .ib{position:relative;border:0;padding:0;width:26px;height:26px;color:#586579;background:none;border-radius:999px;display:grid;place-items:center}.ib:hover{background:#F1F5F9;color:#2F5597}
   .ib.putar svg{animation:putar .8s linear}@keyframes putar{to{transform:rotate(360deg)}}
   .ib.daftar-baru{color:#2F5597}.ib .lenc{position:absolute;top:-3px;right:-3px;min-width:15px;height:15px;border-radius:999px;background:#2F5597;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 3px}
-  .lembar{position:fixed;right:28px;bottom:62px;z-index:2147483000;width:340px;max-width:calc(100vw - 32px);max-height:min(60vh,420px);overflow-y:auto;overflow-x:hidden;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(15,23,42,.08);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.14);color:#0F172A;font-size:13px;line-height:1.4}
+  .pil{display:none!important}   /* v3.12.1: balon "Siap" dihapus; daftar Siap dipanggil dibuka dengan klik maskot Sapa (ui/dok.js) */
+  .lembar{position:fixed;right:28px;bottom:100px;z-index:2147483000;width:340px;max-width:calc(100vw - 32px);max-height:min(60vh,420px);overflow-y:auto;overflow-x:hidden;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(15,23,42,.08);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.14);color:#0F172A;font-size:13px;line-height:1.4}
   .kp{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid #EEF2F6;font-weight:700;position:sticky;top:0;background:#fff}.kp .ib{margin-left:auto}
   .bd{padding:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.ket{color:#586579;font-size:12px;padding:6px}
   .brs{display:flex;align-items:center;gap:2px;min-width:0}.brs .hapus{flex:none;opacity:.55}.brs:hover .hapus,.brs .hapus:focus-visible{opacity:1}.brs .hapus:hover{color:#B91C1C}
@@ -136,6 +137,7 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui) ui.lembar.hidden = true; });
       chrome.storage.local.get('balonMini', s => { if (s.balonMini && ui) ui.pil.classList.add('mini'); });
     }
+    globalThis.ccpSiapLembar = () => { buat(); ui.lembar.hidden = !ui.lembar.hidden; gambar(); };   // dipanggil saat Sapa diklik (notif/halaman.js)
     let tandaGambar = '';
     /* lama menunggu sejak pemantau melihat pasien di Menunggu Dokter; "≥" bila sudah menunggu sebelum pemantau berjalan */
     /* jam kunjungan dari C-CARE (fakta), bukan lama menunggu hasil tebakan pemantau */

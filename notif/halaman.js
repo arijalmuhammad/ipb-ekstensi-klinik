@@ -41,7 +41,7 @@
     const act = ROOMS.filter(r => cfg.enabled[r.key] && cleanId(cfg.ids[r.key]));
     const ruang = act[0] ? act[0].key : 'umum';
     const nama = act.length > 2 ? act.length + ' ruangan' : act.map(r => r.name).join(', ');
-    const buka = r => () => { location.href = '/Poli/Index/' + cleanId(cfg.ids[r.key]); };
+    const buka = r => () => { if (globalThis.ccpSiapLembar) return globalThis.ccpSiapLembar(); location.href = '/Poli/Index/' + cleanId(cfg.ids[r.key]); };   // Dokter: daftar Siap dipanggil
     const jumlah = s.waiting || 0;
     if (!cfg.master) return ccpDok.tampil({ ruang, keadaan: 'putus', judul: 'Notif dijeda', isi: 'Nyalakan di Pengaturan → Bunyi' });
     if (!act.length) return ccpDok.tampil({ ruang, keadaan: 'putus', judul: 'Pilih ruangan', isi: 'Pengaturan → Bunyi' });
