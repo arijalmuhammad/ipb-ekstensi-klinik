@@ -1,4 +1,4 @@
-/* CCare Klinik · Notif Poli di halaman C-CARE (Perawat & Dokter): status di maskot Ting kanan bawah, laporan ID ruangan
+/* CCare Klinik · Notif Poli di halaman C-CARE (Perawat & Dokter): status di maskot Sapa kanan bawah, laporan ID ruangan
  * dari menu samping, dan detak tiap 8 detik supaya latar memeriksa daftar pasien. Tidak memuat ulang halaman. */
 (() => {
   if (window.__notifPoliCCare) return;
@@ -31,7 +31,7 @@
   }
   chrome.runtime.onMessage.addListener((m, _s, send) => { if (m && m.notif === 'scan') send({ links: scan() }); });
 
-  /* ---- maskot Ting kanan bawah (ui/dok.js): tidur, siaga, pasien baru (berayun sekali), putus ---- */
+  /* ---- maskot Sapa kanan bawah (ui/dok.js): tidur, siaga, pasien baru (membesar dan bergoyang sekali), putus ---- */
   let tsBaru = null;
   async function render() {
     if (!alive()) return;

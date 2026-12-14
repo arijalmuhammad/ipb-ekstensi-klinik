@@ -107,7 +107,7 @@
     const n = daftarMenunggu.length;
     if (ui) { ui.n.textContent = n; ui.n.classList.toggle('nol', n === 0); if (!ui.lembar.hidden) gambarLembar(); }
     if (tglTampil() === hariIni() && n !== perbaruiAngka.lalu) { perbaruiAngka.lalu = n; chrome.runtime.sendMessage({ jenis: 'lencana', n }).catch(() => {}); }
-    // maskot Ting (ui/dok.js): pasien yang belum ada di putaran sebelumnya = baru
+    // maskot Sapa (ui/dok.js): pasien yang belum ada di putaran sebelumnya = baru
     const id = new Set(daftarMenunggu.map((b) => b.id)), lalu = perbaruiAngka.id;
     const baru = lalu ? daftarMenunggu.filter((b) => !lalu.has(b.id)) : [];
     perbaruiAngka.id = id;

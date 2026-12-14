@@ -1,5 +1,5 @@
 /* CCare Klinik · Notif Poli (dari ekstensi "Notif Poli C-Care" v2.3.0): konfigurasi bersama latar, halaman, dan Pengaturan.
- * Untuk profesi Perawat (nada + sebut nama) dan Dokter (hanya jumlah di kapsul; bunyi Dokter tetap dari "Siap dipanggil"). Dibungkus satu objek NOTIF_POLI supaya tidak bentrok dengan nama global modul lain. */
+ * Untuk profesi Perawat (nada + sebut nama) dan Dokter (hanya jumlah di maskot Sapa; bunyi Dokter tetap dari "Siap dipanggil"). Dibungkus satu objek NOTIF_POLI supaya tidak bentrok dengan nama global modul lain. */
 globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const ROOMS = [
     { key: 'umum',     name: 'Poli Umum',       re: /umum/ },
