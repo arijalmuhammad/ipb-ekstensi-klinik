@@ -1,6 +1,6 @@
 /* CCare Klinik · Operan SBAR (dari ekstensi "C-Care Poli: Notif + SBAR" v3.1.1, kini bagian CCare Klinik).
  * Tombol SBAR di tepi kanan halaman C-CARE (Perawat & Dokter). Data dibaca dari halaman (label → nilai) dan dari
- * tabel daftar pasien, disusun per bagian S-B-A-R untuk dicek/diedit, lalu dikirim ke Apps Script lewat sbar/latar.js.
+ * tabel daftar pasien (v3.14.2: bila id kunjungan diketahui, isian diambil tepat dari Detail Rekam Medis lewat sbar/detail.js), disusun per bagian S-B-A-R untuk dicek/diedit, lalu dikirim ke Apps Script lewat sbar/latar.js.
  * Kunci data yang dikirim (nama_px, no_rm, dx, …) sama dengan versi lama: Code.gs tidak perlu diubah. */
 
 (() => {
@@ -707,16 +707,17 @@
     m.className = 'msg' + (jenis ? ' ' + jenis : '');
   }
 
-  async function dataDefault() {
-    const d = bacaHalaman();
+  // tepat = id kunjungan diketahui: isian diambil dari Detail Rekam Medis (lengkapiDariDetail), halaman ini tidak ditebak
+  async function dataDefault(tepat) {
+    const d = tepat ? { pemberi_waktu: waktuSekarang() } : bacaHalaman();
     const { sbarDokter: pemberiNama } = await chrome.storage.sync.get({ sbarDokter: '' });   // Pengaturan → C-CARE → Operan SBAR
     if (!d.pemberi_nama && pemberiNama) d.pemberi_nama = pemberiNama;
     return { d, pemberiNama };
   }
 
   async function terapkanBaris(i) {
-    const { d, pemberiNama } = await dataDefault();
     const row = barisTabel[i];
+    const { d, pemberiNama } = await dataDefault(!!(row && row.id));
     if (row) {
       Object.keys(row.data).forEach(k => {
         if (!row.data[k]) return;
@@ -760,37 +761,78 @@
       wrap.style.display = 'none';
     }
 
-    const { d } = await dataDefault();
+    const idHalaman = barisTabel.length ? '' : idKunjunganHalaman();
+    const { d } = await dataDefault(!!idHalaman);
     isiPanel(d);
     keAtas();
     if (barisTabel.length) { pesan('Pilih pasien dari daftar di atas, atau klik barisnya di tabel C-CARE.'); return; }
-    const idHalaman = (location.pathname.match(/\/(?:Ubah|Mcu)\/(\d+)/i) || [])[1];
     await lengkapiDariDetail(d, idHalaman);
   }
 
   /* ---------------- SBAR otomatis: lengkapi dari halaman Detail pasien (hanya baca) ---------------- */
   // /RekapRekamMedis/Detail/{id} = ringkasan kunjungan yang juga dibaca modul Dokter; tidak membuka Ubah, tidak menyimpan apa pun
+  const idKunjunganHalaman = () => (location.pathname.match(/\/(?:Ubah|Mcu)\/(\d+)/i) || [])[1] || '';
+  // Isian form CPPT yang sedang dibuka (belum tentu tersimpan) menang atas Detail; id field = id form C-CARE
+  const HIDUP = [['Anamnesa Dokter', 'AmnesaDokter'], ['Tata Laksana', 'TataLaksana'], ['Sistole', 'Sistole'], ['Diastole', 'Diastole'],
+    ['Nadi', 'Nadi'], ['Suhu', 'Suhu'], ['Respirasi', 'Respirasi'], ['Saturasi O2', 'SaturasiO2']];
+  // Detail Rekam Medis -> baris [label, nilai, …] untuk sbarDetail (sbar/detail.js). Kosong bila bukan halaman Detail.
+  function petaDetail(doc, id) {
+    const baris = [];
+    let dokter = '';
+    doc.querySelectorAll('table tr').forEach(tr => {
+      const sel = Array.from(tr.cells);
+      if (!sel.length) return;
+      if (sel[0].tagName === 'TH') { if (norm(sel[0].textContent) === 'dokter' && sel[1]) dokter = rapikan(sel[1].textContent); return; }
+      baris.push(sel.map((c, i) => i === 0 && sel.length > 1 ? rapikan(c.textContent) : teksBaris(c)));
+    });
+    if (!baris.some(b => /^(data subyektif|anamnesa dokter)$/.test(norm(b[0])))) return { baris: [] };
+    if (id && id === idKunjunganHalaman()) HIDUP.forEach(([label, idField]) => {
+      const el = document.getElementById(idField);
+      const v = el && (el.value || '').trim();
+      if (v) baris.push([label, v]);
+    });
+    const resep = id && id === idKunjunganHalaman() ? ambilTerapi() : '';   // daftar obat di form; di Detail hanya tertulis "Terlampir"
+    if (resep) baris.push(['Pengobatan', resep]);
+    return { baris, dokter };
+  }
+
   let giliranDetail = 0;
   async function lengkapiDariDetail(d, id) {
     const saya = ++giliranDetail;
     if (!id) { pesan(ringkasan(d)); return; }
     pesan('Mengambil data lengkap pasien…');
     let x = null;
+    let tepat = false;
     try {
       const r = await fetch('/RekapRekamMedis/Detail/' + id, { credentials: 'include', cache: 'no-store' });
       if (r.ok && /RekapRekamMedis/i.test(r.url)) {
         dokLuar = new DOMParser().parseFromString(await r.text(), 'text/html');
-        try { x = bacaHalaman(); } finally { dokLuar = null; }
+        try {
+          const peta = petaDetail(dokLuar, id);
+          tepat = peta.baris.length > 0;
+          x = tepat ? Object.assign(sbarDetail(peta), ambilIdentitasCol()) : bacaHalaman();
+        } finally { dokLuar = null; }
       }
     } catch (e) { /* jaringan/login: tetap pakai data yang sudah terbaca */ }
     if (saya !== giliranDetail) return;   // pengguna sudah memilih pasien lain
     if (x) {
       const kini = ambilNilaiMentah();
-      FIELD_UI.forEach(f => { if (f.id !== 'pemberi_waktu' && (!kini[f.id] || kini[f.id] === '-') && x[f.id] && x[f.id] !== '-') kini[f.id] = x[f.id]; });
+      // Detail yang terbaca tepat menang atas isian sementara; bacaan tebakan (halaman lain) hanya mengisi yang kosong
+      FIELD_UI.forEach(f => {
+        if (f.id === 'pemberi_waktu' || !x[f.id]) return;
+        if (!kini[f.id] || kini[f.id] === '-' || (tepat && x[f.id] !== '-')) kini[f.id] = x[f.id];
+      });
       isiPanel(kini);
       simpanCache([kini]);
       pesan(ringkasan(kini));
-    } else pesan(ringkasan(d) + ' Data lengkap tidak terambil (login C-CARE?).');
+    } else {
+      // Detail tidak terambil: baru membaca halaman ini (tebakan label), tanpa menimpa yang sudah terisi
+      const kini = ambilNilaiMentah();
+      const h = bacaHalaman();
+      FIELD_UI.forEach(f => { if (!kini[f.id] && h[f.id]) kini[f.id] = h[f.id]; });
+      isiPanel(kini);
+      pesan(ringkasan(kini) + ' Data lengkap tidak terambil (login C-CARE?).');
+    }
   }
   function ambilNilaiMentah() { const o = {}; FIELD_UI.forEach(f => { o[f.id] = ($('f_' + f.id).value || '').trim(); }); return o; }
 
