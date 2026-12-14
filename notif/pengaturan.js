@@ -116,7 +116,7 @@
     const { peran } = await chrome.storage.local.get('peran');
     if (peran === 'dokter') {   // Dokter: hanya jumlah Menunggu Pemeriksaan Dokter di maskot Sapa; bunyi tetap dari "Siap dipanggil"
       ['notifStPerawat', 'notifNada', 'notifVolume', 'notifSebut', 'notifSuara', 'notifKecepatan'].forEach((id) => { $(id).closest('.baris').hidden = true; });
-      $('kartuNotif').querySelector('.kk p').textContent = 'Jumlah pasien Menunggu Pemeriksaan Dokter di ruangan yang dipilih tampil pada maskot Sapa di kanan bawah C-CARE, di atas balon Siap dipanggil. Tanpa bunyi: bunyi Dokter tetap dari Siap dipanggil.';
+      $('kartuNotif').querySelector('.kk p').textContent = 'Jumlah pasien Menunggu Pemeriksaan Dokter di ruangan yang dipilih tampil pada maskot Sapa di kanan bawah C-CARE; klik Sapa untuk daftar Siap dipanggil. Tanpa bunyi: bunyi Dokter tetap dari Siap dipanggil.';
     }
     if (ROOMS.some((r) => !cleanId(cfg.ids[r.key]))) deteksi(true);   // ID kosong dicari otomatis
     chrome.runtime.sendMessage({ notif: 'pollNow' }).catch(() => {});

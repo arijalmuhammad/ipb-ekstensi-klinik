@@ -2,7 +2,7 @@
  * Dokter, notif/halaman.js), Farmasi (farmasi/daftar.js), dan ATLM (lab/orderan.js) lewat ccpDok.tampil(). Keadaan:
  * tidur (0 menunggu), siaga (ada menunggu), baru (pasien baru: membesar dan bergoyang sekali), putus (abu-abu). Gelembung menyusut
  * 6 detik setelah berubah dan muncul lagi saat kursor mendekat. Halaman diberi ruang bawah agar baris tabel terakhir
- * tidak tertutup. Dokter/Farmasi: Sapa di atas balon "Siap dipanggil" / "Menunggu Obat". Tab SBAR tetap di tepi kanan (sbar/panel.js). v3.12.0 */
+ * tidak tertutup. Farmasi: Sapa di atas balon "Menunggu Obat". Dokter: klik Sapa membuka daftar Siap dipanggil (v3.12.1). Tab SBAR tetap di tepi kanan (sbar/panel.js). v3.12.0 */
 globalThis.ccpDok = globalThis.ccpDok || (() => {
   // warna dan ikon kecil per ruangan (ikon: garis dalam kotak 12 x 12)
   const RUANG = {
@@ -103,7 +103,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     if (o.keadaan === 'baru') tampil.reda = setTimeout(() => { dok.classList.replace('baru', 'siaga'); }, 8000);   // gelembung oranye 8 detik, lalu siaga
   }
   chrome.storage.local.get('peran').then(({ peran }) => {
-    const atas = peran === 'dokter' || peran === 'farmasi';   // di atas balon "Siap dipanggil" / "Menunggu Obat" (bottom 20 + tinggi 34 + jarak 8)
+    const atas = peran === 'farmasi';   // di atas balon "Menunggu Obat" (bottom 20 + tinggi 34 + jarak 8)
     if (atas) host.style.bottom = '62px';
     const ruang = atas ? 168 : 112, b = document.body;   // Sapa 72 px + jarak
     if (b && parseFloat(getComputedStyle(b).paddingBottom) < ruang) b.style.paddingBottom = ruang + 'px';

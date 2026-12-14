@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.12.1 - 2026-12-14
+- **Balon "Siap" Dokter di kanan bawah dihapus**: kini hanya maskot Sapa. Klik Sapa untuk membuka daftar Siap dipanggil. Bunyi Siap dipanggil tetap berjalan seperti biasa.
+
 ## v3.12.0 - 2026-12-14
 - **Maskot Sapa menggantikan kapsul notif di kanan bawah**: balon bicara berwajah dengan warna dan ikon per ruangan (Poli Umum, KIA, Ruang Tindakan, Poli Gigi, Farmasi, Laboratorium, Poli Gizi). Keadaannya: tidur (belum ada pasien), siaga (angka menunggu), pasien baru (membesar dan bergoyang sekali, gelembung oranye menyebut nama dan ruangan), dan abu-abu bila notif dijeda atau perlu login.
 - Klik Sapa membuka halaman ruangan. Farmasi dan ATLM juga mendapat Sapa di halaman Pemberian Obat dan Laboratorium. Gerakan dimatikan bila Windows diatur mengurangi animasi.
