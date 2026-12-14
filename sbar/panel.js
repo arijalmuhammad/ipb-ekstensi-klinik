@@ -21,7 +21,7 @@
     { k: 'A', judul: 'Assessment', ket: 'Tanda vital saat ini; nilai di luar ambang ditandai', f: [
       ['td', 'TD (mmHg)', 2], ['nadi', 'Nadi (x/mnt)', 2], ['suhu', 'Suhu (°C)', 2], ['rr', 'RR (x/mnt)', 3], ['spo2', 'SpO2 (%)', 3]] },
     { k: 'R', judul: 'Recommendation', ket: 'Instruksi atau rencana yang diminta', f: [
-      ['instruksi', 'Instruksi / rencana tindakan', 6, 'area'], ['pemberi_nama', 'Pemberi instruksi', 3], ['pemberi_waktu', 'Waktu', 3]] }
+      ['instruksi', 'Instruksi / rencana tindakan (wajib)', 6, 'area'], ['pemberi_nama', 'Pemberi instruksi', 3], ['pemberi_waktu', 'Waktu', 3]] }
   ];
   const FIELD_UI = BAGIAN.flatMap(b => b.f.map(([id, label, lebar, jenis]) => ({ id, label, lebar, area: jenis === 'area', bagian: b.k })));
 
@@ -930,6 +930,11 @@
     const data = ambilNilaiPanel();
     if (!data.nama_px || !data.no_rm) {
       pesan('Nama PX dan No RM wajib terisi.', 'err');
+      return;
+    }
+    if (!data.instruksi) {   // R = inti operan SBAR: tanpa instruksi/rencana operan tidak lengkap
+      pesan('Instruksi / rencana tindakan (R) wajib diisi.', 'err');
+      $('f_instruksi').focus();
       return;
     }
     const btn = $('kirim');

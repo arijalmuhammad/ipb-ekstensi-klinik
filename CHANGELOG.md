@@ -2,6 +2,7 @@
 
 ## v3.9.0 - 2026-12-14
 - **Operan SBAR tergabung di CCare Klinik (Perawat & Dokter).** Tab **SBAR** di tepi kanan halaman C-CARE membuka laci operan yang disusun per bagian: **S** Situation (identitas, keluhan, diagnosis), **B** Background (riwayat penyakit, alergi, terapi, penunjang), **A** Assessment (TD, nadi, suhu, RR, SpO2), **R** Recommendation (instruksi, pemberi instruksi, waktu). Isi otomatis dari tabel/halaman pasien dan kirim ke Google Sheet tetap sama dengan ekstensi SBAR 3.1.1; data yang dikirim tidak berubah, jadi Apps Script tidak perlu diubah.
+- **Instruksi / rencana tindakan (R) wajib diisi** sebelum Kirim SBAR, selain Nama PX dan No RM.
 - **Assessment menandai tanda vital di luar ambang** (mis. "Perlu perhatian: TD 150/95 tinggi · Suhu 38,2 tinggi"), memakai ambang yang sama dengan Penanda TTV Perawat (Pengaturan → C-CARE). Untuk pasien di bawah 18 tahun hanya suhu dan SpO2 yang dinilai.
 - **Notif Poli untuk Perawat**: nada dan nama pasien disebut saat ada pasien baru Menunggu Pemeriksaan di ruangan yang dipilih, dengan tanda "Notif aktif" di pojok kanan bawah. Diatur di Pengaturan → Bunyi.
 - Alamat Apps Script SBAR diisi sekali di Pengaturan → C-CARE → Operan SBAR (ikut akun Chrome). Ekstensi lama "C-Care Poli: Notif + SBAR" sebaiknya dimatikan supaya tidak bunyi dobel.
