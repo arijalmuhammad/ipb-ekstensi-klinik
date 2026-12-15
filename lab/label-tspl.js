@@ -1,7 +1,7 @@
 /* Label lab 50 × 25 mm (Blueprint BP-TD110, TSPL, 203 dpi = 400 × 200 titik): gambar canvas → perintah TSPL BITMAP.
  * Dipakai lab/etiket.js dan uji rilis/uji-label-tspl.js. Tanpa font printer: hasil sama di semua PC. */
 const LABEL_W = 400, LABEL_H = 200;
-const LABEL_MATI = [168, 208];   // titik x yang tidak tercetak di kepala printer PC Lab (self-test 2026-12-14: ±170–205). Kepala diganti/bersih → null
+const LABEL_MATI = null;   // 2026-12-15: kepala printer PC Lab sudah diperbaiki → satu panel penuh. Bila kepala rusak lagi: [168, 208] = dua panel menghindari titik mati
 const LABEL_HITAM_BIT0 = true;   // TSPL umumnya: bit 0 = titik hitam. Bila label uji PASANG-LABEL.bat tidak menampilkan kotak hitam, ganti ke false.
 
 function tglId(s) {   // '1958-12-28T00:00:00' atau '1958-12-28' → '28/12/1958'
