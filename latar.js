@@ -33,7 +33,7 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
       { id: 'd-daftar', matches: [CC + '/*/Index*', CC + '/Kia*'], js: ['dokter/daftar-ringkas.js'], runAt: 'document_idle' },
       { id: 'd-daftar-main', matches: [CC + '/Poli/Index*', CC + '/poli/index*', CC + '/Kia*'], js: ['dokter/daftar-main.js'], world: 'MAIN', runAt: 'document_idle' },
       { id: 'd-daftar-tahap', matches: [CC + '/Poli/Index*'], js: ['dokter/cetak-surat.js', 'dokter/daftar-tahap.js'], runAt: 'document_idle' },
-      { id: 'd-daftar-perawat', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' },   // v3.4.0: tampilan Data Pasien sama dengan Perawat
+      { id: 'd-daftar-perawat', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js', 'perawat/rekap-ugd.js'], runAt: 'document_idle' },   // v3.4.0: tampilan Data Pasien sama dengan Perawat; v3.18.0: kolom Aksi juga (Rekap Tindakan), tanpa centang
       { id: 'd-daftar-balon', matches: [CC + '/Poli/Index*', CC + '/poli/index*'], js: ['dokter/daftar-balon.js'], runAt: 'document_idle' },
       { id: 'd-filter', matches: [CC + '/Poli/Index*', CC + '/poli/index*'], js: ['dokter/filter-daftar.js'], runAt: 'document_end' },
       { id: 'd-cppt-tenang', matches: [CC + '/*/Ubah/*'], js: ['dokter/cppt-tenang.js'], runAt: 'document_start' },
