@@ -93,6 +93,11 @@
           if (!/^\/Laboratorium\/Etiket\?id=[^&]+&tgl=[\d-]+$/.test(m.jalur || '')) throw new Error('Alamat PDF label tidak sah.');
           await chrome.tabs.create({ url: 'https://c-care.ipb.ac.id' + m.jalur }); return balas({ ok: true });
         }
+        if (m.cetak === 'tanda') { const s = await siap(); return balas({ ok: true, data: await api(s.server, '/api/tanda?grup=' + s.grup) }); }   // v3.18.0: centang "sudah dihitung" bersama semua PC
+        if (m.cetak === 'tandai') {
+          const s = await siap();
+          return balas({ ok: true, data: await api(s.server, '/api/tanda', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grup: s.grup, id: String(m.id), tgl: m.tgl || null }) }) });
+        }
         if (m.cetak === 'atur') { await chrome.tabs.create({ url: chrome.runtime.getURL('cetak/pengaturan.html') }); return balas({ ok: true }); }
         balas({ ok: false, galat: 'perintah cetak tidak dikenal' });
       } catch (e) { balas({ ok: false, galat: String(e.message || e) }); }

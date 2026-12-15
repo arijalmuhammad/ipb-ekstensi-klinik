@@ -124,8 +124,7 @@ button.tautan{display:inline-flex;align-items:center;min-height:24px;background:
 .daftar hr{border:0;border-top:1px solid var(--pemisah);margin:4px 8px}
 .rinci{display:grid;gap:16px;min-width:0}
 .rinci .kk h2{display:flex;align-items:center;gap:8px}
-.sub-sk{display:flex;gap:8px;flex-wrap:wrap}
-.sub-sk .sk{border:1px solid var(--garis-kendali);border-radius:10px;padding:4px 10px;background:var(--isian);color:var(--teks)}
+.baris.anak .t b{padding-left:16px;font-weight:500}   /* sub-setelan Siap dipanggil */
 .na{font-size:13px;color:var(--teks-2);text-align:right}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;align-items:start}
 .g2 .penuh{grid-column:1/-1}
@@ -183,7 +182,6 @@ button.tautan{display:inline-flex;align-items:center;min-height:24px;background:
   .baris>.aksi:has(>:nth-child(3)){grid-column:1/-1;grid-row:auto;justify-self:stretch}
   .sk .st{min-width:0}
   .gabung{flex-wrap:wrap}.gabung input{flex:1 1 100%}.gabung button{flex:1}
-  .sub-sk{order:3}
   .baris-isi .fld{flex:1 1 100%}
   .logtabel table{table-layout:auto}.c-s,.c-v,.logtabel td:nth-child(3),.logtabel td:nth-child(5){display:none}
 }

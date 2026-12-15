@@ -7,6 +7,19 @@
 - **Diagnosa cepat per kategori**: tombol hanya menampilkan kode, lebarnya sama, dan nama penyakit muncul saat tetikus diarahkan. Kategori disusun di Pengaturan → Tampilan.
 - **ICD-10 tidak lagi terisi otomatis dari anamnesa**, dan Auto Fill tidak lagi mengisi Pengobatan "Terlampir". Keduanya bisa dinyalakan lagi di Pengaturan → Auto Fill.
 
+## v3.18.0 - 2026-12-15
+- **Kolom Aksi Dokter sama dengan Perawat**: tombol Rekap Tindakan kini juga ada di daftar pasien Dokter. Tombol centang "sudah dihitung" tetap hanya untuk Perawat.
+- **Centang Perawat terlihat di semua komputer Perawat**: disimpan di server cetak Unit Kesehatan, diperbarui tiap 30 detik. Centang lama di komputer ini ikut dikirim sekali.
+- **Semua ikon Aksi sama besar (24 px) dan sejajar**, termasuk tombol Ubah, Batal, dan Rekap Rekam Medis milik C-CARE.
+- **Menu Cetak surat lebih ringkas**: klik Surat sakit, Surat berobat, atau Surat sehat langsung mencetak. Printer mengikuti Tujuan bawaan di Pengaturan → Printer (tautan Ubah di bawah menu).
+
+## v3.17.0 - 2026-12-15
+- **Balon ekstensi lebih ringkas**: satu kartu berisi profesi dan sakelar, pintasan utama profesi sebagai baris, lalu bilah bawah Log, Perbarui, Profesi, dan Atur.
+- **Pilih profesi berupa ubin ikon** yang miring dan ikonnya ikut tetikus; keterangan muncul saat disorot.
+- **Profesi baru Bidan dan Nutrisionis** (fiturnya menyusul; TTD tablet dan printer sudah bisa dipakai).
+- **Profesi Dokter tersembunyi** di pemilih profesi dan di Pengaturan. Dokter dibuka dengan mengetuk logo 5 kali lalu mengisi kode; komputer yang sudah Dokter tetap Dokter.
+- **Pengaturan C-CARE lebih rapi**: Bunyi dan Cepat Siap dipanggil kini punya baris sendiri, dan Impor JSON serta Salin struktur CPPT pindah ke kartu "Alat Auto Fill".
+
 ## v3.16.0 - 2026-12-15
 - **Laci SBAR lebih ringkas dan rapi**: identitas pasien jadi satu kartu (tombol Ubah untuk mengedit), dan tanda vital jadi lima ubin sejajar.
 - **Kotak teks setinggi isinya**, tanpa gulir kecil di dalam kotak dan tanpa ruang kosong; kotak yang sebaris selalu sama tinggi.

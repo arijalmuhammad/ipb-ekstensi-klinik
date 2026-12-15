@@ -65,12 +65,13 @@
       <nav class="kartu daftar" id="daftarPoli" aria-label="Pilih poli"></nav>
       <div id="rinci" class="rinci"></div>
     </div>
-    <p class="kaki-tab">
-      <button id="tplImpor" class="tautan" type="button">Impor JSON Autofill ke Poli Umum</button><input type="file" id="tplFile" accept=".json,application/json" hidden>
-      <span aria-hidden="true">·</span>
-      <button id="icStruktur" class="tautan" type="button">Salin struktur halaman CPPT</button>
-      <span class="ket">(tanpa data pasien)</span>
-    </p>
+    <div class="kartu">
+      <div class="kk"><h2>Alat Auto Fill</h2></div>
+      <div class="baris"><div class="t"><b>Impor JSON</b><span>Masukkan isian Auto Fill dari berkas JSON ke Poli Umum.</span></div>
+        <button id="tplImpor" class="kedua" type="button">Impor</button><input type="file" id="tplFile" accept=".json,application/json" hidden></div>
+      <div class="baris"><div class="t"><b>Struktur halaman CPPT</b><span>Salin susunan kotak CPPT yang sedang terbuka (tanpa data pasien) untuk dibuatkan Auto Fill.</span></div>
+        <button id="icStruktur" class="kedua" type="button">Salin</button></div>
+    </div>
     <p id="tplPesan" class="pesan" role="status"></p>
   </section>
 

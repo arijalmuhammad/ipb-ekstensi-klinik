@@ -3,7 +3,8 @@
  *   Status dan Tanggal Pemeriksaan disembunyikan; tahap terlihat dari warna baris (dan judul sel No). Nama diagnosa muncul saat kursor di sel ICD-10.
  *   Jenis Kelamin, Jenis Pasien, ICD-10 dari /Poli/Ubah, Dokter dari /RekapRekamMedis/Detail; dibaca ulang bila status berubah.
  *   Hanya di chrome.storage.session (hilang saat browser ditutup), kedaluwarsa 24 jam.
- * - Tombol ✓ di kolom Aksi = tandai / hapus tanda "sudah dihitung" (lokal bertanggal, dipangkas >7 hari) untuk rekap morbiditas.
+ * - Tombol ✓ di kolom Aksi (Perawat saja) = tandai / hapus tanda "sudah dihitung" untuk rekap morbiditas. v3.18.0: disimpan di server cetak
+ *   (/api/tanda, KV Unit Kesehatan) agar terlihat di semua PC Perawat; salinan lokal dipakai bila server tak terjangkau. Dipangkas >7 hari.
  * - Tombol cetak di kolom Aksi: popup Lama istirahat → Surat Keterangan Sakit C-CARE (PDF) langsung ke printer server (cetak/latar.js).
  * Hanya membaca C-CARE; tidak mengubah data pasien. Bisa dinyalakan/dimatikan tanpa muat ulang.
  */
@@ -131,11 +132,39 @@
   }
 
   /* ---------- tanda "sudah dihitung" (tombol di kolom Aksi) ---------- */
-  function tandai(id) {
+  async function tandai(id) {
     if (HITUNG[id] && !confirm('Batalkan tanda "sudah dihitung" untuk pasien ini?')) return;   // cegah salah klik membatalkan hitungan morbiditas
-    if (HITUNG[id]) delete HITUNG[id]; else HITUNG[id] = C.tglHariIni();
+    const tgl = HITUNG[id] ? null : C.tglHariIni();
+    if (tgl) HITUNG[id] = tgl; else delete HITUNG[id];
     simpanHitung(); render();
+    const r = await C.kirim({ cetak: 'tandai', id, tgl });
+    if (r && r.ok) terimaTanda(r.data);
+    else kabar('Centang belum tersimpan di server (tidak terjangkau). Bila tanda hilang, klik lagi.', true);
   }
+  /* tanda bersama: server = sumber kebenaran; dibaca saat mulai, tiap 30 dtk, dan saat tab kembali terlihat */
+  const batasTanda = () => new Date(Date.now() + 7 * 36e5 - 7 * 864e5).toISOString().slice(0, 10);
+  function terimaTanda(data) {
+    if (!data || typeof data !== 'object') return;
+    const b = batasTanda(), baru = {};
+    Object.entries(data).forEach(([id, t]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(t) && t >= b) baru[id] = t; });
+    if (JSON.stringify(baru) === JSON.stringify(HITUNG)) return;
+    HITUNG = baru; simpanHitung(); render();
+  }
+  let tTanda = 0, pindahLokal = true;
+  async function bacaTanda() {
+    clearTimeout(tTanda);
+    if (!jalan || !PERAWAT) return;
+    if (document.visibilityState === 'visible') {
+      const r = await C.kirim({ cetak: 'tanda' });
+      if (r && r.ok && pindahLokal) {   // sekali: tanda lokal lama (sebelum 3.18.0) ikut dikirim agar tidak hilang
+        pindahLokal = false;
+        for (const [id, tgl] of Object.entries(HITUNG)) if (!(r.data || {})[id]) { const k = await C.kirim({ cetak: 'tandai', id, tgl }); if (k && k.ok) r.data = k.data; }
+      }
+      if (r && r.ok) terimaTanda(r.data);
+    }
+    if (jalan) tTanda = setTimeout(bacaTanda, 30000);
+  }
+  const saatTerlihat = () => { if (document.visibilityState === 'visible') bacaTanda(); };
 
   /* ---------- surat C-CARE (sakit, berobat, sehat) → printer ---------- */
   function kabar(teks, galat) {
@@ -190,10 +219,9 @@
       f.src = url; document.body.appendChild(f);
     });
   }
-  /* Menu cepat Cetak (v3.0.4, desain C — sama dengan menu Cetak di daftar Dokter).
-     Klik jenis surat = langsung dicetak ke tujuan terakhir. Surat sakit: lama istirahat − / + dan tanggal mulai di baris itu.
-     v3.2.8: pilih Jenis surat (dropdown) + Printer (tersimpan) lalu Cetak; surat kematian dilepas. Menu hanya tertutup oleh Esc, klik di luar,
-     tombol cetak lain, atau setelah mencetak — tidak lagi hilang karena kursor menjauh. */
+  /* Menu cepat Cetak. v3.18.0 (permintaan Arijal): kembali ke "klik jenis surat = langsung dicetak"; printer tidak dipilih di sini
+     melainkan Tujuan bawaan di Pengaturan → Printer (cetakPrinter). Surat sakit: lama istirahat − / + dan tanggal mulai di baris itu.
+     Menu hanya tertutup oleh Esc, klik di luar, tombol cetak lain, atau setelah mencetak. */
   const IK_DOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>';
   const IK_PR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8v5zm3-7a1 1 0 1 1 0-2 1 1 0 0 1 0 2zM18 3H6v4h12V3z"/></svg>';
   const tglPendek = (tgl) => new Date(tgl + 'T00:00:00Z').toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -202,17 +230,17 @@
     if (dlg) return dlg;
     dlg = document.createElement('div'); dlg.className = 'ccp-menu'; dlg.setAttribute('role', 'dialog'); dlg.hidden = true;
     dlg.innerHTML =
-      '<label class="ccp-ke ccp-js">' + IK_DOK + '<span>Jenis surat</span><select class="ccp-jenis" aria-label="Jenis surat">' +
-        '<option value="">Pilih Surat</option><option value="sakit">Surat Sakit</option><option value="berobat">Surat Berobat</option><option value="sehat">Surat Sehat</option></select></label>' +
-      '<div class="ccp-mi ccp-sakit" hidden><span class="ccp-lama">Lama istirahat</span>' +
-        '<span class="ccp-step" role="group" aria-label="Lama istirahat"><button type="button" data-hari="-1" aria-label="Kurangi satu hari">−</button>' +
+      '<p class="ccp-kepala"></p>' +
+      '<div class="ccp-mi"><button type="button" class="ccp-j" data-j="sakit">' + IK_DOK + 'Surat sakit</button>' +
+        '<span class="ccp-step" role="group" aria-label="Lama istirahat (hari)"><button type="button" data-hari="-1" aria-label="Kurangi satu hari">−</button>' +
         '<output aria-live="polite"></output><button type="button" data-hari="1" aria-label="Tambah satu hari">+</button></span></div>' +
-      '<div class="ccp-sub" hidden><button type="button" class="ccp-tgl" aria-expanded="false"></button><span class="ccp-sd"></span>' +
+      '<div class="ccp-sub"><button type="button" class="ccp-tgl" aria-expanded="false"></button><span class="ccp-sd"></span>' +
         '<input type="date" class="ccp-mulai" aria-label="Tanggal mulai istirahat" hidden></div>' +
-      '<label class="ccp-ke">' + IK_PR + '<span>Printer</span><select class="ccp-printer" aria-label="Printer"></select><span class="ccp-st"></span></label>' +
-      '<p class="ccp-galat" role="alert"></p>' +
-      '<div class="ccp-aksi"><button type="button" class="ccp-utama ccp-ok">Cetak</button></div>';
-    const Q = (q) => dlg.querySelector(q), sel = Q('.ccp-printer'), jenis = Q('.ccp-jenis'), mulai = Q('.ccp-mulai'), galat = Q('.ccp-galat');
+      '<div class="ccp-mi"><button type="button" class="ccp-j" data-j="berobat">' + IK_DOK + 'Surat berobat</button></div>' +
+      '<div class="ccp-mi"><button type="button" class="ccp-j" data-j="sehat">' + IK_DOK + 'Surat sehat</button></div>' +
+      '<div class="ccp-ke">' + IK_PR + '<span class="ccp-pr"></span><span class="ccp-st"></span><button type="button" class="ccp-atur" title="Pengaturan → Printer → Tujuan bawaan">Ubah</button></div>' +
+      '<p class="ccp-galat" role="alert"></p>';
+    const Q = (q) => dlg.querySelector(q), mulai = Q('.ccp-mulai');
     const tulisHari = () => {
       const h = dlg._hari, m = mulai.value;
       Q('output').textContent = h;
@@ -221,17 +249,14 @@
     };
     dlg._tulisHari = tulisHari;
     dlg.querySelectorAll('[data-hari]').forEach((b) => b.addEventListener('click', () => { dlg._hari = Math.min(30, Math.max(1, dlg._hari + Number(b.dataset.hari))); tulisHari(); }));
-    Q('.ccp-tgl').addEventListener('click', () => { const t = mulai.hidden; mulai.hidden = !t; Q('.ccp-tgl').setAttribute('aria-expanded', String(t)); if (t) mulai.focus(); });
+    Q('.ccp-tgl').addEventListener('click', () => { const t = mulai.hidden; mulai.hidden = !t; Q('.ccp-tgl').setAttribute('aria-expanded', String(t)); if (t) mulai.focus(); letakkan(); });
     mulai.addEventListener('change', () => { if (!/^\d{4}-\d{2}-\d{2}$/.test(mulai.value)) mulai.value = C.tglHariIni(); tulisHari(); });
-    dlg._jenis = () => { const s = jenis.value === 'sakit'; Q('.ccp-sakit').hidden = Q('.ccp-sub').hidden = !s; galat.textContent = ''; letakkan(); };
-    jenis.addEventListener('change', dlg._jenis);
-    Q('.ccp-ok').addEventListener('click', () => {
-      const j = jenis.value;
-      if (!j) { galat.textContent = 'Pilih jenis surat dulu.'; jenis.focus(); return; }
+    dlg.querySelectorAll('.ccp-j').forEach((b) => b.addEventListener('click', () => {
+      const j = b.dataset.j;
       if (j === 'sakit') kirimSurat('sakit', { Tmt: mulai.value, Tst: tambahHari(mulai.value, dlg._hari - 1) }, ' · ' + dlg._hari + ' hari');
       else kirimSurat(j, {}, '');
-    });
-    sel.addEventListener('change', () => { tulisSt(); chrome.storage.local.set({ cetakPrinter: sel.value }).catch(() => {}); });
+    }));
+    Q('.ccp-atur').addEventListener('click', () => { tutupMenu(false); C.kirim({ cetak: 'atur' }); });
     dlg.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { e.stopPropagation(); tutupMenu(true); }
     });
@@ -240,13 +265,6 @@
     addEventListener('resize', () => { if (dlg && !dlg.hidden) letakkan(); });
     document.body.appendChild(dlg);
     return dlg;
-  }
-  function tulisSt() {
-    const sel = dlg.querySelector('.ccp-printer'), st = dlg.querySelector('.ccp-st'), o = sel.selectedOptions[0];
-    const mati = o && o.dataset.mati === '1';
-    st.className = 'ccp-st' + (mati ? ' mati' : '');
-    st.textContent = sel.value === LOKAL ? '' : mati ? '⊖ mati' : '✓ siap';
-    st.title = sel.value === LOKAL ? 'Jendela cetak terbuka di komputer ini' : mati ? 'Pos Cetak mati: surat antre 15 menit' : 'Pos Cetak menyala';
   }
   function letakkan() {
     if (!pemicu || !pemicu.isConnected) return tutupMenu(false);
@@ -260,24 +278,24 @@
     dlg.hidden = true;
     if (pemicu) { pemicu.setAttribute('aria-expanded', 'false'); if (kembalikanFokus) pemicu.focus(); }
   }
+  /** Tujuan = Tujuan bawaan di Pengaturan → Printer. Daftar Pos Cetak dibaca hanya untuk nama & status menyala. */
   async function isiPrinter() {
-    const sel = dlg.querySelector('.ccp-printer'), galat = dlg.querySelector('.ccp-galat');
+    const pr = dlg.querySelector('.ccp-pr'), st = dlg.querySelector('.ccp-st'), galat = dlg.querySelector('.ccp-galat');
     const { cetakPrinter = LOKAL } = await chrome.storage.local.get('cetakPrinter').catch(() => ({}));
-    const lokal = '<option value="' + LOKAL + '">Printer komputer ini</option>';
-    if (!sel.options.length) { sel.innerHTML = lokal; sel.value = LOKAL; tulisSt(); }
+    dlg._printer = cetakPrinter; galat.textContent = '';
+    pr.textContent = cetakPrinter === LOKAL ? 'Printer komputer ini' : cetakPrinter; st.textContent = ''; st.className = 'ccp-st';
+    if (cetakPrinter === LOKAL) return;
     const r = await C.kirim({ cetak: 'printer' });
-    const daftar = r && r.ok ? r.data : [];
-    sel.innerHTML = lokal + daftar.map((x) => '<option value="' + esc(x.nama).replace(/"/g, '&quot;') + '" data-mati="' + (x.online ? '0' : '1') + '">' + esc(x.label || x.nama) + '</option>').join('');
-    sel.value = [...sel.options].some((o) => o.value === cetakPrinter) ? cetakPrinter : LOKAL;
-    tulisSt();
-    if (!r) galat.textContent = 'Ekstensi baru diperbarui. Muat ulang halaman ini.';
-    else if (!r.ok) galat.textContent = 'Lokasi lain tidak termuat. Printer komputer ini tetap bisa dipakai.';
+    const x = r && r.ok ? r.data.find((p) => p.nama === cetakPrinter) : null;
+    if (x) { pr.textContent = x.label || x.nama; st.className = 'ccp-st' + (x.online ? '' : ' mati'); st.textContent = x.online ? '✓ siap' : '⊖ mati'; st.title = x.online ? 'Pos Cetak menyala' : 'Pos Cetak mati: surat antre 15 menit'; }
+    else if (!r) galat.textContent = 'Ekstensi baru diperbarui. Muat ulang halaman ini.';
+    else if (r.ok) galat.textContent = 'Tujuan bawaan tidak ditemukan. Klik Ubah untuk memilih lagi.';
   }
   async function kirimSurat(jenis, isian, ket) {
-    const J = JENIS[jenis], printer = dlg.querySelector('.ccp-printer').value, id = dlg._id, nm = dlg._nama;   // diambil sekarang: menu bisa dibuka untuk pasien lain selagi ini berjalan
+    const J = JENIS[jenis], printer = dlg._printer, id = dlg._id, nm = dlg._nama;   // diambil sekarang: menu bisa dibuka untuk pasien lain selagi ini berjalan
     if (!printer) return;
     tutupMenu(true);
-    chrome.storage.local.set({ cetakPrinter: printer, cetakJenis: jenis, ...(jenis === 'sakit' ? { cetakHari: dlg._hari } : {}) }).catch(() => {});
+    if (jenis === 'sakit') chrome.storage.local.set({ cetakHari: dlg._hari }).catch(() => {});
     kabar('Menyiapkan ' + J.pendek.toLowerCase() + ' ' + nm + '…');
     try {
       const pdf = await pdfSurat(jenis, id, isian);
@@ -307,11 +325,12 @@
     const { cetakHari } = await chrome.storage.local.get('cetakHari').catch(() => ({}));
     d._hari = Math.min(30, Math.max(1, parseInt(cetakHari, 10) || 1));
     const m = d.querySelector('.ccp-mulai'); m.value = C.tglHariIni(); m.hidden = true; d.querySelector('.ccp-tgl').setAttribute('aria-expanded', 'false');
-    d.querySelector('.ccp-jenis').value = ''; d._jenis();   // jenis surat selalu mulai dari "Pilih Surat"; printer terakhir tetap
+    d.querySelector('.ccp-kepala').textContent = nama;
     d._tulisHari();
+    d._printer = '';                                       // diisi isiPrinter (milidetik); klik sebelum itu diabaikan
     d.hidden = false; letakkan();
     if (pemicu) pemicu.setAttribute('aria-expanded', 'true');
-    d.querySelector('.ccp-jenis').focus();
+    d.querySelector('.ccp-j').focus();
     isiPrinter().then(letakkan);
   }
 
@@ -367,8 +386,8 @@
 
   const CSS = '.ccp-gulir{overflow-x:auto;max-width:100%}' +
     '#datatable-poli [data-ccp-k=um]{text-align:right!important;white-space:nowrap}' +   // angka rata kanan
-    /* semua ikon di kolom Aksi (milik C-CARE dan ekstensi) sama besar dan sejajar */
-    '#datatable-poli td.ccp-ka .btn,#datatable-poli td.ccp-ka>button{box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center;width:24px!important;height:24px!important;min-width:0!important;padding:0!important;margin:0 0 0 4px!important;vertical-align:middle;border-radius:6px!important;font-size:11px!important;line-height:1!important}' +
+    /* semua ikon di kolom Aksi (milik C-CARE dan ekstensi) sama besar dan sejajar; tautan C-CARE tidak berkelas .btn (btn-warning btn-sm), jadi ikut lewat `a` */
+    '#datatable-poli td.ccp-ka a,#datatable-poli td.ccp-ka .btn,#datatable-poli td.ccp-ka>button{box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center;width:24px!important;height:24px!important;min-width:0!important;padding:0!important;margin:0 0 0 4px!important;vertical-align:middle;border-radius:6px!important;font-size:11px!important;line-height:1!important}' +
     /* baris rapat: lebih banyak pasien terlihat (tinggi baris ±28 px) */
     '#datatable-poli tbody td,#datatable-poli_wrapper tbody td{padding-top:2px!important;padding-bottom:2px!important;line-height:20px!important;vertical-align:middle!important}#datatable-poli thead th{padding-top:6px!important;padding-bottom:6px!important}' +
     '#datatable-poli tbody td.ccp-ka{font-size:0}#datatable-poli td.ccp-ka form{display:inline-flex;margin:0;vertical-align:middle}' +   // font-size 0: spasi antar-tombol tidak ikut melebarkan jarak
@@ -396,20 +415,19 @@
     '.ccp-menu{position:fixed;z-index:2147483645;width:272px;padding:4px 0;margin:0;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(15,23,42,.08);border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,.14);font:14px/20px "Source Sans 3","Source Sans Pro",system-ui,sans-serif;color:#0F172A}' +
     '.ccp-menu[hidden]{display:none}.ccp-menu,.ccp-menu *{box-sizing:border-box}.ccp-menu [hidden]{display:none!important}' +
     '.ccp-menu svg{width:18px;height:18px;flex:none;fill:#2F5597}' +
+    '.ccp-kepala{margin:0;padding:4px 12px;color:#586579;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.ccp-mi{display:flex;align-items:center;gap:8px;min-height:36px;padding-right:12px}.ccp-mi:hover,.ccp-mi:focus-within{background:#F1F5F9}' +
+    '.ccp-j{flex:1;display:flex;align-items:center;gap:12px;height:36px;padding:0 0 0 12px;border:0;background:none;font:600 14px "Source Sans 3","Source Sans Pro",system-ui,sans-serif;color:#0F172A;text-align:left;cursor:pointer}' +
     '.ccp-step{display:inline-grid;grid-template-columns:28px 32px 28px;height:28px;border:1px solid #94A3B8;border-radius:10px;overflow:hidden;background:#fff}' +
     '.ccp-step button{border:0;background:none;font:700 14px/1 "Source Sans 3","Source Sans Pro",system-ui,sans-serif;color:#0F172A;cursor:pointer}.ccp-step button:hover{background:#E8F0FE}' +
     '.ccp-step output{display:grid;place-items:center;border-inline:1px solid #94A3B8;font-weight:700;font-variant-numeric:tabular-nums}' +
-    '.ccp-sub{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 12px 8px 42px;color:#586579;font-size:12px;line-height:16px}' +
     '.ccp-tgl{border:0;background:none;padding:0;font:inherit;color:#2F5597;text-decoration:underline;cursor:pointer}' +
     '.ccp-mulai{flex-basis:100%;height:32px;margin-top:4px;padding:0 8px;border:1px solid #94A3B8;border-radius:10px;font:14px "Source Sans 3","Source Sans Pro",system-ui,sans-serif;color:#0F172A;background:#F1F5F9}' +
-    '.ccp-utama{height:32px;border:0;border-radius:10px;background:#2F5597;color:#fff;font:600 14px "Source Sans 3","Source Sans Pro",system-ui,sans-serif;cursor:pointer}' +
     '.ccp-galat{margin:0;padding:0 12px 8px;color:#B91C1C;font-size:12px;font-weight:600}.ccp-galat:empty{display:none}' +
-    '.ccp-ke{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0 12px;border-top:1px solid #EEF2F6;cursor:pointer}' +
-    '.ccp-ke select{flex:1;min-width:0;height:32px;padding:0 4px;border:0;background:none;font:700 14px "Source Sans 3","Source Sans Pro",system-ui,sans-serif;color:#0F172A;cursor:pointer}' +
-    '.ccp-js{margin-top:0;border-top:0}.ccp-ke>span:first-of-type{flex:0 0 88px;color:#586579;font-size:12px;font-weight:600}' +
-    '.ccp-lama{flex:0 0 auto;padding-left:42px;color:#586579;font-size:12px;font-weight:600}.ccp-sakit{justify-content:space-between}.ccp-sakit:hover{background:none}' +
-    '.ccp-aksi{display:flex;justify-content:flex-end;padding:4px 12px 8px}.ccp-aksi .ccp-utama{padding:0 20px;border-radius:20px}' +
+    '.ccp-sub{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 12px 8px 42px;color:#586579;font-size:12px;line-height:16px}' +
+    '.ccp-ke{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:4px;padding:0 12px;border-top:1px solid #EEF2F6;color:#586579;font-size:12px}' +
+    '.ccp-ke svg{width:16px;height:16px;fill:#586579}.ccp-pr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#0F172A}' +
+    '.ccp-atur{border:0;background:none;padding:0;font:600 12px "Source Sans 3","Source Sans Pro",system-ui,sans-serif;color:#2F5597;text-decoration:underline;cursor:pointer}' +
     '.ccp-st{font-size:12px;font-weight:600;color:#2E7D32;white-space:nowrap}.ccp-st.mati{color:#586579}' +
     '.ccp-menu :focus-visible{outline:2px solid #2F5597;outline-offset:-2px;border-radius:6px}' +
     '#datatable-poli td.ccp-ka .ccp-gc{margin-left:0!important;background:#2F5597;color:#fff;border:0}#datatable-poli td.ccp-ka .ccp-gc:hover{background:#1E3A6B;color:#fff}' +   // 24 px seperti aksi lain; dibedakan lewat warna isi
@@ -438,6 +456,7 @@
     mo.observe(table, { childList: true, subtree: true, characterData: true });
     document.documentElement.dataset.ccpDaftar = '1';   // daftar-ringkas Dokter tidak menyembunyikan kolom lewat urutan kolom
     siapRender = true; render();
+    if (PERAWAT) { bacaTanda(); document.addEventListener('visibilitychange', saatTerlihat); }
     ro = new ResizeObserver(lebarKiri);   // lebar No/Dokter berubah (nama dokter terisi, layar diubah) → posisi lekat Nama ikut
     table.querySelectorAll('thead th.ccp-k1').forEach((th) => ro.observe(th));
   }
@@ -446,6 +465,7 @@
     jalan = false; siapRender = false;
     if (mo) { mo.disconnect(); mo = null; }
     if (ro) { ro.disconnect(); ro = null; }
+    clearTimeout(tTanda); document.removeEventListener('visibilitychange', saatTerlihat);
     removeEventListener('resize', lebarKiri);
     queue.length = 0; pending.clear();
     if (st) { st.remove(); st = null; }
