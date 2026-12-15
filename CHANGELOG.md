@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.22.1 - 2026-12-15
+- **Satuan dosis tidak keluar kartu resep**: di tampilan dua kolom kotak Satuan (Tablet, Kapsul, …) kini selebar kolomnya, tidak melewati garis kartu.
+
 ## v3.22.0 - 2026-12-15
 - **SBAR Dokter menarik data langsung dari form CPPT**: diagnosis lengkap dengan nama ICD-10 (mis. "K30 - Functional dyspepsia"), daftar resep per obat (jumlah, dosis, a.c/p.c) menggantikan "Terlampir", dan pemeriksaan fisik (kepala/muka, thorax, abdomen, extremitas) masuk ke kotak "Pemeriksaan fisik & penunjang". Dari daftar pasien, form CPPT dibaca hanya-baca.
 - **Laci SBAR lebih rapi**: Terapi, Pemeriksaan fisik & penunjang, Pemberi instruksi, dan Waktu selebar laci, sehingga nama dokter dan daftar obat tidak terpotong.
