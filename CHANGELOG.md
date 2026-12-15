@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.22.2 - 2026-12-15
+- **Ctrl+P tidak lagi bisa mengirim berulang tanpa henti**: Pos Cetak mengembalikan printer utamanya ke printer fisik bila berpindah ke "Kirim ke ...", komputer Pos tidak mengunggah cetakan ke lokasinya sendiri, dan pengiriman ke satu lokasi berhenti setelah 20 dokumen dalam 10 menit. Berlaku setelah PASANG-POS-CETAK.bat dan PASANG-CTRL-P.bat dijalankan ulang di PC itu.
+
 ## v3.22.0 - 2026-12-15
 - **SBAR Dokter menarik data langsung dari form CPPT**: diagnosis lengkap dengan nama ICD-10 (mis. "K30 - Functional dyspepsia"), daftar resep per obat (jumlah, dosis, a.c/p.c) menggantikan "Terlampir", dan pemeriksaan fisik (kepala/muka, thorax, abdomen, extremitas) masuk ke kotak "Pemeriksaan fisik & penunjang". Dari daftar pasien, form CPPT dibaca hanya-baca.
 - **Laci SBAR lebih rapi**: Terapi, Pemeriksaan fisik & penunjang, Pemberi instruksi, dan Waktu selebar laci, sehingga nama dokter dan daftar obat tidak terpotong.
