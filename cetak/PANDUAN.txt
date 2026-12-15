@@ -49,6 +49,8 @@ Semua pengaturan ada di ekstensi CCare Klinik: Pengaturan > tab Printer.
    - Kunci pengelola dibutuhkan untuk menambah/menghapus lokasi dan menjadikan Pos Cetak.
 
 Catatan
+- Ukuran kertas (A4/F4/A5) dan bolak-balik: Pos Cetak memakai setelan bawaan printer itu. Atur sekali di
+  komputer Pos: Pengaturan Windows > Printer > nama printer > Preferensi pencetakan.
 - Pos Cetak mati? Surat menunggu 10 menit dan tercetak begitu Pos Cetak menyala.
 - Surat tidak keluar padahal Pos Cetak "Siap"? Cek printer utama Windows di komputer itu
   (Pengaturan > Printer), lalu jalankan PASANG-POS-CETAK.bat lagi.
