@@ -27,6 +27,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     .ringkas .gel{opacity:0;transform:scale(.9);pointer-events:none}
     .dok:hover .gel,.dok:focus-within .gel{opacity:1;transform:none}
     .putus .gel{border-color:#CBD5E1}
+    .gel.tembus{opacity:.35;pointer-events:none}
     .ting{position:relative;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:12px;
       filter:drop-shadow(0 2px 4px rgba(15,23,42,.25));transform-origin:100% 100%;transition:transform 200ms cubic-bezier(.32,.72,0,1)}
     .bicara .ting{transform:scale(1.333)}.bicara .gel{margin-right:16px}   /* 48 px diam, 64 px saat bicara */
@@ -164,6 +165,25 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     clearTimeout(ucap.balik);
     ucap.balik = setTimeout(() => tampil(asal), ms);
   }
+  /* v3.22.0: bila maskot menutupi tombol/tautan/isian halaman, ia naik sendiri sampai tempat kosong (kembali turun saat bebas) */
+  host.style.transition = 'bottom 220ms cubic-bezier(.32,.72,0,1)';
+  const KLIK = 'a,button,input,select,textarea,label,[role=button],[onclick]';
+  const tertutup = (r) => [[.5, .5], [.15, .15], [.85, .15], [.15, .85], [.85, .85]].some(([x, y]) =>
+    document.elementsFromPoint(r.left + r.width * x, r.top + r.height * y).some((el) => el !== host && el !== document.documentElement && el !== document.body && el.closest(KLIK)));
+  function hindar() {
+    if (dok.hidden) return;
+    const kini = parseFloat(host.style.bottom) || 20, r = ting.getBoundingClientRect();
+    for (let naik = 0; naik <= 280; naik += 28) {
+      const geser = 20 + naik - kini;   // + = naik ke atas
+      if (!tertutup({ left: r.left, width: r.width, height: r.height, top: r.top - geser })) { host.style.bottom = (20 + naik) + 'px'; break; }
+    }
+    // gelembung selebar 240 px hampir selalu kena kolom Aksi: jadikan tembus (pudar, klik lewat) bila menutupi tombol
+    const gel = root.querySelector('.gel');
+    gel.classList.remove('tembus');
+    if (!dok.classList.contains('ringkas')) gel.classList.toggle('tembus', tertutup(gel.getBoundingClientRect()));
+  }
+  setInterval(hindar, 1000);
+  addEventListener('scroll', hindar, { passive: true, capture: true });
   chrome.storage.local.get('peran').then((s) => {
     peran = s.peran || '';
     if (terakhir) { tokohKini = ''; tampil(terakhir); }   // tokoh bergantung pada profesi
