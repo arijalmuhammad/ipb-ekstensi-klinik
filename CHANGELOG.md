@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.22.3 - 2026-12-15
+- **Lencana CPPT tidak lagi melayang**: "Tidak ada alergi tercatat", jenis pasien (mis. Mahasiswa), dan penanda S · O / A / P kembali di tempatnya. Sebelumnya gaya lencana TTD ikut terpasang ke lencana ini sehingga muncul di atas kartu resep.
+- **Satuan dosis tidak keluar kartu resep**: di tampilan dua kolom kotak Satuan (Tablet, Kapsul, …) kini selebar kolomnya, tidak melewati garis kartu.
+
 ## v3.22.2 - 2026-12-15
 - **Ctrl+P tidak lagi bisa mengirim berulang tanpa henti**: Pos Cetak mengembalikan printer utamanya ke printer fisik bila berpindah ke "Kirim ke ...", komputer Pos tidak mengunggah cetakan ke lokasinya sendiri, dan pengiriman ke satu lokasi berhenti setelah 20 dokumen dalam 10 menit. Berlaku setelah PASANG-POS-CETAK.bat dan PASANG-CTRL-P.bat dijalankan ulang di PC itu.
 
