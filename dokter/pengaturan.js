@@ -150,16 +150,18 @@ function tampilRinci() {
     <div class="baris"><div class="t"><b>Auto Fill</b><span>${x.p ? 'Isi CPPT poli ini otomatis saat dibuka.' : 'Susunan CPPT poli ini belum dikenali.'}</span></div>
       ${x.p ? `<label class="sk"><input type="checkbox" role="switch" id="rAf"${af ? ' checked' : ''}${mati ? ' disabled' : ''} aria-label="Auto Fill ${esc(x.n)}"><span class="st"></span></label>` : '<span class="na">Belum tersedia</span>'}</div>
     <div class="baris"><div class="t"><b>Siap dipanggil</b><span>Beri tahu saat pasien pindah ke Menunggu Dokter (perawat selesai).</span></div>
-      <div class="sub-sk"><label class="sk kecil">Bunyi <input type="checkbox" role="switch" id="rBunyi"${pp.notif && pp.bunyi ? ' checked' : ''}${!pp.notif || mati ? ' disabled' : ''}></label>
-      ${x.id === 'kia' ? '' : `<label class="sk kecil" title="Dibaca tiap ±1,5 detik; tanpa Cepat tiap ±30 detik">Cepat <input type="checkbox" role="switch" id="rCepat"${pp.notif && pp.cepat ? ' checked' : ''}${!pp.notif || mati ? ' disabled' : ''}></label>`}</div>
       <label class="sk"><input type="checkbox" role="switch" id="rNotif"${pp.notif ? ' checked' : ''}${mati ? ' disabled' : ''} aria-label="Siap dipanggil ${esc(x.n)}"><span class="st"></span></label></div>
-    ${x.p ? '' : '<p class="kosong-poli">Ingin Auto Fill di poli ini? Buka satu CPPT poli ini di C-CARE, tekan <b>Salin struktur halaman CPPT</b> di bawah, lalu tempel ke percakapan.</p>'}</div>
+    <div class="baris anak"><div class="t"><b>Bunyi</b><span>Bunyikan nada saat pasien siap dipanggil.</span></div>
+      <label class="sk"><input type="checkbox" role="switch" id="rBunyi"${pp.notif && pp.bunyi ? ' checked' : ''}${!pp.notif || mati ? ' disabled' : ''} aria-label="Bunyi ${esc(x.n)}"><span class="st"></span></label></div>
+    ${x.id === 'kia' ? '' : `<div class="baris anak"><div class="t"><b>Cepat</b><span>Dibaca tiap ±1,5 detik; tanpa Cepat tiap ±30 detik.</span></div>
+      <label class="sk"><input type="checkbox" role="switch" id="rCepat"${pp.notif && pp.cepat ? ' checked' : ''}${!pp.notif || mati ? ' disabled' : ''} aria-label="Cepat ${esc(x.n)}"><span class="st"></span></label></div>`}
+    ${x.p ? '' : '<p class="kosong-poli">Ingin Auto Fill di poli ini? Buka satu CPPT poli ini di C-CARE, tekan <b>Salin</b> di kartu Alat Auto Fill di bawah, lalu tempel ke percakapan.</p>'}</div>
     ${x.p ? `<div class="kartu ed"><div class="kk"><h2>Isian bawaan</h2><p>Dipakai bila kotak di CPPT masih kosong. Yang berbeda dari bawaan tampil kuning; tekan "Bawaan" untuk mengembalikan.</p></div><div class="ki g2" id="edIsi"></div></div>` : ''}`;
   teksSakelar(box);
   const ubahPer = () => { per[x.id] = { notif: $('rNotif').checked, bunyi: $('rNotif').checked && $('rBunyi').checked, cepat: $('rNotif').checked && !!($('rCepat') && $('rCepat').checked) }; };
   $('rNotif').onchange = () => { if ($('rNotif').checked && !per[x.id]?.notif) { $('rBunyi').checked = true; } ubahPer(); simpan('siap'); tampilDaftar(); tampilRinci(); $('rNotif').focus(); };
-  $('rBunyi').onchange = () => { ubahPer(); simpan('siap'); };
-  if ($('rCepat')) $('rCepat').onchange = () => { ubahPer(); simpan('siap'); };
+  $('rBunyi').onchange = () => { ubahPer(); simpan('siap'); teksSakelar(box); };
+  if ($('rCepat')) $('rCepat').onchange = () => { ubahPer(); simpan('siap'); teksSakelar(box); };
   if ($('rAf')) $('rAf').onchange = () => { ic.poliMati = Object.assign({}, ic.poliMati); if ($('rAf').checked) delete ic.poliMati[x.id]; else ic.poliMati[x.id] = true; teksSakelar(box); simpan('isi'); tampilDaftar(); };
   if (x.p) tampilEditor(x.p, $('edIsi'));
   tampilDetak();
