@@ -128,6 +128,7 @@
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]){order:4;grid-column:auto}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__IntensitasDosis"]){order:5}
   .sjc-dua-kanan #GrupResep .sjc-waktu-teks{display:none}
+  .sjc-dua-kanan #GrupResep td span.select2-container{max-width:100%!important;width:100%!important}   /* cppt-resep.js memaku Satuan 170px: di kartu sempit keluar garis */
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([id*="__Keterangan"]){order:6;flex-wrap:wrap}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:first-child::before{content:"Waktu"}
   .sjc-dua-kanan #GrupResep table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:13px;line-height:1.3}
