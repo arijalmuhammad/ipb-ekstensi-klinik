@@ -1,6 +1,7 @@
 # Catatan perubahan CCare Klinik
 
 ## v3.22.3 - 2026-12-15
+- **Lencana CPPT tidak lagi melayang**: "Tidak ada alergi tercatat", jenis pasien (mis. Mahasiswa), dan penanda S · O / A / P kembali di tempatnya. Sebelumnya gaya lencana TTD ikut terpasang ke lencana ini sehingga muncul di atas kartu resep.
 - **Satuan dosis tidak keluar kartu resep**: di tampilan dua kolom kotak Satuan (Tablet, Kapsul, …) kini selebar kolomnya, tidak melewati garis kartu.
 
 ## v3.22.0 - 2026-12-15
