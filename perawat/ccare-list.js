@@ -156,8 +156,8 @@
     if (!jalan || !PERAWAT) return;
     if (document.visibilityState === 'visible') {
       const r = await C.kirim({ cetak: 'tanda' });
-      if (r && r.ok && pindahLokal) {   // sekali: tanda lokal lama (sebelum 3.18.0) ikut dikirim agar tidak hilang
-        pindahLokal = false;
+      if (r && r.ok && pindahLokal) {   // sekali per komputer (bukan per muat halaman): tanda lokal lama (sebelum 3.18.0) ikut dikirim agar tidak hilang
+        pindahLokal = false; chrome.storage.local.set({ tandaPindah: true }).catch(() => {});
         for (const [id, tgl] of Object.entries(HITUNG)) if (!(r.data || {})[id]) { const k = await C.kirim({ cetak: 'tandai', id, tgl }); if (k && k.ok) r.data = k.data; }
       }
       if (r && r.ok) terimaTanda(r.data);
@@ -442,7 +442,8 @@
     jalan = true;
     st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     try {   // tanda (lokal, pangkas >7 hari); format lama "hapus|tgl" tidak dipakai lagi
-      const { ccareHitung = {} } = await chrome.storage.local.get('ccareHitung');
+      const { ccareHitung = {}, tandaPindah } = await chrome.storage.local.get(['ccareHitung', 'tandaPindah']);
+      pindahLokal = !tandaPindah;   // 3.22.1: tanpa ini tanda yang dibatalkan PC lain terkirim ulang (tertulis lagi ke KV) saat halaman dimuat
       const batas = new Date(Date.now() + 7 * 36e5 - 7 * 864e5).toISOString().slice(0, 10);
       HITUNG = {}; let pangkas = false;
       Object.entries(ccareHitung).forEach(([id, v]) => { const tgl = v === true ? C.tglHariIni() : String(v); if (!tgl.startsWith('hapus|') && tgl >= batas) HITUNG[id] = tgl; else pangkas = true; });
