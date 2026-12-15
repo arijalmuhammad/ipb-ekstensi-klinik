@@ -1,4 +1,4 @@
-/* CPPT dokter "Dua kolom kerja" (desain 3.17.0) — hanya susunan di layar Anda; data, nama isian, dan tombol C-CARE tidak berubah.
+/* CPPT dokter "Dua kolom kerja" (desain 3.19.0) — hanya susunan di layar Anda; data, nama isian, dan tombol C-CARE tidak berubah.
  *  - Banner pasien: nama, ALERGI (merah), jenis pasien, chip RM/umur/JK/jam; 8 ubin TTV (abnormal = kuning/merah + teks).
  *  - Kiri: kartu S·O (anamnesa, pemeriksaan fisik), A (diagnosa), P (tata laksana, pengobatan).
  *  - Kanan: resep obat + alat kesehatan + total harga, surat istirahat & lab, kartu Tindak lanjut.  Bilah Simpan selalu terlihat.

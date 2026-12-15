@@ -513,7 +513,7 @@ $('icdIsiSering').onclick = async () => {
 };
 $('icdKosong').onclick = async () => { icdPilihan = []; await simpanIcd(); gambarIcd(); $('icdKet').textContent = 'Kosong — CPPT memakai 12 yang paling sering.'; };
 chrome.storage.local.get('icdPilihan').then(s => { icdPilihan = (s.icdPilihan || []).filter(x => x && x.kode); gambarIcd(); });
-/* v3.17.0: kategori diagnosa cepat ("Nama: KODE, KODE" per baris) → icdKategori [{nama, kode:[{kode, teks}]}]; nama penyakit dicari di C-CARE */
+/* v3.19.0: kategori diagnosa cepat ("Nama: KODE, KODE" per baris) → icdKategori [{nama, kode:[{kode, teks}]}]; nama penyakit dicari di C-CARE */
 chrome.storage.local.get('icdKategoriTeks').then(s => { $('icdKategoriTeks').value = s.icdKategoriTeks || ''; });
 $('icdKatSimpan').onclick = async () => {
   const b = $('icdKatSimpan'), teks = $('icdKategoriTeks').value; b.disabled = true; $('icdKatKet').textContent = 'Mencari nama kode di C-CARE…';

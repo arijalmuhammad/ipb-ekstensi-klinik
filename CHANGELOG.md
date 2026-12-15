@@ -1,6 +1,6 @@
 # Catatan perubahan CCare Klinik
 
-## v3.17.0 - 2026-12-15
+## v3.19.0 - 2026-12-15
 - **CPPT dokter tampil baru** sesuai desain yang disetujui: banner pasien dengan alergi merah dan 8 ubin tanda vital, tab tahap berbentuk tombol, kartu S·O, A, dan P di kiri, serta resep, surat & lab, dan kartu Tindak lanjut di kanan. Huruf Inter, jarak kelipatan 4 px, dan rapi di HP.
 - **Resep obat dan alat kesehatan** tampil sebagai kartu per item, dengan Total harga obat di bawahnya.
 - **Pengobatan terisi otomatis dari resep** dalam versi singkat, misalnya "Paracetamol 500 3×1", selama belum diketik sendiri.
