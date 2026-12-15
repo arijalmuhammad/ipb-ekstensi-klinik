@@ -3,7 +3,7 @@
 (() => {
   if (window.__notifPoliCCare) return;
   window.__notifPoliCCare = true;
-  const { ROOMS, CFG_KEY, normCfg, cleanId, aktifUntuk, KUNCI_AKTIF } = NOTIF_POLI;
+  const { ROOMS, CFG_KEY, normCfg, cleanId, aktifUntuk, KUNCI_AKTIF, RUANG_PERAN } = NOTIF_POLI;
   const alive = () => { try { return !!chrome.runtime.id; } catch (e) { return false; } };
 
   function scan() {
@@ -38,10 +38,11 @@
     const o = await chrome.storage.local.get([CFG_KEY, 'notifStatus'].concat(KUNCI_AKTIF));
     if (!aktifUntuk(o)) { ccpDok.tampil(null); return; }
     const cfg = normCfg(o[CFG_KEY]), s = o.notifStatus || {};
-    const act = ROOMS.filter(r => cfg.enabled[r.key] && cleanId(cfg.ids[r.key]));
+    const tetap = RUANG_PERAN[o.peran], alamat = r => r.key === 'kia' && !cleanId(cfg.ids.kia) ? '/Kia' : '/Poli/Index/' + cleanId(cfg.ids[r.key]);   // v3.21.0: Bidan/Nutrisionis ruangan tetap
+    const act = ROOMS.filter(r => (tetap ? tetap.includes(r.key) : cfg.enabled[r.key]) && (r.key === 'kia' || cleanId(cfg.ids[r.key])));
     const ruang = act[0] ? act[0].key : 'umum';
     const nama = act.length > 2 ? act.length + ' ruangan' : act.map(r => r.name).join(', ');
-    const buka = r => () => { if (globalThis.ccpSiapLembar) return globalThis.ccpSiapLembar(); const t = '/Poli/Index/' + cleanId(cfg.ids[r.key]); if (location.pathname.toLowerCase() !== t.toLowerCase()) location.href = t; };   // v3.15.0: sudah di ruangan itu = tidak dimuat ulang, maskot cukup menyapa   // Dokter: daftar Siap dipanggil
+    const buka = r => () => { if (globalThis.ccpSiapLembar) return globalThis.ccpSiapLembar(); const t = alamat(r); if (location.pathname.toLowerCase() !== t.toLowerCase()) location.href = t; };   // v3.15.0: sudah di ruangan itu = tidak dimuat ulang, maskot cukup menyapa   // Dokter: daftar Siap dipanggil
     const jumlah = s.waiting || 0;
     if (!cfg.master) return ccpDok.tampil({ ruang, keadaan: 'putus', judul: 'Notif dijeda', isi: 'Nyalakan di Pengaturan → Bunyi' });
     if (!act.length) return ccpDok.tampil({ ruang, keadaan: 'putus', judul: 'Pilih ruangan', isi: 'Pengaturan → Bunyi' });

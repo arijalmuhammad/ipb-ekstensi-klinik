@@ -25,7 +25,7 @@
       <div class="baris"><div class="t"><b>Nada</b><span>Diputar sebelum nama pasien disebut.</span></div>
         <div class="aksi"><select id="notifNada" aria-label="Nada"></select><button type="button" class="kedua" id="notifCobaNada">Coba</button></div></div>
       <div class="baris"><div class="t"><b>Volume</b></div><input type="range" id="notifVolume" min="0" max="1" step="0.05" aria-label="Volume"></div>
-      <div class="baris"><div class="t"><b>Sebut nama pasien</b><span>"Pasien baru, Nama. Ruangan."</span></div>${sk('notifSebut')}</div>
+      <div class="baris"><div class="t"><b>Sebut nama pasien</b><span>"Ada pasien baru, Ibu Nama, mahasiswa, mau ke Poli Umum." dengan suara hewan maskot.</span></div>${sk('notifSebut')}</div>
       <div class="baris"><div class="t"><b>Suara</b></div>
         <div class="aksi"><select id="notifSuara" aria-label="Suara"></select><button type="button" class="kedua" id="notifCobaSuara">Coba</button></div></div>
       <div class="baris"><div class="t"><b>Kecepatan bicara</b></div><input type="range" id="notifKecepatan" min="0.6" max="1.4" step="0.05" aria-label="Kecepatan bicara"></div>

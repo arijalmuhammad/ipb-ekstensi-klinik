@@ -6,7 +6,7 @@
  * 2 baris), putus (abu-abu). Ganti tokoh = muncul memantul 0,8 → 1. Dipakai notif/halaman.js, farmasi/daftar.js,
  * lab/orderan.js lewat ccpDok.tampil(), dan pesan singkat lewat ccpDok.ucap(). Tab SBAR tetap di tepi kanan.
  * v3.15.0 interaktif: mata mengikuti kursor, badan condong saat kursor dekat, mulut terbuka saat disorot, klik = menekuk
- * lalu melompat + bunyi pendek + satu kalimat penyemangat yang dibacakan, tertidur setelah 8 detik tanpa gerak kursor (hanya saat tidak ada antrean). */
+ * lalu melompat + bunyi pendek + satu kalimat penyemangat yang dibacakan (v3.21.0: suara hewan dari latar), tertidur setelah 8 detik tanpa gerak kursor (hanya saat tidak ada antrean). */
 globalThis.ccpDok = globalThis.ccpDok || (() => {
   let peran = '';
   const TOKOH_RUANG = { umum: 'dokter', sehat: 'dokter', tindakan: 'perawat', gigi: 'gigi', kia: 'bidan', gizi: 'gizi', prolanis: 'gizi', farmasi: 'apoteker', lab: 'atlm' };
@@ -99,20 +99,15 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     P.miring.t = dekat * Math.max(-1, Math.min(1, dx / 160)) * 5; P.tegak.t = dekat * 0.05;
     bangun(); gerakkan();
   }, { passive: true });
-  /* Suara saat diklik (pilihan Arijal): "pop" pendek + kalimat dibacakan suara Bahasa Indonesia bawaan peramban bila ada. */
-  try { speechSynthesis.getVoices(); } catch (e) { /* daftar suara dimuat di belakang */ }
+  /* Suara saat diklik (pilihan Arijal): "pop" pendek di halaman + kalimat dibacakan latar ekstensi dengan suara hewan tokoh (v3.21.0) */
   function suara(teks) {
     try {
       const ac = suara.ac || (suara.ac = new AudioContext()), o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
       o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(880, t + 0.08);
       g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
       o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.15);
-      const v = speechSynthesis.getVoices().find((x) => /^id/i.test(x.lang));
-      if (!teks || !v) return;
-      const u = new SpeechSynthesisUtterance(teks);
-      u.voice = v; u.lang = 'id-ID'; u.pitch = 1.3; u.rate = 1.05;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
     } catch (e) { /* tanpa perangkat suara: maskot tetap bergerak */ }
+    if (teks) chrome.runtime.sendMessage({ notif: 'ucap', teks, tokoh: tokohKini }).catch(() => {});
   }
   ting.addEventListener('click', () => {
     P.tekuk.x = 1; P.lompat.v = -9; bangun(); gerakkan();
