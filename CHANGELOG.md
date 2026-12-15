@@ -1,6 +1,6 @@
 # Catatan perubahan CCare Klinik
 
-## v3.22.1 - 2026-12-15
+## v3.22.3 - 2026-12-15
 - **Satuan dosis tidak keluar kartu resep**: di tampilan dua kolom kotak Satuan (Tablet, Kapsul, …) kini selebar kolomnya, tidak melewati garis kartu.
 
 ## v3.22.0 - 2026-12-15
