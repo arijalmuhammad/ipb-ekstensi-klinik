@@ -102,6 +102,7 @@
         radio.parentNode.insertBefore(bungkus, radio); bungkus.appendChild(radio);
         let n = bungkus.nextSibling;
         while (n && !(n.nodeType === 1 && n.tagName === 'INPUT')) { const lanjut = n.nextSibling; bungkus.appendChild(n); n = lanjut; }
+        bungkus.append(radio.value === 'true' ? ' (a.c)' : ' (p.c)');   // singkatan resep: ante cibum / post cibum
       });
     });
   }

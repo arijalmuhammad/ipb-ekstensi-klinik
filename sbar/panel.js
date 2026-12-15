@@ -17,17 +17,17 @@
       ['keluhan', 'Keluhan saat ini', 6, 'area'], ['dx', 'Diagnosis (satu per baris)', 6, 'area']] },
     { k: 'B', judul: 'Background', ket: 'Riwayat yang memengaruhi keputusan', f: [
       ['rpd', 'Riwayat penyakit dahulu', 3, 'area'], ['alergi', 'Alergi', 3, 'area'],
-      ['terapi', 'Terapi diberikan', 3, 'area'], ['penunjang', 'Pemeriksaan penunjang', 3, 'area']] },
+      ['terapi', 'Terapi diberikan', 6, 'area'], ['penunjang', 'Pemeriksaan fisik & penunjang', 6, 'area']] },
     { k: 'A', judul: 'Assessment', ket: 'Tanda vital saat ini; nilai di luar ambang ditandai', f: [
       ['td', 'TD', 1], ['nadi', 'Nadi', 1], ['suhu', 'Suhu', 1], ['rr', 'RR', 1], ['spo2', 'SpO2', 1]] },
     { k: 'R', judul: 'Recommendation', ket: 'Instruksi atau rencana yang diminta', f: [
-      ['instruksi', 'Instruksi / rencana tindakan (wajib)', 6, 'area'], ['pemberi_nama', 'Pemberi instruksi', 3], ['pemberi_waktu', 'Waktu', 3]] }
+      ['instruksi', 'Instruksi / rencana tindakan (wajib)', 6, 'area'], ['pemberi_nama', 'Pemberi instruksi', 6], ['pemberi_waktu', 'Waktu', 6]] }
   ];
   // v3.16.0 (desain "Ringkas", pilihan Arijal): identitas jadi satu kartu (isian muncul lewat Ubah), tanda vital lima ubin
   // sejajar, kotak teks setinggi isinya, tiap bagian bisa disembunyikan. Bagian tersembunyi tetap ikut terkirim.
   const IDENTITAS = ['nama_px', 'no_rm', 'jenis_kelamin', 'umur', 'tgl_lahir'];
   const SATUAN = { td: 'mmHg', nadi: 'x/mnt', suhu: '°C', rr: 'x/mnt', spo2: '%' };
-  const PASANGAN = { rpd: 'alergi', alergi: 'rpd', terapi: 'penunjang', penunjang: 'terapi' };   // kotak sebaris dibuat sama tinggi
+  const PASANGAN = { rpd: 'alergi', alergi: 'rpd' };   // kotak sebaris dibuat sama tinggi
   const FIELD_UI = BAGIAN.flatMap(b => b.f.map(([id, label, lebar, jenis]) => ({ id, label, lebar, area: jenis === 'area', bagian: b.k })));
 
   // Nama label / judul kolom di C-Care yang dianggap sama dengan field (urut prioritas, sudah dinormalisasi).
@@ -879,6 +879,14 @@
         } finally { dokLuar = null; }
       }
     } catch (e) { /* jaringan/login: tetap pakai data yang sudah terbaca */ }
+    if (x && tepat) {   // v3.22.0: diagnosis + nama ICD, resep, dan pemeriksaan fisik langsung dari form CPPT (bukan "Terlampir"/kode saja)
+      let doc = id === idKunjunganHalaman() ? document : null;
+      if (!doc) try { const r = await fetch('/Poli/Ubah/' + id, { credentials: 'include', cache: 'no-store' }); if (r.ok) doc = new DOMParser().parseFromString(await r.text(), 'text/html'); } catch (e) { /* tetap pakai Detail */ }
+      const c = doc ? bacaCppt(doc) : {};
+      if (c.dx) x.dx = c.dx;
+      if (c.terapi) x.terapi = c.terapi;
+      if (c.fisik) x.penunjang = [c.fisik, x.penunjang !== '-' && x.penunjang].filter(Boolean).join('\n');
+    }
     if (saya !== giliranDetail) return;   // pengguna sudah memilih pasien lain
     if (x) {
       const kini = ambilNilaiMentah();
@@ -898,6 +906,25 @@
       isiPanel(kini);
       pesan(ringkasan(kini) + ' Data lengkap tidak terambil (login C-CARE?).');
     }
+  }
+  // Form CPPT (/Poli/Ubah/{id}, halaman ini atau hasil fetch): baris resep yang dihapus disembunyikan C-CARE, jadi dilewati
+  function bacaCppt(doc) {
+    const v = (id) => { const el = doc.getElementById(id); return el ? rapikan(el.tagName === 'SELECT' ? ((el.selectedOptions[0] || {}).text || '') : el.value) : ''; };
+    const kp = doc.getElementById('KodePenyakit');
+    const dx = (kp ? Array.from(kp.selectedOptions).map(o => rapikan(o.text).replace(/\s*\/\s*/, ' - ')) : []).concat(/^-*$/.test(v('Diagnosa')) ? [] : [v('Diagnosa')]);
+    const terapi = Array.from(doc.querySelectorAll('#GrupResep > tr[id^="Resep_"]')).filter(tr => tr.style.display !== 'none').map(tr => {
+      const i = tr.id.split('_')[1], racik = (doc.getElementById('isRacikan_' + i) || {}).checked;
+      const s = doc.getElementById('obat_' + i), o = s && s.value ? s.selectedOptions[0] : null;
+      const nama = racik ? v('ListResep_' + i + '__NamaRacikan') || 'Racikan' : o ? rapikan(o.text.replace(/\((Stok|Harga)[^)]*\)/gi, '')) : '';
+      if (!nama) return '';
+      const mk = doc.querySelector('input[name="ListResep[' + i + '].IsSebelumMakan"]:checked');
+      const sat = (doc.querySelector('[name="ListResep[' + i + '].SatuanPembagiDosisId"]') || {}).selectedOptions;
+      const jml = v('ListResep_' + i + '__JumlahObat'), a = v('ListResep_' + i + '__IntensitasDosis'), b = v('ListResep_' + i + '__JumlahDosis');
+      return [nama, jml && jml + ' ' + rapikan(sat && sat[0] ? sat[0].text : ''), a && a + '×' + (b || 1) + (mk ? (mk.value === 'true' ? ' a.c' : ' p.c') : '')].filter(Boolean).join(' · ');
+    }).filter(Boolean).join('\n');
+    const fisik = [['Kepala/muka', 'KepalaMuka'], ['Thorax', 'Thorax'], ['Abdomen', 'Abdomen'], ['Extremitas', 'Extremitas']]
+      .map(([t, id]) => v(id) && !/^-*$/.test(v(id)) ? t + ': ' + v(id) : '').filter(Boolean).join('\n');
+    return { dx: dx.join('\n'), terapi, fisik };
   }
   function ambilNilaiMentah() { const o = {}; FIELD_UI.forEach(f => { o[f.id] = ($('f_' + f.id).value || '').trim(); }); return o; }
 

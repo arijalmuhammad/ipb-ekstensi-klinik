@@ -169,6 +169,21 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     clearTimeout(ucap.balik);
     ucap.balik = setTimeout(() => tampil(asal), ms);
   }
+  /* v3.22.0: bila maskot menutupi tombol/tautan/isian halaman, ia naik sendiri sampai tempat kosong (kembali turun saat bebas) */
+  host.style.transition = 'bottom 220ms cubic-bezier(.32,.72,0,1)';
+  const KLIK = 'a,button,input,select,textarea,label,[role=button],[onclick]';
+  const tertutup = (r) => [[.5, .5], [.15, .15], [.85, .15], [.15, .85], [.85, .85]].some(([x, y]) =>
+    document.elementsFromPoint(r.left + r.width * x, r.top + r.height * y).some((el) => el !== host && el !== document.documentElement && el !== document.body && el.closest(KLIK)));
+  function hindar() {
+    if (dok.hidden) return;
+    const r = ting.getBoundingClientRect();
+    for (let naik = 0; naik <= 280; naik += 28) {
+      const kotak = { left: r.left, width: r.width, height: r.height, top: innerHeight - 20 - naik - r.height };
+      if (!tertutup(kotak)) { host.style.bottom = (20 + naik) + 'px'; return; }
+    }
+  }
+  setInterval(hindar, 1000);
+  addEventListener('scroll', hindar, { passive: true, capture: true });
   chrome.storage.local.get('peran').then((s) => {
     peran = s.peran || '';
     if (terakhir) { tokohKini = ''; tampil(terakhir); }   // tokoh bergantung pada profesi

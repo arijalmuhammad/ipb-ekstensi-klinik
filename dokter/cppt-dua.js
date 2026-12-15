@@ -318,7 +318,7 @@
     kartuTl.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', String(tl === '1' && b.dataset.st === st)));
     const ob = kartuTl.querySelector('[data-st="4"]'), kurang = !adaObat(); ob.classList.toggle('kurang', kurang); ob.title = kurang ? 'Resep masih kosong' : 'Status Menunggu Obat (belum disimpan)';
   }
-  /* Pengobatan = ringkasan resep ("Paracetamol 500 3×1, Ambroxol 30 3×1") selama belum diketik sendiri */
+  /* Pengobatan = ringkasan resep ("Paracetamol 500 3×1 p.c, Ambroxol 30 3×1 p.c") selama belum diketik sendiri */
   let pengobatanOto = '';
   function ringkasResep() {
     return [...document.querySelectorAll('#GrupResep > tr[id^="Resep_"]')].filter(tr => tr.style.display !== 'none').map(tr => {
@@ -328,7 +328,8 @@
       else { const s = document.getElementById('obat_' + i), o = s && s.selectedIndex > 0 && s.value ? s.options[s.selectedIndex] : null; if (o) nama = bersih(o.text.split('[')[0].replace(/\(.*$/, '').replace(/\s+mg\b/i, '')); }
       if (!nama) return '';
       const a = bersih((document.getElementById(`ListResep_${i}__IntensitasDosis`) || {}).value), b = bersih((document.getElementById(`ListResep_${i}__JumlahDosis`) || {}).value);
-      return a ? `${nama} ${a}×${b || 1}` : nama;
+      const mk = document.querySelector(`input[name="ListResep[${i}].IsSebelumMakan"]:checked`), w = mk ? (mk.value === 'true' ? ' a.c' : ' p.c') : '';
+      return a ? `${nama} ${a}×${b || 1}${w}` : nama + w;
     }).filter(Boolean).join(', ');
   }
   function sinkronPengobatan() {
