@@ -515,6 +515,25 @@ $('icdIsiSering').onclick = async () => {
 };
 $('icdKosong').onclick = async () => { icdPilihan = []; await simpanIcd(); gambarIcd(); $('icdKet').textContent = 'Kosong — CPPT memakai 12 yang paling sering.'; };
 chrome.storage.local.get('icdPilihan').then(s => { icdPilihan = (s.icdPilihan || []).filter(x => x && x.kode); gambarIcd(); });
+/* v3.19.0: kategori diagnosa cepat ("Nama: KODE, KODE" per baris) → icdKategori [{nama, kode:[{kode, teks}]}]; nama penyakit dicari di C-CARE */
+chrome.storage.local.get('icdKategoriTeks').then(s => { $('icdKategoriTeks').value = s.icdKategoriTeks || ''; });
+$('icdKatSimpan').onclick = async () => {
+  const b = $('icdKatSimpan'), teks = $('icdKategoriTeks').value; b.disabled = true; $('icdKatKet').textContent = 'Mencari nama kode di C-CARE…';
+  const icdKategori = [], gagal = [];
+  for (const baris of teks.split('\n')) {
+    const m = baris.match(/^\s*([^:]+?)\s*:\s*(.+)$/); if (!m) continue;
+    const kode = [];
+    for (const k of m[2].split(/[,;\s]+/).map(x => x.trim().toUpperCase().replace(/\./g, '')).filter(Boolean)) {
+      const h = (await cariIcd(k)).find(x => String(x.kode).toUpperCase() === k);
+      if (!h) gagal.push(k);
+      kode.push({ kode: h ? h.kode : k, teks: h ? h.teks : k });
+    }
+    if (kode.length) icdKategori.push({ nama: m[1], kode });
+  }
+  await chrome.storage.local.set({ icdKategori, icdKategoriTeks: teks });
+  b.disabled = false;
+  $('icdKatKet').textContent = !icdKategori.length ? 'Kategori dikosongkan — CPPT memakai daftar 1–12.' : `${icdKategori.length} kategori tersimpan.` + (gagal.length ? ` Nama tidak ditemukan: ${gagal.join(', ')} (periksa kodenya; pastikan C-CARE sudah login).` : '');
+};
 
 /* v4.6: sakelar Scan jasa & Balon anamnesa (tersimpan sendiri, ikut akun Chrome) */
 (() => {
