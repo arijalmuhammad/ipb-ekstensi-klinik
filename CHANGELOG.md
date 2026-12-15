@@ -2,6 +2,7 @@
 
 ## v3.20.0 - 2026-12-15
 - **Balon "Cetak berapa label?" ATLM menampilkan pasien**: nama, No. RM, jenis kelamin, dan tanggal lahir dengan tombol Salin (format dd/mm/yyyy). Cara cetak label tidak berubah.
+- **Label lab kembali satu panel penuh** karena printer label PC Lab sudah diperbaiki: nama besar selebar label, RM dan tanggal lahir di baris bawah, L/P di kotak hitam.
 
 ## v3.19.0 - 2026-12-15
 - **CPPT dokter tampil baru** sesuai desain yang disetujui: banner pasien dengan alergi merah dan 8 ubin tanda vital, tab tahap berbentuk tombol, kartu S·O, A, dan P di kiri, serta resep, surat & lab, dan kartu Tindak lanjut di kanan. Huruf Inter, jarak kelipatan 4 px, dan rapi di HP.
