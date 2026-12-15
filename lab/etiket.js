@@ -16,7 +16,7 @@
   }
 
   // balon "Cetak berapa label?": tombol 1–5, atau tekan angka 1–9; Esc/Batal = tidak mencetak
-  function tanyaJumlah() {
+  function tanyaJumlah(p) {
     return new Promise((selesai) => {
       const d = document.createElement('dialog');
       d.setAttribute('aria-label', 'Jumlah label');
@@ -31,14 +31,39 @@
       const kunci = (e) => { if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tutup(+e.key); } };
       d.addEventListener('cancel', (e) => { e.preventDefault(); tutup(null); });
       document.addEventListener('keydown', kunci, true);
-      d.append(judul, baris, batal); document.body.appendChild(d); d.showModal(); baris.firstChild.focus();
+      // v3.20.0: kartu pasien (nama, RM, L/P) + tanggal lahir dengan tombol Salin
+      const ps = document.createElement('div'); ps.style.cssText = 'border:1px solid #E2E8F0;border-radius:8px;margin:0 0 12px';
+      const nm = document.createElement('div'); nm.style.cssText = 'padding:8px 12px;font-weight:600;border-bottom:1px solid #E2E8F0;overflow-wrap:anywhere';
+      nm.textContent = p.Nama;
+      const sub = document.createElement('small'); sub.style.cssText = 'display:block;font-weight:400;font-size:13px;color:#586579';
+      sub.textContent = ['RM ' + (p.NoRekamMedis || '-'), jkSingkat(p.JenisKelamin)].filter(Boolean).join(' · ');
+      nm.appendChild(sub);
+      const lahir = tglId(p.TanggalLahir);
+      const br = document.createElement('div'); br.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 4px 4px 12px;min-height:44px;box-sizing:border-box';
+      const tk = document.createElement('div'); const kt = document.createElement('span'); kt.style.cssText = 'display:block;font-size:13px;color:#586579'; kt.textContent = 'Tanggal lahir';
+      const nil = document.createElement('b'); nil.style.cssText = 'display:block;font-size:16px;font-variant-numeric:tabular-nums'; nil.textContent = lahir || '-';
+      tk.append(kt, nil);
+      const IKON_SALIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+      const salin = tombol('', 'width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid #CBD5E1;background:#fff;color:#2F5597');
+      salin.title = 'Salin tanggal lahir'; salin.setAttribute('aria-label', 'Salin tanggal lahir'); salin.innerHTML = IKON_SALIN; salin.disabled = !lahir;
+      salin.onclick = () => navigator.clipboard.writeText(lahir).then(() => {
+        kt.textContent = 'Tanggal lahir · tersalin';
+        salin.style.cssText += ';background:#EAF4E6;border-color:#2E7D32;color:#2E7D32';
+        salin.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+      }, () => { kt.textContent = 'Tanggal lahir · gagal disalin'; });
+      br.append(tk, salin); ps.append(nm, br);
+      d.append(judul, ps, baris, batal); document.body.appendChild(d); d.showModal(); baris.firstChild.focus();
     });
   }
 
-  async function cetak(id, tgl, jumlah) {
+  async function ambilPasien(id) {
     const r = await fetch('/Ajax/GetPasien', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: 'PasienID=' + encodeURIComponent(id) });
     const p = r.ok ? await r.json().catch(() => null) : null;
     if (!p || !p.Nama) throw new Error('Data pasien tidak terbaca dari C-CARE.');
+    return p;
+  }
+
+  async function cetak(p, tgl, jumlah) {
     const c = document.createElement('canvas'); c.width = LABEL_W; c.height = LABEL_H;
     const g = c.getContext('2d', { willReadFrequently: true });
     gambarLabel(g, { nama: p.Nama, lahir: tglId(p.TanggalLahir), jk: jkSingkat(p.JenisKelamin), periksa: tglId(tgl), rm: p.NoRekamMedis || '' });
@@ -57,8 +82,8 @@
     if (sibuk) return;
     sibuk = true;
     let jumlah = 1;
-    tanyaJumlah()
-      .then((n) => { if (!n) throw null; jumlah = n; kabar('Mencetak ' + n + ' label…'); return cetak(id, tgl, n); })
+    ambilPasien(id)
+      .then((p) => tanyaJumlah(p).then((n) => { if (!n) throw null; jumlah = n; kabar('Mencetak ' + n + ' label…'); return cetak(p, tgl, n); }))
       .then((nama) => kabar(jumlah + ' label ' + nama + ' terkirim ke printer label.'))
       .catch((x) => {
         if (x === null) return;   // Batal
