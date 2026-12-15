@@ -72,12 +72,21 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     const sapa = u < 17 ? 'Adik ' : /^l/.test(jk) ? 'Bapak ' : /^p/.test(jk) ? 'Ibu ' : '';
     return sapa + judul(p.nama) + (p.jp ? ', ' + String(p.jp).toLowerCase() : '');
   }
+  /* v3.23.0: Pengaturan → Bunyi → Suara maskot (semua profesi), tersimpan di storage.local suaraMaskot */
+  const SUARA_KEY = 'suaraMaskot';
+  const GAYA = { biasa: [0, 0], kartun: [0.35, 0.1], super: [0.6, 0.2] };   // tambahan [nada, kecepatan] untuk semua hewan
+  async function getSuara() {
+    const o = (await chrome.storage.local.get(SUARA_KEY))[SUARA_KEY] || {};
+    const hewan = {};
+    for (const k in SUARA) hewan[k] = Object.assign({ sapa: SUARA[k][0], nada: SUARA[k][1], cepat: SUARA[k][2] }, (o.hewan || {})[k]);
+    return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa' }, o, { hewan });
+  }
   const POLA = [(o, r) => `Ada pasien baru, ${o}, mau ke ${r}.`, (o, r) => `${o} sudah datang. Tujuannya ${r}.`,
     (o, r) => `Pasien ${r} masuk lagi: ${o}.`, (o, r) => `Giliran ${o}, di ${r}. Siap-siap ya.`];
   let pola = 0;
-  /** kalimat panggilan bergiliran supaya tidak itu-itu saja; r = nama ruangan */
-  const kalimat = (p, r) => POLA[pola++ % POLA.length](sebutan(p), r);
+  /** kalimat panggilan bergiliran supaya tidak itu-itu saja; r = nama ruangan; o = setelan getSuara (jenis, gilir) */
+  const kalimat = (p, r, o = {}) => POLA[o.gilir === false ? 0 : pola++ % POLA.length](sebutan(o.jenis === false ? Object.assign({}, p, { jp: '' }) : p), r);
   function matchRoom(text) { const t = String(text || '').toLowerCase(); return ROOMS.find(r => r.re.test(t)) || null; }
 
-  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul };
+  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul, SUARA_KEY, getSuara, GAYA };
 })();

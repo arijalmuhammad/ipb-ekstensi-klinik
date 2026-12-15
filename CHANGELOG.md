@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.23.0 - 2026-12-15
+- **Kartu baru "Suara maskot" di Pengaturan → Bunyi untuk semua profesi yang punya maskot**: pilih suara, gaya suara (Biasa, Kartun, Kartun super), volume, serta sakelar sebut pasien baru, sebut jenis pasien, sapaan hewan, efek suara hewan, dan kalimat bergantian.
+- **Atur tiap hewan sendiri**: sapaan, nada, dan kecepatan dengan tombol Uji, plus Kembalikan bawaan.
+- **Efek suara hewan**: bunyi pendek khas tiap hewan sebelum kalimat, dibuat di komputer tanpa internet.
+- **Suara di komputer didahulukan** (mis. Microsoft Andika) sehingga nama pasien tidak keluar ke internet. Suara Google online tetap bisa dipilih. Baris Suara, Kecepatan, dan Sebut nama di kartu Notif Poli pindah ke kartu ini.
+
 ## v3.22.0 - 2026-12-15
 - **SBAR Dokter menarik data langsung dari form CPPT**: diagnosis lengkap dengan nama ICD-10 (mis. "K30 - Functional dyspepsia"), daftar resep per obat (jumlah, dosis, a.c/p.c) menggantikan "Terlampir", dan pemeriksaan fisik (kepala/muka, thorax, abdomen, extremitas) masuk ke kotak "Pemeriksaan fisik & penunjang". Dari daftar pasien, form CPPT dibaca hanya-baca.
 - **Laci SBAR lebih rapi**: Terapi, Pemeriksaan fisik & penunjang, Pemberi instruksi, dan Waktu selebar laci, sehingga nama dokter dan daftar obat tidak terpotong.

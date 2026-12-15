@@ -5,22 +5,22 @@
 (() => {
   const PERAN = {
     dokter:  { nama: 'Dokter',       dir: 'dokter',  ket: 'Semua poli: isi cepat, CPPT, surat, resep; MCU + interpretasi lab.',
-               skrip: ['dokter/scan-core.js','mcu/isi-cepat-bawaan.js','dokter/pengaturan.js','dokter/pcare-pengaturan.js','dokter/lib-qr.js','dokter/pengaturan-tablet.js','dokter/pengaturan-qr.js','dokter/perbarui.js','dokter/update-server.js','dokter/pengaturan-cari.js','notif/bersama.js','notif/pengaturan.js','sbar/pengaturan.js'] },
+               skrip: ['dokter/scan-core.js','mcu/isi-cepat-bawaan.js','dokter/pengaturan.js','dokter/pcare-pengaturan.js','dokter/lib-qr.js','dokter/pengaturan-tablet.js','dokter/pengaturan-qr.js','dokter/perbarui.js','dokter/update-server.js','dokter/pengaturan-cari.js','notif/bersama.js','notif/pengaturan.js','ui/maskot.js','notif/suara-pengaturan.js','sbar/pengaturan.js'] },
     perawat: { nama: 'Perawat',      dir: 'perawat', ket: 'Pengkajian Ulang, login otomatis C-CARE & PCare, rekap poli.',
-               skrip: ['dokter/perbarui.js','perawat/inti.js','perawat/umum.js','perawat/data-sdki.js','perawat/pengaturan.js','dokter/update-server.js','notif/bersama.js','notif/pengaturan.js','sbar/pengaturan.js'] },
+               skrip: ['dokter/perbarui.js','perawat/inti.js','perawat/umum.js','perawat/data-sdki.js','perawat/pengaturan.js','dokter/update-server.js','notif/bersama.js','notif/pengaturan.js','ui/maskot.js','notif/suara-pengaturan.js','sbar/pengaturan.js'] },
     farmasi: { nama: 'Farmasi',      dir: 'farmasi', ket: 'Menunggu Obat, bunyi pasien baru, ceklis PIO, paraf pasien.',
-               skrip: ['farmasi/perbarui.js','farmasi/pengaturan.js','dokter/update-server.js'] },
+               skrip: ['farmasi/perbarui.js','farmasi/pengaturan.js','dokter/update-server.js','ui/maskot.js','notif/bersama.js','notif/suara-pengaturan.js'] },
     fo:      { nama: 'Front Office', dir: 'cetak',   ket: 'Pendaftaran, Pos Cetak surat, TTD General Consent di tablet.',
                skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
                peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // bagian FO = halaman printer itu sendiri
     atlm:    { nama: 'ATLM',         dir: 'cetak',   ket: 'Orderan lab: bunyi + notifikasi data lab baru, cetak label tabung.',
-               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
+               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js','ui/maskot.js','notif/bersama.js','notif/suara-pengaturan.js'],
                peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // sama dengan FO: halaman printer
     bidan:   { nama: 'Bidan',        dir: 'cetak',   ket: 'Fitur menyusul; TTD tablet dan printer sudah bisa dipakai.',
-               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
+               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js','ui/maskot.js','notif/bersama.js','notif/suara-pengaturan.js'],
                peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // v3.17.0: fitur menyusul, sementara halaman printer
     gizi:    { nama: 'Nutrisionis',  dir: 'cetak',   ket: 'Fitur menyusul; TTD tablet dan printer sudah bisa dipakai.',
-               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js'],
+               skrip: ['cetak/pengaturan.js','farmasi/perbarui.js','dokter/update-server.js','ui/maskot.js','notif/bersama.js','notif/suara-pengaturan.js'],
                peta: { pantau: 'cetak', server: 'cetak', ccare: 'cetak', printer: 'cetak' } },   // v3.17.0: fitur menyusul, sementara halaman printer
   };
   /* bagian milik profesi → tab tetap */
