@@ -298,7 +298,16 @@
   const ubahSelect = (el, v) => { if (!el || el.value === v) return; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); document.dispatchEvent(new CustomEvent('sjc-satuan', { detail: JSON.stringify({ id: el.id, val: v }) })); };
   const adaObat = () => [...document.querySelectorAll('#GrupResep select[name$=".ObatID"]')].some(s => s.value && s.selectedIndex > 0 && !/^--|^pilih/i.test(s.value));
   /* Pulang + status: C-CARE (dan Auto Fill) bisa mengubah Status sesudah Tindak Lanjut berganti → ulangi sampai status menetap (maks 4 dtk) */
-  let jamTl = 0;
+  let jamTl = 0, stIkut = false;   // true sejak tombol Pulang diklik di halaman ini, false bila status dipilih sendiri
+  /* v3.22.0: Pulang diklik sebelum resep diisi → status Selesai lalu tidak naik lagi ke Menunggu Obat, pasien tidak sampai
+     ke farmasi (kadang berhasil, kadang gagal). Sesudah Pulang diklik dan selama status tidak dipilih sendiri, status mengikuti
+     resep sampai Simpan. Rekam yang dibuka ulang (mis. sudah Selesai oleh farmasi) tidak disentuh. */
+  function stIkutResep() {
+    const tl = document.getElementById('TindakLanjutPengobatanId'), st = document.getElementById('StatusKunjunganID');
+    if (!stIkut || !tl || !st || tl.value !== '1') return;
+    const mau = adaObat() ? '4' : '5';
+    if (st.value !== mau && (st.value === '4' || st.value === '5')) { ubahSelect(st, mau); tandaiTombol(); }
+  }
   function pilihTl(mau) {
     const tl = document.getElementById('TindakLanjutPengobatanId'), st = document.getElementById('StatusKunjunganID'); if (!tl || !st) return;
     clearInterval(jamTl); ubahSelect(tl, '1');
@@ -353,8 +362,8 @@
     else if (a === 'simpan') simpan();
     else if (a === 'autofill') document.dispatchEvent(new CustomEvent('sjc-buka-autofill'));
     else if (a === 'tutup') pop.hidden = true;
-    else if (a === 'pulang') pilihTl(adaObat() ? '4' : '5');           // memilih tindak lanjut (TIDAK menyimpan)
-    else if (a === 'st') pilihTl(b.dataset.st);
+    else if (a === 'pulang') { stIkut = true; pilihTl(adaObat() ? '4' : '5'); }   // memilih tindak lanjut (TIDAK menyimpan)
+    else if (a === 'st') { stIkut = false; pilihTl(b.dataset.st); }
     else if (a === 'tl') { clearInterval(jamTl); ubahSelect(tl, b.dataset.v); const k = kotak && kotak.querySelector('[data-b=tl]'); if (k) k.classList.remove('sjc-dua-sembunyi'); setTimeout(() => { tandaiTombol(); perbaruiWajib(); }, 300); }   // isian lanjutan (poli internal, dll.) tampil di kotak kanan
     else if (a === 'rujuk') {
       if (tl && tl.value !== '4') ubahSelect(tl, '4');
@@ -389,7 +398,9 @@
     document.addEventListener('mousedown', e => { if (!pop.hidden && !e.target.closest('.sjc-pop-wadah')) pop.hidden = true; });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
     bilah.addEventListener('click', aksi); kartuTl.addEventListener('click', aksi);
-    const segar = () => { tandaiTombol(); perbaruiWajib(); sinkronPengobatan(); };
+    const segar = () => { stIkutResep(); tandaiTombol(); perbaruiWajib(); sinkronPengobatan(); };
+    form.addEventListener('submit', stIkutResep, true);
+    const stAsli = document.getElementById('StatusKunjunganID'); if (stAsli) stAsli.addEventListener('change', e => { if (e.isTrusted) stIkut = false; });
     segar();
     document.addEventListener('input', perbaruiWajib, true); document.addEventListener('change', perbaruiWajib, true);
     document.addEventListener('isicepat-ubah', perbaruiWajib);

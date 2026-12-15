@@ -6,6 +6,7 @@
 - **Aturan pakai a.c / p.c**: pilihan "Sebelum makan (a.c)" dan "Setelah makan (p.c)"; di tampilan dua kolom cukup "a.c"/"p.c" agar tidak terpotong. Ringkasan Pengobatan ikut, mis. "Hufadine 150 2×1 a.c".
 - **Maskot menyingkir**: bila menutupi tombol, tautan, atau isian halaman, maskot naik sendiri ke tempat kosong.
 - **Riwayat Kunjungan mudah dibaca**: resep satu obat per baris (tidak ada lagi tulisan "<br />"), tombol Salin ke resep di baris sendiri, panel riwayat setinggi 60% layar.
+- **Pasien Pulang dengan resep selalu sampai ke farmasi**: bila Pulang diklik sebelum resep diisi, status dulu tertinggal Selesai. Kini status mengikuti resep (ada obat = Menunggu Obat) sampai Simpan, kecuali status dipilih sendiri.
 - **Riwayat Lab menampilkan hasil langsung** (nilai + nilai normal) di bawah nama pemeriksaan, tanpa membuka Detail satu per satu.
 
 ## v3.20.0 - 2026-12-15
