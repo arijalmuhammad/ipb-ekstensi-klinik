@@ -3,6 +3,19 @@
 (() => {
   const PDF = (id, tgl) => '/Laboratorium/Etiket?id=' + encodeURIComponent(id) + '&tgl=' + encodeURIComponent(tgl);
   let sibuk = false, kotak = null;
+  const ISI_GULUNGAN = 500, SISA_TIPIS = 50;   // shortcut: isi gulungan tetap 500 label; jadikan pengaturan bila ukuran gulungan berganti-ganti
+
+  // v3.24.0: penghitung label per hari dan sisa gulungan (komputer ini saja). sisa null = gulungan belum pernah diisi.
+  async function hitung(tambah, gulunganBaru) {
+    const h = (await chrome.storage.local.get('labelHitung')).labelHitung || {};
+    const hari = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);   // tanggal WIB
+    if (h.tgl !== hari) { h.tgl = hari; h.hari = 0; }
+    if (gulunganBaru) h.sisa = ISI_GULUNGAN;
+    if (tambah) { h.hari += tambah; if (h.sisa != null) h.sisa = Math.max(0, h.sisa - tambah); }
+    await chrome.storage.local.set({ labelHitung: h });
+    return h;
+  }
+  const teksHitung = (h) => 'Hari ini ' + h.hari + ' label' + (h.sisa == null ? '' : ' · sisa ±' + h.sisa + (h.sisa <= SISA_TIPIS ? ', hampir habis' : ''));
 
   function kabar(teks, galat) {
     if (globalThis.ccpDok) return ccpDok.ucap(teks, 'lab', galat ? 12000 : 4000);   // v3.13.0: diucapkan maskot
@@ -26,7 +39,7 @@
       const baris = document.createElement('div'); baris.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:8px';
       const tutup = (n) => { d.close(); d.remove(); document.removeEventListener('keydown', kunci, true); selesai(n); };
       for (let n = 1; n <= 5; n++) { const b = tombol(String(n), 'border:1px solid #2F5597;background:' + (n === 1 ? '#2F5597;color:#fff' : '#fff;color:#2F5597')); b.onclick = () => tutup(n); baris.appendChild(b); }
-      const batal = tombol('Batal', 'width:100%;margin-top:12px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-weight:400');
+      const batal = tombol('Batal', 'width:100%;margin-top:8px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-weight:400');
       batal.onclick = () => tutup(null);
       const kunci = (e) => { if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tutup(+e.key); } };
       d.addEventListener('cancel', (e) => { e.preventDefault(); tutup(null); });
@@ -52,7 +65,28 @@
         salin.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
       }, () => { kt.textContent = 'Tanggal lahir · gagal disalin'; });
       br.append(tk, salin); ps.append(nm, br);
-      d.append(judul, ps, baris, batal); document.body.appendChild(d); d.showModal(); baris.firstChild.focus();
+      // v3.24.0: status printer label + penghitung, lalu tombol Kalibrasi kertas & Gulungan baru
+      const info = document.createElement('div'); info.style.cssText = 'margin:0 0 12px;font-size:13px;line-height:20px;color:#586579';
+      const stPr = document.createElement('div'); stPr.textContent = 'Printer label: memeriksa…';
+      const stHit = document.createElement('div');
+      info.append(stPr, stHit);
+      const tampilHitung = (h) => { stHit.textContent = teksHitung(h); stHit.style.color = h.sisa != null && h.sisa <= SISA_TIPIS ? '#B42318' : ''; };
+      hitung(0).then(tampilHitung);
+      chrome.runtime.sendMessage({ cetak: 'label-cek' }).then((j) => {
+        const r = j && j.data;
+        if (!r || !r.cek) { stPr.remove(); return; }   // agen lama: status tidak tersedia
+        stPr.textContent = 'Printer label: ' + (r.siap ? 'siap' : r.ket);
+        stPr.style.color = r.siap ? '#2E7D32' : '#B42318';
+      }, () => stPr.remove());
+      const alat = document.createElement('div'); alat.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px';
+      const GAYA_ALAT = 'border:1px solid #CBD5E1;background:#fff;color:#334155;font-weight:400;font-size:14px';
+      const kal = tombol('Kalibrasi kertas', GAYA_ALAT), gul = tombol('Gulungan baru', GAYA_ALAT);
+      kal.title = 'Printer mengukur jarak antarlabel (GAPDETECT). Pakai bila label tercetak bergeser.';
+      kal.onclick = () => { kal.disabled = true; kirimTspl('GAPDETECT\r\n').then(() => kabar('Kalibrasi kertas selesai.'), (x) => kabar('Kalibrasi gagal. ' + (x.message || x), true)).finally(() => { kal.disabled = false; }); };
+      gul.title = 'Pasang gulungan baru: sisa diisi ulang ' + ISI_GULUNGAN + ' label.';
+      gul.onclick = () => hitung(0, true).then(tampilHitung);
+      alat.append(kal, gul);
+      d.append(judul, ps, info, baris, alat, batal); document.body.appendChild(d); d.showModal(); baris.firstChild.focus();
     });
   }
 
@@ -67,11 +101,14 @@
     const c = document.createElement('canvas'); c.width = LABEL_W; c.height = LABEL_H;
     const g = c.getContext('2d', { willReadFrequently: true });
     gambarLabel(g, { nama: p.Nama, lahir: tglId(p.TanggalLahir), jk: jkSingkat(p.JenisKelamin), periksa: tglId(tgl), rm: p.NoRekamMedis || '' });
-    const t = keTspl(g.getImageData(0, 0, LABEL_W, LABEL_H).data, jumlah);
+    await kirimTspl(keTspl(g.getImageData(0, 0, LABEL_W, LABEL_H).data, jumlah));
+    return p.Nama;
+  }
+  async function kirimTspl(t) {   // t: Uint8Array atau teks ASCII
+    if (typeof t === 'string') t = Uint8Array.from(t, (c) => c.charCodeAt(0));
     let s = ''; for (let i = 0; i < t.length; i += 0x8000) s += String.fromCharCode.apply(null, t.subarray(i, i + 0x8000));
     const j = await chrome.runtime.sendMessage({ cetak: 'label', tspl: btoa(s) });
     if (!j || !j.ok) throw new Error((j && j.galat) || 'Ekstensi tidak menjawab.');
-    return p.Nama;
   }
 
   document.addEventListener('click', (e) => {
@@ -84,7 +121,7 @@
     let jumlah = 1;
     ambilPasien(id)
       .then((p) => tanyaJumlah(p).then((n) => { if (!n) throw null; jumlah = n; kabar('Mencetak ' + n + ' label…'); return cetak(p, tgl, n); }))
-      .then((nama) => kabar(jumlah + ' label ' + nama + ' terkirim ke printer label.'))
+      .then((nama) => hitung(jumlah).then((h) => kabar(jumlah + ' label ' + nama + ' terkirim ke printer label.' + (h.sisa != null && h.sisa <= SISA_TIPIS ? ' Gulungan hampir habis (±' + h.sisa + ').' : ''))))
       .catch((x) => {
         if (x === null) return;   // Batal
         kabar('Label tidak tercetak langsung. ' + (x.message || x) + ' PDF label lama dibuka.', true);

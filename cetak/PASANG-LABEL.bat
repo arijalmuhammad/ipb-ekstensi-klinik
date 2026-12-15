@@ -51,10 +51,17 @@ public static class RawLabel {
 }
 '@
 
-function Cetak([string]$printer, [byte[]]$data) {
+function Masalah([string]$printer) {
+  # '' = siap. Banyak printer label USB tidak melaporkan kertas habis; yang pasti terbaca: mati / kabel lepas.
   $p = Get-CimInstance Win32_Printer -Filter ("Name='" + $printer.Replace("'", "''") + "'")
-  if (-not $p) { throw ('Printer "' + $printer + '" tidak terpasang di komputer ini.') }
-  if ($p.WorkOffline -or $p.PrinterStatus -eq 7) { throw ('Printer "' + $printer + '" mati atau kabel USB lepas.') }
+  if (-not $p) { return 'tidak terpasang di komputer ini' }
+  if ($p.WorkOffline -or $p.PrinterStatus -eq 7 -or $p.DetectedErrorState -eq 9) { return 'mati atau kabel USB lepas' }
+  switch ([int]$p.DetectedErrorState) { 4 { return 'kertas habis' } 6 { return 'pita habis' } 7 { return 'tutup printer terbuka' } 8 { return 'kertas macet' } }
+  return ''
+}
+function Cetak([string]$printer, [byte[]]$data) {
+  $x = Masalah $printer
+  if ($x) { throw ('Printer "' + $printer + '" ' + $x + '.') }
   [RawLabel]::Kirim($printer, $data)
 }
 
@@ -68,6 +75,7 @@ if ($env:CJ_PERAN -ne 'pasang') {
     if ($n -le 0 -or $n -gt 1000000) { throw 'Pesan terlalu besar.' }
     $m = [Text.Encoding]::UTF8.GetString((Baca $n)) | ConvertFrom-Json
     $pr = if ($m.printer) { [string]$m.printer } else { $PRINTER }
+    if ($m.cek) { $x = Masalah $pr; Balas @{ ok = $true; cek = $true; siap = -not $x; ket = $x }; exit 0 }   # v3.24.0: status untuk balon
     Cetak $pr ([Convert]::FromBase64String([string]$m.tspl))
     Balas @{ ok = $true }
   } catch { Balas @{ ok = $false; galat = [string]$_.Exception.Message } }

@@ -60,6 +60,15 @@ function gambarDuaPanel(g, d) {
   g.beginPath(); g.roundRect(KA_AKHIR - 40, 148, 40, 40, 8); g.fill();
   g.fillStyle = '#fff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', KA_AKHIR - 20, 179);
 }
+// v3.24.0: barcode Code 128 No. RM. Hasil: string modul '1' (batang) / '0'. Angka genap → set C (lebih pendek), lainnya set B.
+const C128 = '1cc 19o 19i wo wc uk y0 xw v8 18o 18k 17o 13w yk y6 158 z0 yu 19u 198 18u 1d0 19w 1gu 1fw 1f0 1eu 1gk 1f8 1f6 1co 1c6 186 108 uw ue 13c vc v6 1ag 17s 17m 14o 13i vi 15k 152 vq 1h2 1am 17y 1d4 1cy 1da 1g8 1fq 1ee 1go 1gi 1ei 1h6 18i 1hm 10w zw xc w6 to ti 13k 138 y8 xu tw tu 176 18w 1iy 178 vu 118 xo wu 15w z8 z6 1ic 1hw 1hu 1cu 1di 1iu 12w 10e v2 160 15u 1ig 1ia 15q 166 1ge 1im 1ac 1ao 1b0'.split(' ').map((x) => parseInt(x, 36).toString(2));
+function code128(s) {
+  s = String(s || '').replace(/[^\x20-\x7e]/g, '');
+  if (!s) return '';
+  const v = /^(\d\d)+$/.test(s) ? [105, ...s.match(/\d\d/g).map(Number)] : [104, ...Array.from(s, (h) => h.charCodeAt(0) - 32)];
+  v.push(v.reduce((t, x, i) => t + x * (i || 1), 0) % 103);
+  return v.map((i) => C128[i]).join('') + '1100011101011';
+}
 // g: CanvasRenderingContext2D 400 × 200; d: { nama, lahir, jk, periksa, rm } (tanggal sudah dd/mm/yyyy)
 function gambarLabel(g, d) {
   if (LABEL_MATI) return gambarDuaPanel(g, d);
@@ -70,22 +79,21 @@ function gambarLabel(g, d) {
   g.fillStyle = '#fff'; g.font = 'bold 20px Arial';
   g.textAlign = 'left'; g.fillText('KLINIK IPB DRAMAGA', M + 12, 35);
   g.textAlign = 'right'; g.fillText(d.periksa, AKHIR - 12, 35);
-  tulisNama(g, d.nama, M, LEBAR, 48, 88, [[1, 48, 32], [2, 32, 24], [3, 26, 20]]);
-  // garis pemisah, lalu baris bawah: RM tebal | Lahir, dan L/P di kotak hitam kanan
-  g.fillRect(M, 140, LEBAR - 56, 2);
-  const isi = [d.rm && ['RM', d.rm], ['Lahir', d.lahir]].filter(Boolean), RUANG = LEBAR - 56;
-  let kecil = 14, besar = 22, lebar;
-  const ukur = () => isi.reduce((w, [l, v]) => { g.font = kecil + 'px Arial'; w += g.measureText(l + ' ').width; g.font = 'bold ' + besar + 'px Arial'; return w + g.measureText(v).width; }, 0) + (isi.length - 1) * 22;
-  while ((lebar = ukur()) > RUANG && besar > 16) { besar -= 2; kecil = Math.max(12, kecil - 1); }
-  g.textAlign = 'left';
+  tulisNama(g, d.nama, M, LEBAR, 48, 72, [[1, 40, 30], [2, 28, 22], [3, 22, 18]]);
+  // garis pemisah, lalu baris bawah: barcode No. RM (+ angka di bawahnya) | Lahir | L/P di kotak hitam kanan
+  g.fillRect(M, 124, LEBAR, 2);
+  const kode = code128(d.rm), MOD = kode.length * 2 <= 180 ? 2 : 1;   // 2 titik/modul (0,25 mm); RM sangat panjang → 1 titik
   let x = M;
-  isi.forEach(([l, v], k) => {
-    if (k) { g.fillRect(x + 10, 158, 2, 26); x += 22; }
-    g.font = kecil + 'px Arial'; g.fillText(l, x, 180); x += g.measureText(l + ' ').width;
-    g.font = 'bold ' + besar + 'px Arial'; g.fillText(v, x, 180); x += g.measureText(v).width;
-  });
-  g.beginPath(); g.roundRect(AKHIR - 44, 140, 44, 48, 8); g.fill();
-  g.fillStyle = '#fff'; g.font = 'bold 36px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', AKHIR - 22, 178);
+  if (kode) {
+    for (let i = 0; i < kode.length; i++) if (kode[i] === '1') g.fillRect(x + i * MOD, 134, MOD, 36);
+    g.font = 'bold 14px Arial'; g.textAlign = 'center'; g.fillText('RM ' + d.rm, x + kode.length * MOD / 2, 188);
+    x += kode.length * MOD + 20;   // 10 modul zona sunyi
+  }
+  g.textAlign = 'left'; g.font = '14px Arial'; g.fillText('Lahir', x, 152);
+  let px = 22; do { g.font = 'bold ' + px + 'px Arial'; } while (g.measureText(d.lahir).width > AKHIR - 52 - x && --px > 12);
+  g.fillText(d.lahir, x, 180);
+  g.beginPath(); g.roundRect(AKHIR - 44, 134, 44, 54, 8); g.fill();
+  g.fillStyle = '#fff'; g.font = 'bold 36px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', AKHIR - 22, 174);
 }
 // rgba: data RGBA 400 × 200 (ImageData.data). Hasil: Uint8Array perintah TSPL lengkap.
 function keTspl(rgba, salinan) {
@@ -103,4 +111,4 @@ function keTspl(rgba, salinan) {
   out.set(awal, 0); out.set(bmp, awal.length); out.set(akhir, awal.length + bmp.length);
   return out;
 }
-if (typeof module !== 'undefined') module.exports = { tglId, jkSingkat, gambarLabel, keTspl, LABEL_W, LABEL_H };
+if (typeof module !== 'undefined') module.exports = { tglId, jkSingkat, gambarLabel, keTspl, code128, LABEL_W, LABEL_H };

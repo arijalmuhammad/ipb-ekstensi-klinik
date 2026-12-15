@@ -89,6 +89,13 @@
         if (m.cetak === 'printer') return balas({ ok: true, data: await daftarPrinter() });
         if (m.cetak === 'kirim') return balas({ ok: true, data: await kirim(m) });
         if (m.cetak === 'label') { await cetakLabel(m); return balas({ ok: true }); }
+        if (m.cetak === 'label-cek') {   // v3.24.0: status printer label untuk balon; agen lama menjawab tanpa "cek"
+          let r;
+          try { r = await chrome.runtime.sendNativeMessage(AGEN_LABEL, { printer: PRINTER_LABEL, cek: true }); }
+          catch (e) { r = { cek: true, siap: false, ket: /not found/i.test(String(e.message)) ? 'agen belum dipasang (jalankan PASANG-LABEL.bat)' : 'agen tidak menjawab' }; }
+          if (r && r.ok === false) r = { cek: true, siap: false, ket: String(r.galat || '') };
+          return balas({ ok: true, data: r });
+        }
         if (m.cetak === 'label-pdf') {   // cadangan: PDF etiket bawaan C-CARE di tab baru
           if (!/^\/Laboratorium\/Etiket\?id=[^&]+&tgl=[\d-]+$/.test(m.jalur || '')) throw new Error('Alamat PDF label tidak sah.');
           await chrome.tabs.create({ url: 'https://c-care.ipb.ac.id' + m.jalur }); return balas({ ok: true });
