@@ -81,11 +81,11 @@
     if (k.peran === 'pos') {
       $('siniJudul').textContent = 'Pos Cetak · ' + k.nama;
       $('siniKet').textContent = k.x.online ? 'Siap. Surat untuk ' + k.nama + ' dicetak di printer komputer ini.'
-        : 'Jendela Pos Cetak belum menyala. Klik 2× PASANG-POS-CETAK.bat di folder Unduhan, atau nyalakan ulang komputer.';
+        : 'Pos Cetak belum menyala. Klik 2× PASANG-POS-CETAK.bat di folder Unduhan, atau nyalakan ulang komputer.';
       aksi.append(tombol('Uji cetak', 'kedua', (b) => uji(k.nama, b)), tombol('Pasang ulang', 'kedua', () => jadikan(k.nama)), tombol('Berhenti jadi Pos Cetak', 'bahaya', () => lepas(k.nama)));
     } else if (k.peran === 'dipindah') {
       $('siniJudul').textContent = 'Bukan Pos Cetak lagi';
-      $('siniKet').textContent = 'Pos Cetak ' + k.nama + ' sekarang di komputer lain atau sudah dilepas. Bersihkan agar jendela Pos tidak terbuka lagi saat komputer ini menyala.';
+      $('siniKet').textContent = 'Pos Cetak ' + k.nama + ' sekarang di komputer lain atau sudah dilepas. Bersihkan agar Pos tidak menyala lagi saat komputer ini menyala.';
       aksi.append(tombol('Bersihkan komputer ini', 'kedua', () => bersihkan()));
     } else {
       $('siniJudul').textContent = 'Komputer pengirim';
@@ -129,7 +129,7 @@
       unduh(await buatBat('PASANG-POS-CETAK.bat', lok, d.token), 'PASANG-POS-CETAK.bat');
       simpanKunci();
       await chrome.storage.local.set({ cetakPos: { nama: lok, pos_utc: d.pos_utc } }); await chrome.storage.local.remove('cetakPasangSini');
-      pesanSini('', 'Terunduh: PASANG-POS-CETAK.bat untuk "' + lok + '". Klik 2× berkas itu di folder Unduhan (bila Chrome bertanya, pilih Simpan). Jendela Pos Cetak ' + lok + ' terbuka, lalu klik Uji cetak untuk memastikan kertas keluar.');
+      pesanSini('', 'Terunduh: PASANG-POS-CETAK.bat untuk "' + lok + '". Klik 2× berkas itu di folder Unduhan (bila Chrome bertanya, pilih Simpan). Ikon bulat hijau Pos Cetak ' + lok + ' muncul di dekat jam, lalu klik Uji cetak untuk memastikan kertas keluar.');
     } catch (e) { pesanSini(e.message); }
     muat();
   }

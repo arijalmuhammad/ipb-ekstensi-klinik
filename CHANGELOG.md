@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.24.0 - 2026-12-15
+- **Pos Cetak tanpa jendela peramban**: Pos Cetak berjalan di latar dan jendelanya disembunyikan. Tandanya ikon bulat di dekat jam: hijau siap, kuning ada cetakan antre, merah Pos mati atau printer mati/kertas habis. Klik kanan ikon untuk menampilkan jendela Pos bila perlu.
+- **Bunyi pendek saat cetakan masuk di Pos**, bisa dimatikan lewat klik kanan ikon. Berlaku setelah PASANG-POS-CETAK.bat dijalankan ulang di komputer Pos.
+
 ## v3.23.0 - 2026-12-15
 - **Kartu baru "Suara maskot" di Pengaturan → Bunyi untuk semua profesi yang punya maskot**: pilih suara, gaya suara (Biasa, Kartun, Kartun super), volume, serta sakelar sebut pasien baru, sebut jenis pasien, sapaan hewan, efek suara hewan, dan kalimat bergantian.
 - **Jenis suara, pilih salah satu**: Suara hewan (sapaan, efek, nada dan kecepatan tiap hewan dengan tombol Uji, plus Kembalikan bawaan) atau Suara panggilan biasa yang jernih (nada dan kecepatan sendiri).
