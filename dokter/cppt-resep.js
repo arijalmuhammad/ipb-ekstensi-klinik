@@ -101,8 +101,11 @@
         const bungkus = document.createElement('span'); bungkus.className = 'sjc-waktu-opsi';
         radio.parentNode.insertBefore(bungkus, radio); bungkus.appendChild(radio);
         let n = bungkus.nextSibling;
-        while (n && !(n.nodeType === 1 && n.tagName === 'INPUT')) { const lanjut = n.nextSibling; bungkus.appendChild(n); n = lanjut; }
-        bungkus.append(radio.value === 'true' ? ' (a.c)' : ' (p.c)');   // singkatan resep: ante cibum / post cibum
+        const teks = document.createElement('span'); teks.className = 'sjc-waktu-teks'; bungkus.appendChild(teks);
+        while (n && !(n.nodeType === 1 && n.tagName === 'INPUT')) { const lanjut = n.nextSibling; teks.appendChild(n); n = lanjut; }
+        // singkatan resep (ante/post cibum); di tampilan dua kolom hanya singkatannya yang tampil, teks lengkap di title
+        const sk = document.createElement('b'); sk.className = 'sjc-waktu-sk'; sk.textContent = radio.value === 'true' ? 'a.c' : 'p.c'; bungkus.appendChild(sk);
+        bungkus.title = (teks.textContent.trim() + ' (' + sk.textContent + ')');
       });
     });
   }

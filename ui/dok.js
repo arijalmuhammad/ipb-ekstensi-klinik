@@ -27,6 +27,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     .ringkas .gel{opacity:0;transform:scale(.9);pointer-events:none}
     .dok:hover .gel,.dok:focus-within .gel{opacity:1;transform:none}
     .putus .gel{border-color:#CBD5E1}
+    .gel.tembus{opacity:.35;pointer-events:none}
     .ting{position:relative;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:12px;
       filter:drop-shadow(0 2px 4px rgba(15,23,42,.25));transform-origin:100% 100%;transition:transform 200ms cubic-bezier(.32,.72,0,1)}
     .bicara .ting{transform:scale(1.333)}.bicara .gel{margin-right:16px}   /* 48 px diam, 64 px saat bicara */
@@ -176,11 +177,15 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     document.elementsFromPoint(r.left + r.width * x, r.top + r.height * y).some((el) => el !== host && el !== document.documentElement && el !== document.body && el.closest(KLIK)));
   function hindar() {
     if (dok.hidden) return;
-    const r = ting.getBoundingClientRect();
+    const kini = parseFloat(host.style.bottom) || 20, r = ting.getBoundingClientRect();
     for (let naik = 0; naik <= 280; naik += 28) {
-      const kotak = { left: r.left, width: r.width, height: r.height, top: innerHeight - 20 - naik - r.height };
-      if (!tertutup(kotak)) { host.style.bottom = (20 + naik) + 'px'; return; }
+      const geser = 20 + naik - kini;   // + = naik ke atas
+      if (!tertutup({ left: r.left, width: r.width, height: r.height, top: r.top - geser })) { host.style.bottom = (20 + naik) + 'px'; break; }
     }
+    // gelembung selebar 240 px hampir selalu kena kolom Aksi: jadikan tembus (pudar, klik lewat) bila menutupi tombol
+    const gel = root.querySelector('.gel');
+    gel.classList.remove('tembus');
+    if (!dok.classList.contains('ringkas')) gel.classList.toggle('tembus', tertutup(gel.getBoundingClientRect()));
   }
   setInterval(hindar, 1000);
   addEventListener('scroll', hindar, { passive: true, capture: true });
