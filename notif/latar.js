@@ -151,14 +151,14 @@ async function pickVoice(cfg) {
 
 /** tokoh: kunci maskot → sapaan pembuka + nada + kecepatan hewan itu dari Pengaturan Suara maskot; tanpa tokoh = suara biasa */
 async function speak(text, cfg, tokoh) {
-  const sm = await getSuara(), h = sm.hewan[tokoh];
+  const sm = await getSuara(), h = sm.mode === 'panggilan' ? null : sm.hewan[tokoh];   // mode Suara panggilan: tanpa sapaan/efek/nada hewan
   const voiceName = sm.voiceName || await pickVoice(cfg);
   if (h && sm.sapa && h.sapa) text = h.sapa + ' ' + text;
   if (h && sm.efek) await off({ op: 'efek', tokoh, volume: sm.volume }).catch(() => {});
   const [gn, gc] = GAYA[sm.gaya] || GAYA.biasa;
   return new Promise(res => {
     const timer = setTimeout(res, 20000);
-    const opt = { lang: 'id-ID', rate: h ? Math.min(2, h.cepat + gc) : 1, pitch: h ? Math.min(2, h.nada + gn) : 1.1, volume: sm.volume,
+    const opt = { lang: 'id-ID', rate: h ? Math.min(2, h.cepat + gc) : sm.panggil.cepat, pitch: h ? Math.min(2, h.nada + gn) : sm.panggil.nada, volume: sm.volume,
       onEvent: e => { if (['end', 'error', 'interrupted', 'cancelled'].includes(e.type)) { clearTimeout(timer); res(); } } };
     if (voiceName) opt.voiceName = voiceName;
     chrome.tts.speak(text, opt);

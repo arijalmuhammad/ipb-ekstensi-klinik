@@ -14,21 +14,28 @@
       #kartuSuara .hw svg{display:block;width:48px;height:48px;overflow:visible}
       #kartuSuara .hw label{display:grid;gap:4px;font-size:13px;color:var(--teks-2)}
       #kartuSuara .hw input[type=text]{width:100%}
+      #kartuSuara[data-mode=hewan] .p,#kartuSuara[data-mode=panggilan] .h{display:none}
+      #kartuSuara .baris .t output{grid-column:2;font-size:13px;color:var(--teks-2)}
       @media (max-width:720px){#kartuSuara select,#kartuSuara #smVolume{width:160px!important}#kartuSuara .hw{grid-template-columns:48px minmax(0,1fr) auto}#kartuSuara .hw .gs{grid-column:1/-1}#kartuSuara .hw button{grid-row:1;grid-column:3}}
     </style>
     <div class="kartu" id="kartuSuara">
       <div class="kk"><h2>Suara maskot</h2><p>Maskot menyebut pasien baru dengan suara hewannya. Suara Microsoft dibacakan di komputer ini; suara Google online, jadi teksnya (termasuk nama pasien) dikirim ke Google.</p></div>
       <div class="baris"><div class="t"><b>Suara</b><span>Otomatis = suara di komputer dulu, bila tidak ada baru Google.</span></div><select id="smSuara" aria-label="Suara"></select></div>
-      <div class="baris"><div class="t"><b>Gaya suara</b><span>Kartun = nada tinggi dan cepat untuk semua hewan.</span></div>
+      <div class="baris"><div class="t"><b>Jenis suara</b><span>Pilih salah satu: suara hewan (lucu, dengan sapaan) atau suara panggilan biasa yang jernih.</span></div>
+        <select id="smMode" aria-label="Jenis suara"><option value="hewan">Suara hewan</option><option value="panggilan">Suara panggilan</option></select></div>
+      <div class="baris p"><div class="t"><b>Nada panggilan</b><output id="smNadaO"></output></div><input type="range" id="smNada" min="0.5" max="2" step="0.05" aria-label="Nada panggilan" style="width:280px"></div>
+      <div class="baris p"><div class="t"><b>Kecepatan panggilan</b><output id="smCepatO"></output></div><input type="range" id="smCepat" min="0.6" max="1.6" step="0.05" aria-label="Kecepatan panggilan" style="width:280px"></div>
+      <div class="baris p"><div class="t"><b>Uji suara panggilan</b><span>"Ada pasien baru, Ibu Siti Aminah, mahasiswa, mau ke Poli Umum."</span></div><button type="button" class="kedua" id="smUji">Uji</button></div>
+      <div class="baris h"><div class="t"><b>Gaya suara</b><span>Kartun = nada tinggi dan cepat untuk semua hewan.</span></div>
         <select id="smGaya" aria-label="Gaya suara"><option value="biasa">Biasa</option><option value="kartun">Kartun</option><option value="super">Kartun super</option></select></div>
       <div class="baris"><div class="t"><b>Volume</b></div><input type="range" id="smVolume" min="0" max="1" step="0.05" aria-label="Volume suara maskot" style="width:280px"></div>
       <div class="baris"><div class="t"><b>Sebut pasien baru</b><span>Nama, jenis pasien, dan poli.</span></div>${sk('smSebut')}</div>
       <div class="baris"><div class="t"><b>Sebut jenis pasien</b><span>Mis. "mahasiswa", "keluarga pegawai".</span></div>${sk('smJenis')}</div>
-      <div class="baris"><div class="t"><b>Sapaan hewan</b><span>"Meong!", "Mbeee!" sebelum kalimat.</span></div>${sk('smSapa')}</div>
-      <div class="baris"><div class="t"><b>Efek suara hewan</b><span>Bunyi pendek khas hewan sebelum kalimat, tanpa internet.</span></div>${sk('smEfek')}</div>
+      <div class="baris h"><div class="t"><b>Sapaan hewan</b><span>"Meong!", "Mbeee!" sebelum kalimat.</span></div>${sk('smSapa')}</div>
+      <div class="baris h"><div class="t"><b>Efek suara hewan</b><span>Bunyi pendek khas hewan sebelum kalimat, tanpa internet.</span></div>${sk('smEfek')}</div>
       <div class="baris"><div class="t"><b>Kalimat bergantian</b><span>4 pola kalimat bergiliran. Mati = selalu pola pertama.</span></div>${sk('smGilir')}</div>
-      <div class="baris"><div class="t"><b>Per hewan</b><span>Sapaan, nada, dan kecepatan masing-masing.</span></div><button type="button" class="kedua" id="smBawaan">Kembalikan bawaan</button></div>
-      <div id="smHewan"></div>
+      <div class="baris h"><div class="t"><b>Per hewan</b><span>Sapaan, nada, dan kecepatan masing-masing.</span></div><button type="button" class="kedua" id="smBawaan">Kembalikan bawaan</button></div>
+      <div id="smHewan" class="h"></div>
     </div>`);
   const $ = (id) => document.getElementById(id);
   let sm = null;
@@ -57,6 +64,15 @@
     sm = await getSuara();
     const ikat = (id, kunci) => { $(id).checked = !!sm[kunci]; $(id).addEventListener('change', (e) => { sm[kunci] = e.target.checked; simpan(); }); };
     ikat('smSebut', 'sebut'); ikat('smJenis', 'jenis'); ikat('smSapa', 'sapa'); ikat('smEfek', 'efek'); ikat('smGilir', 'gilir');
+    const mode = () => { $('kartuSuara').dataset.mode = sm.mode === 'panggilan' ? 'panggilan' : 'hewan'; };
+    $('smMode').value = sm.mode === 'panggilan' ? 'panggilan' : 'hewan'; mode();
+    $('smMode').addEventListener('change', (e) => { sm.mode = e.target.value; mode(); simpan(); });
+    for (const [id, k] of [['smNada', 'nada'], ['smCepat', 'cepat']]) {
+      $(id).value = $(id + 'O').textContent = sm.panggil[k];
+      $(id).addEventListener('input', (e) => { $(id + 'O').textContent = e.target.value; });
+      $(id).addEventListener('change', (e) => { sm.panggil[k] = Number(e.target.value); simpan(); });
+    }
+    $('smUji').addEventListener('click', () => chrome.runtime.sendMessage({ notif: 'testVoice', tokoh: '' }).catch(() => {}));
     $('smGaya').value = GAYA[sm.gaya] ? sm.gaya : 'biasa';
     $('smGaya').addEventListener('change', (e) => { sm.gaya = e.target.value; simpan(); });
     $('smVolume').value = sm.volume;

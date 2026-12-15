@@ -79,7 +79,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     const o = (await chrome.storage.local.get(SUARA_KEY))[SUARA_KEY] || {};
     const hewan = {};
     for (const k in SUARA) hewan[k] = Object.assign({ sapa: SUARA[k][0], nada: SUARA[k][1], cepat: SUARA[k][2] }, (o.hewan || {})[k]);
-    return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa' }, o, { hewan });
+    return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa', mode: 'hewan' }, o, { hewan, panggil: Object.assign({ nada: 1, cepat: 1 }, o.panggil) });   // mode: 'hewan' (suara hewan) atau 'panggilan' (suara biasa), pilih salah satu
   }
   const POLA = [(o, r) => `Ada pasien baru, ${o}, mau ke ${r}.`, (o, r) => `${o} sudah datang. Tujuannya ${r}.`,
     (o, r) => `Pasien ${r} masuk lagi: ${o}.`, (o, r) => `Giliran ${o}, di ${r}. Siap-siap ya.`];

@@ -2,7 +2,7 @@
 
 ## v3.23.0 - 2026-12-15
 - **Kartu baru "Suara maskot" di Pengaturan → Bunyi untuk semua profesi yang punya maskot**: pilih suara, gaya suara (Biasa, Kartun, Kartun super), volume, serta sakelar sebut pasien baru, sebut jenis pasien, sapaan hewan, efek suara hewan, dan kalimat bergantian.
-- **Atur tiap hewan sendiri**: sapaan, nada, dan kecepatan dengan tombol Uji, plus Kembalikan bawaan.
+- **Jenis suara, pilih salah satu**: Suara hewan (sapaan, efek, nada dan kecepatan tiap hewan dengan tombol Uji, plus Kembalikan bawaan) atau Suara panggilan biasa yang jernih (nada dan kecepatan sendiri).
 - **Efek suara hewan**: bunyi pendek khas tiap hewan sebelum kalimat, dibuat di komputer tanpa internet.
 - **Suara di komputer didahulukan** (mis. Microsoft Andika) sehingga nama pasien tidak keluar ke internet. Suara Google online tetap bisa dipilih. Baris Suara, Kecepatan, dan Sebut nama di kartu Notif Poli pindah ke kartu ini.
 
