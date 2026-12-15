@@ -21,7 +21,8 @@ function parseRows(html) {
     const mrn = mi >= 0 ? cells[mi] : '';
     const date = cells[1] || '';
     const key = (idm ? idm[1] : (mrn || name) + '@' + date) + '|' + tag;
-    rows.push({ key, name, tag, status: tag || '' });
+    const det = tr.querySelector('a[href*="/RekapRekamMedis/Detail/"]');
+    rows.push({ key, name, tag, status: tag || '', detail: det ? ((det.getAttribute('href') || '').match(/Detail\/(\d+)/) || [])[1] || '' : '' });
   });
   let form = null;
   const df = doc.querySelector('input[type=date]');
@@ -38,6 +39,17 @@ function parseRows(html) {
     form = { method: fe.getAttribute('method') || 'get', action: fe.getAttribute('action') || '', fields };
   }
   return { rows, form };
+}
+
+/* v3.21.0: identitas pasien (Detail rekam medis / Ubah Pemberian Obat): <div class="col-md-4"><p class="media-body">Label</p></div><div class="col-md-8">Nilai</div> */
+function parseIdentitas(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const nilai = (label) => {
+    const p = [...doc.querySelectorAll('.media-body')].find(x => clean(x.textContent).replace(/\s*:$/, '').toLowerCase() === label);
+    const v = p && (p.closest('[class*="col-md-"]') || p.parentElement).nextElementSibling;
+    return v ? clean(v.textContent).replace(/^:\s*/, '') : '';
+  };
+  return { jk: nilai('jenis kelamin'), umur: (nilai('umur').match(/\d+/) || [''])[0], jp: nilai('jenis pasien').replace(/^-$/, '') };
 }
 
 function parseSidebar(html) {
@@ -99,6 +111,7 @@ chrome.runtime.onMessage.addListener((msg, sender, send) => {
   (async () => {
     if (msg.op === 'parseRows') return parseRows(msg.html);
     if (msg.op === 'parseSidebar') return parseSidebar(msg.html);
+    if (msg.op === 'parseIdentitas') return parseIdentitas(msg.html);
     if (msg.op === 'chime') { await chime(msg.sound, msg.volume); return { ok: true }; }
     return {};
   })().then(send).catch(e => send({ error: String(e) }));

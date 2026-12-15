@@ -1,5 +1,5 @@
 /* CCare Klinik · Notif Poli (dari ekstensi "Notif Poli C-Care" v2.3.0): konfigurasi bersama latar, halaman, dan Pengaturan.
- * Untuk profesi Perawat (nada + sebut nama) dan Dokter (hanya jumlah di maskot; bunyi Dokter tetap dari "Siap dipanggil"). Dibungkus satu objek NOTIF_POLI supaya tidak bentrok dengan nama global modul lain. */
+ * Untuk profesi Perawat, Dokter, Bidan, dan Nutrisionis: maskot menyebut pasien baru dengan suara hewannya (v3.21.0). Dibungkus satu objek NOTIF_POLI supaya tidak bentrok dengan nama global modul lain. */
 globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const ROOMS = [
     { key: 'umum',     name: 'Poli Umum',       re: /umum/ },
@@ -50,12 +50,34 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     const m = v.match(/Index\/(\d+)/i) || v.match(/(\d+)\s*\/?\s*$/);
     return m ? m[1] : '';
   }
-  /** Notif berjalan bila profesi Perawat/Dokter dan sakelar profesi itu Aktif (sama dengan balon ekstensi) */
-  const aktifUntuk = (s) => (s.peran === 'perawat' && s.perawatAktif !== false) || (s.peran === 'dokter' && !(s.isiCepat && s.isiCepat.mati));
-  const KUNCI_AKTIF = ['peran', 'perawatAktif', 'isiCepat'];
-  // Dokter memantau pasien Menunggu Pemeriksaan Dokter saja
-  const statusUntuk = (cfg, peran) => (peran === 'dokter' ? { perawat: false, dokter: true } : cfg.statuses);
+  /** Notif berjalan bila profesi Perawat/Dokter/Bidan/Nutrisionis dan sakelar profesi itu Aktif (sama dengan balon ekstensi) */
+  const aktifUntuk = (s) => (s.peran === 'perawat' && s.perawatAktif !== false) || (s.peran === 'dokter' && !(s.isiCepat && s.isiCepat.mati))
+    || (s.peran === 'bidan' && s.bidanAktif !== false) || (s.peran === 'gizi' && s.giziAktif !== false);
+  const KUNCI_AKTIF = ['peran', 'perawatAktif', 'isiCepat', 'bidanAktif', 'giziAktif'];
+  // Dokter memantau pasien Menunggu Pemeriksaan Dokter saja; Bidan/Nutrisionis keduanya (v3.21.0)
+  const statusUntuk = (cfg, peran) => (peran === 'dokter' ? { perawat: false, dokter: true } : (peran === 'bidan' || peran === 'gizi') ? { perawat: true, dokter: true } : cfg.statuses);
+  // v3.21.0: ruangan bawaan Bidan = KIA, Nutrisionis = Poli Gizi + Prolanis (Pengaturan Bunyi hanya ada di Perawat)
+  const RUANG_PERAN = { bidan: ['kia'], gizi: ['gizi', 'prolanis'] };
+
+  /* v3.21.0: suara maskot. Tokoh sama dengan ui/dok.js (tokohUntuk); [sapaan pembuka, nada, kecepatan] */
+  const TOKOH_RUANG = { umum: 'dokter', sehat: 'dokter', tindakan: 'perawat', gigi: 'gigi', kia: 'bidan', gizi: 'gizi', prolanis: 'gizi', farmasi: 'apoteker', lab: 'atlm' };
+  const tokohUntuk = (peran, ruang) => (peran === 'perawat' && (ruang === 'umum' || ruang === 'sehat')) ? 'perawat'
+    : TOKOH_RUANG[ruang] || ({ perawat: 'perawat', farmasi: 'apoteker', atlm: 'atlm', bidan: 'bidan', gizi: 'gizi' })[peran] || 'dokter';
+  const SUARA = { perawat: ['Meong!', 1.5, 1.08], dokter: ['Uhuu.', 0.75, 0.92], gigi: ['Halo, halo!', 1.25, 1.15], gizi: ['Hop, hop!', 1.75, 1.12],
+    bidan: ['Mbeee!', 1.2, 0.95], atlm: ['Kwek, kwek!', 1.05, 1.25], apoteker: ['Cit, cit!', 1.9, 1.3] };
+  const judul = s => String(s || '').toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).trim();
+  /** p: { nama, jk, umur, jp } → "Ibu Siti Aminah, mahasiswa" (sapaan dan jenis pasien hanya bila diketahui) */
+  function sebutan(p) {
+    const u = parseInt(p.umur, 10), jk = String(p.jk || '').toLowerCase();
+    const sapa = u < 17 ? 'Adik ' : /^l/.test(jk) ? 'Bapak ' : /^p/.test(jk) ? 'Ibu ' : '';
+    return sapa + judul(p.nama) + (p.jp ? ', ' + String(p.jp).toLowerCase() : '');
+  }
+  const POLA = [(o, r) => `Ada pasien baru, ${o}, mau ke ${r}.`, (o, r) => `${o} sudah datang. Tujuannya ${r}.`,
+    (o, r) => `Pasien ${r} masuk lagi: ${o}.`, (o, r) => `Giliran ${o}, di ${r}. Siap-siap ya.`];
+  let pola = 0;
+  /** kalimat panggilan bergiliran supaya tidak itu-itu saja; r = nama ruangan */
+  const kalimat = (p, r) => POLA[pola++ % POLA.length](sebutan(p), r);
   function matchRoom(text) { const t = String(text || '').toLowerCase(); return ROOMS.find(r => r.re.test(t)) || null; }
 
-  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk };
+  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul };
 })();
