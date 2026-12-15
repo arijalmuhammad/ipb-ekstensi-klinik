@@ -55,7 +55,7 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
     fo: [{ id: 'o-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }]   // v3.7.6: Data Pasien sama dengan Perawat
   };   // v3.3.0: profesi Prolanis dilepas; PC yang dulu memilih Prolanis diminta memilih profesi lagi
   const SEMUA = [{ id: 'ttd', matches: [CC + '/*'], css: ['ttd/kirim.css'], js: ['ttd/kirim.js'], runAt: 'document_idle' },
-    { id: 'lab-etiket', matches: [CC + '/Laboratorium/*'], js: ['lab/label-tspl.js', 'lab/etiket.js'], runAt: 'document_idle' }];   // v3.10.0: Cetak Etiket lab langsung ke printer label
+    { id: 'lab-etiket', matches: [CC + '/Laboratorium', CC + '/Laboratorium/*', CC + '/Laboratorium?*'], js: ['lab/label-tspl.js', 'lab/etiket.js'], runAt: 'document_idle' }];   // v3.10.0: Cetak Etiket lab langsung ke printer label
   const POPUP = { perawat: 'balon.html', farmasi: 'balon.html', fo: 'balon.html', dokter: 'balon.html', atlm: 'balon.html', bidan: 'balon.html', gizi: 'balon.html' };   // satu balon untuk semua: profesi | Aktif/Mati | Pengaturan
   const MATI = { fo: 'foAktif', atlm: 'atlmAktif', bidan: 'bidanAktif', gizi: 'giziAktif' };   // Front Office belum punya sakelar di modulnya; profesi lain memakai sakelar modul masing-masing
   const NAMA = { perawat: 'Perawat', farmasi: 'Farmasi', fo: 'Front Office', dokter: 'Dokter', atlm: 'ATLM', bidan: 'Bidan', gizi: 'Nutrisionis' };

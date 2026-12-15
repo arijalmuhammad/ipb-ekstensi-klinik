@@ -5,6 +5,7 @@
 - **Bunyi pendek saat cetakan masuk di Pos**, bisa dimatikan lewat klik kanan ikon. Berlaku setelah PASANG-POS-CETAK.bat dijalankan ulang di komputer Pos.
 - **Barcode No. RM di label lab**: label kini memuat barcode Code 128 No. RM (angka RM di bawahnya), tanggal lahir, dan kotak L/P. Nama pasien maksimal 3 baris.
 - **Balon "Cetak berapa label?" lebih lengkap**: status printer label (siap, mati/kabel USB lepas, kertas habis, macet), jumlah label hari ini dan sisa gulungan (merah bila tinggal 50 atau kurang), tombol Kalibrasi kertas (tanpa file .bat), dan tombol Gulungan baru (sisa diisi ulang 500). Status printer muncul setelah PASANG-LABEL.bat dijalankan ulang di PC Lab.
+- **Cetak label beberapa pasien sekaligus**: tombol "Cetak label terpilih" di atas tabel halaman Laboratorium membuka daftar pasien lab hari ini. Centang pasien (atau Pilih semua), pilih 1–5 label per pasien, lalu cetak berurutan. Pasien yang gagal disebutkan namanya.
 
 ## v3.23.0 - 2026-12-15
 - **Kartu baru "Suara maskot" di Pengaturan → Bunyi untuk semua profesi yang punya maskot**: pilih suara, gaya suara (Biasa, Kartun, Kartun super), volume, serta sakelar sebut pasien baru, sebut jenis pasien, sapaan hewan, efek suara hewan, dan kalimat bergantian.
