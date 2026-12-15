@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.21.0 - 2026-12-15
+- **Maskot menyebut pasien baru di semua profesi** dengan kalimat lengkap: sapaan Bapak/Ibu/Adik, nama, jenis pasien (mis. mahasiswa, keluarga pegawai), dan poli tujuan. Pola kalimat bergantian supaya tidak kaku, mis. "Ada pasien baru, Ibu Siti Aminah, mahasiswa, mau ke Poli Umum."
+- **Tiap hewan punya suara sendiri**: kucing "Meong!", burung hantu "Uhuu.", berang-berang "Halo, halo!", kelinci "Hop, hop!", domba "Mbeee!", penguin "Kwek, kwek!", tupai "Cit, cit!", masing-masing dengan nada dan kecepatan berbeda. Suara klik maskot juga memakai suara hewannya.
+- Dokter kini mendengar maskot menyebut pasien Menunggu Dokter (nada tetap dari Siap dipanggil). Farmasi menyebut resep baru, ATLM menyebut orderan lab baru.
+- **Bidan dan Nutrisionis kini punya maskot**: domba memantau KIA, kelinci memantau Poli Gizi dan Prolanis.
+
 ## v3.20.0 - 2026-12-15
 - **Balon "Cetak berapa label?" ATLM menampilkan pasien**: nama, No. RM, jenis kelamin, dan tanggal lahir dengan tombol Salin (format dd/mm/yyyy). Cara cetak label tidak berubah.
 - **Label lab kembali satu panel penuh** karena printer label PC Lab sudah diperbaiki: nama besar selebar label, RM dan tanggal lahir di baris bawah, L/P di kotak hitam.

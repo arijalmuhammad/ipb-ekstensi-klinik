@@ -1,9 +1,10 @@
 /* CCare Klinik · Notif Poli di service worker (dari "Notif Poli C-Care" v2.3.0): pantau pasien Menunggu Pemeriksaan
- * di ruangan yang dipilih. Perawat: nada + sebut nama pasien. Dokter: hanya jumlah di maskot (tanpa bunyi, supaya tidak
- * dobel dengan "Siap dipanggil"). Berjalan bila sakelar profesi itu Aktif.
+ * di ruangan yang dipilih. Perawat: nada + maskot menyebut pasien. Dokter: maskot menyebut pasien tanpa nada (nada Dokter
+ * tetap dari "Siap dipanggil"). Bidan/Nutrisionis: nada + sebut di KIA / Poli Gizi + Prolanis. Berjalan bila sakelar profesi itu Aktif.
+ * v3.21.0: kalimat lengkap (Bapak/Ibu, nama, jenis pasien, ruangan) dengan suara hewan maskot; ccpSebut dipakai Farmasi/ATLM.
  * Dokumen offscreen dipakai bersama modul Farmasi/Dokter (farmasi/offscreen.html, satu dokumen per ekstensi). */
 (() => {
-const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk } = NOTIF_POLI;
+const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, kalimat } = NOTIF_POLI;
 const BASE = 'https://c-care.ipb.ac.id';
 let chain = Promise.resolve();        // antrean kerja data (polling, reset catatan)
 let speechChain = Promise.resolve();  // antrean suara
@@ -59,11 +60,12 @@ async function detect() {
 }
 
 /* ---------- Ambil & baca data pasien ---------- */
+const idRuang = (cfg, key) => key === 'kia' ? (cleanId(cfg.ids.kia) || 'kia') : cleanId(cfg.ids[key]);   // KIA punya halaman sendiri: /Kia
 async function getRows(id) {
-  const url = `${BASE}/Poli/Index/${id}`;
+  const url = id === 'kia' ? `${BASE}/Kia` : `${BASE}/Poli/Index/${id}`;
   const r = await fetch(url, { credentials: 'include', cache: 'no-store' });
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  if (!new URL(r.url).pathname.toLowerCase().startsWith('/poli')) throw new Error('LOGIN');
+  if (!/^\/(poli|kia)/.test(new URL(r.url).pathname.toLowerCase())) throw new Error('LOGIN');
   let p = await off({ op: 'parseRows', html: await r.text() });
   if (p && p.rows && p.rows.length === 0 && p.form) {
     // cadangan: kirim form filter (tanggal hari ini) secara senyap, tanpa memuat ulang halaman
@@ -72,7 +74,7 @@ async function getRows(id) {
       const d = new Date(), pad = n => String(n).padStart(2, '0');
       const iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
       for (const [n, v, t] of f.fields) qs.append(n, t === 'date' ? iso : v);
-      const target = new URL(f.action || ('/Poli/Index/' + id), url).href;
+      const target = new URL(f.action || url, url).href;
       const r2 = (f.method || 'get').toLowerCase() === 'post'
         ? await fetch(target, { method: 'POST', credentials: 'include', cache: 'no-store',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: qs.toString() })
@@ -93,7 +95,8 @@ async function runPoll() {
   const cfg = await getCfg();
   const statuses = statusUntuk(cfg, peran);
   if (!cfg.master) { await setStatus({ ts: Date.now(), paused: true, waiting: 0 }); return; }
-  const active = ROOMS.filter(r => cfg.enabled[r.key] && cleanId(cfg.ids[r.key]));
+  const tetap = RUANG_PERAN[peran];
+  const active = ROOMS.filter(r => (tetap ? tetap.includes(r.key) : cfg.enabled[r.key]) && idRuang(cfg, r.key));
   if (!active.length) { await setStatus({ ts: Date.now(), waiting: 0, none: true }); return; }
 
   const st = await chrome.storage.local.get(['notifSeen', 'notifBase']);
@@ -104,7 +107,7 @@ async function runPoll() {
 
   for (const room of active) {
     let rows;
-    try { rows = await getRows(cleanId(cfg.ids[room.key])); }
+    try { rows = await getRows(idRuang(cfg, room.key)); }
     catch (e) { error = String(e.message || e); if (error === 'LOGIN') break; continue; }
     const want = rows.filter(r => wantRow(r, statuses));
     waiting += want.length;
@@ -115,13 +118,13 @@ async function runPoll() {
       continue;
     }
     const set = seen[room.key] || (seen[room.key] = {});
-    for (const r of want) if (!set[r.key]) { set[r.key] = 1; announce.push({ room, name: r.name }); }
+    for (const r of want) if (!set[r.key]) { set[r.key] = 1; announce.push({ room, name: r.name, detail: r.detail }); }
   }
 
   await chrome.storage.local.set({ notifSeen: seen, notifBase: base });
   const b = announce[announce.length - 1];   // pasien baru terakhir untuk maskot di halaman
   await setStatus({ ts: Date.now(), waiting, error, baru: b ? { nama: titleCase(b.name), ruang: b.room.key, n: announce.length } : null });
-  if (announce.length && peran === 'perawat') enqueueSpeech(() => doAnnounce(cfg, announce));
+  if (announce.length) enqueueSpeech(() => doAnnounce(cfg, announce, peran));
 }
 
 function triggerPoll() {
@@ -144,22 +147,41 @@ async function pickVoice(cfg) {
   return idv[0] ? idv[0].voiceName : undefined;
 }
 
-async function speak(text, cfg) {
-  const voiceName = await pickVoice(cfg);
+/** tokoh: kunci maskot (SUARA) → sapaan pembuka + nada + kecepatan hewan itu; tanpa tokoh = suara biasa */
+async function speak(text, cfg, tokoh) {
+  const voiceName = await pickVoice(cfg), sv = SUARA[tokoh];
+  if (sv) text = sv[0] + ' ' + text;
   return new Promise(res => {
     const timer = setTimeout(res, 20000);
-    const opt = { lang: 'id-ID', rate: cfg.rate || 0.95, pitch: cfg.voiceName ? 1 : 1.1, volume: cfg.volume,
+    const opt = { lang: 'id-ID', rate: sv ? sv[2] : (cfg.rate || 0.95), pitch: sv ? sv[1] : (cfg.voiceName ? 1 : 1.1), volume: cfg.volume,
       onEvent: e => { if (['end', 'error', 'interrupted', 'cancelled'].includes(e.type)) { clearTimeout(timer); res(); } } };
     if (voiceName) opt.voiceName = voiceName;
     chrome.tts.speak(text, opt);
   });
 }
 
-async function doAnnounce(cfg, list) {
-  await off({ op: 'chime', sound: cfg.sound, volume: cfg.volume });
-  if (!cfg.speakName) return;
-  for (const a of list) await speak(`Pasien baru, ${titleCase(a.name)}. ${a.room.name}.`, cfg);
+/** jenis kelamin, umur, jenis pasien dari halaman Detail/Ubah C-CARE (hanya baca); gagal = nama saja */
+async function identitas(path) {
+  try {
+    const u = new URL(path, BASE);
+    if (u.origin !== BASE) return {};   // hanya halaman C-CARE
+    const r = await fetch(u.href, { credentials: 'include', cache: 'no-store' });
+    return r.ok ? await off({ op: 'parseIdentitas', html: await r.text() }) : {};
+  } catch (e) { return {}; }
 }
+
+async function doAnnounce(cfg, list, peran) {
+  if (peran !== 'dokter') await off({ op: 'chime', sound: cfg.sound, volume: cfg.volume });   // nada Dokter = Siap dipanggil
+  if (!cfg.speakName) return;
+  for (const a of list.slice(0, 3)) {
+    const id = a.detail ? await identitas('/RekapRekamMedis/Detail/' + a.detail) : {};
+    await speak(kalimat(Object.assign({ nama: a.name }, id), a.room.name), cfg, tokohUntuk(peran, a.room.key));
+  }
+  if (list.length > 3) await speak(`Dan ${list.length - 3} pasien lainnya.`, cfg, '');
+}
+globalThis.ccpIdentitas = identitas;
+/** dipakai Farmasi/ATLM dan klik maskot: sebut teks dengan suara hewan tokoh */
+globalThis.ccpSebut = (teks, tokoh) => enqueueSpeech(async () => speak(teks, await getCfg(), tokoh));
 
 /* ---------- Pesan dari halaman C-CARE / Pengaturan ---------- */
 chrome.runtime.onMessage.addListener((msg, _sender, send) => {
@@ -175,7 +197,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
       case 'detect': return { found: await detect() };
       case 'pollNow': triggerPoll(); return { ok: true };
       case 'testSound': { const cfg = await getCfg(); await off({ op: 'chime', sound: msg.sound || cfg.sound, volume: msg.volume ?? cfg.volume }); return { ok: true }; }
-      case 'testVoice': { const cfg = await getCfg(); Object.assign(cfg, msg.override || {}); await speak('Pasien baru, Siti Aminah. Poli Umum.', cfg); return { ok: true }; }
+      case 'testVoice': { const cfg = await getCfg(); Object.assign(cfg, msg.override || {}); await speak(kalimat({ nama: 'Siti Aminah', jk: 'Perempuan', jp: 'Mahasiswa' }, 'Poli Umum'), cfg, tokohUntuk((await chrome.storage.local.get('peran')).peran, 'umum')); return { ok: true }; }
+      case 'ucap': globalThis.ccpSebut(String(msg.teks || '').slice(0, 200), String(msg.tokoh || '')); return { ok: true };   // klik maskot (ui/dok.js)
     }
     return {};
   })().then(send).catch(e => send({ error: String(e) }));
