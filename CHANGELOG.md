@@ -8,6 +8,7 @@
 - **Riwayat Kunjungan mudah dibaca**: resep satu obat per baris (tidak ada lagi tulisan "<br />"), tombol Salin ke resep di baris sendiri, panel riwayat setinggi 60% layar.
 - **Pasien Pulang dengan resep selalu sampai ke farmasi**: bila Pulang diklik sebelum resep diisi, status dulu tertinggal Selesai. Kini status mengikuti resep (ada obat = Menunggu Obat) sampai Simpan, kecuali status dipilih sendiri.
 - **Riwayat Lab menampilkan hasil langsung** (nilai + nilai normal) di bawah nama pemeriksaan, tanpa membuka Detail satu per satu.
+
 ## v3.21.0 - 2026-12-15
 - **Maskot menyebut pasien baru di semua profesi** dengan kalimat lengkap: sapaan Bapak/Ibu/Adik, nama, jenis pasien (mis. mahasiswa, keluarga pegawai), dan poli tujuan. Pola kalimat bergantian supaya tidak kaku, mis. "Ada pasien baru, Ibu Siti Aminah, mahasiswa, mau ke Poli Umum."
 - **Tiap hewan punya suara sendiri**: kucing "Meong!", burung hantu "Uhuu.", berang-berang "Halo, halo!", kelinci "Hop, hop!", domba "Mbeee!", penguin "Kwek, kwek!", tupai "Cit, cit!", masing-masing dengan nada dan kecepatan berbeda. Suara klik maskot juga memakai suara hewannya.
