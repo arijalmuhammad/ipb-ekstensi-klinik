@@ -915,11 +915,12 @@
     const terapi = Array.from(doc.querySelectorAll('#GrupResep > tr[id^="Resep_"]')).filter(tr => tr.style.display !== 'none').map(tr => {
       const i = tr.id.split('_')[1], racik = (doc.getElementById('isRacikan_' + i) || {}).checked;
       const s = doc.getElementById('obat_' + i), o = s && s.value ? s.selectedOptions[0] : null;
-      const nama = racik ? v('ListResep_' + i + '__NamaRacikan') || 'Racikan' : o ? rapikan(o.text.replace(/\((Stok|Harga)[^)]*\)/gi, '')) : '';
+      const nama = racik ? v('ListResep_' + i + '__NamaRacikan') || 'Racikan' : o ? rapikan(o.text.replace(/\((Stok|Harga)[^)]*\)|\[\s*\]/gi, '')) : '';
       if (!nama) return '';
       const mk = doc.querySelector('input[name="ListResep[' + i + '].IsSebelumMakan"]:checked');
       const sat = (doc.querySelector('[name="ListResep[' + i + '].SatuanPembagiDosisId"]') || {}).selectedOptions;
-      const jml = v('ListResep_' + i + '__JumlahObat'), a = v('ListResep_' + i + '__IntensitasDosis'), b = v('ListResep_' + i + '__JumlahDosis');
+      const n = (f) => rapikan((doc.querySelector('[name="ListResep[' + i + '].' + f + '"]') || {}).value);
+      const jml = n('JumlahObat'), a = n('IntensitasDosis'), b = n('JumlahDosis');
       return [nama, jml && jml + ' ' + rapikan(sat && sat[0] ? sat[0].text : ''), a && a + '×' + (b || 1) + (mk ? (mk.value === 'true' ? ' a.c' : ' p.c') : '')].filter(Boolean).join(' · ');
     }).filter(Boolean).join('\n');
     const fisik = [['Kepala/muka', 'KepalaMuka'], ['Thorax', 'Thorax'], ['Abdomen', 'Abdomen'], ['Extremitas', 'Extremitas']]
