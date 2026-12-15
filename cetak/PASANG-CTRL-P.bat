@@ -90,6 +90,11 @@ function JagaPos {
   $c = [IO.File]::ReadAllText((Join-Path $PROFIL 'pos.json')) | ConvertFrom-Json
   while ($true) {
     try { if (-not (PosJalan)) { Start-Process -FilePath $c.chrome -ArgumentList $c.arg } } catch { }
+    # printer utama berpindah ke "Kirim ke ..." = cetakan Pos diunggah lagi ke Pos (putaran, 2026-12-15 Lab 1.057 PDF): kembalikan ke printer fisik
+    try {
+      $u = Get-CimInstance Win32_Printer -Filter 'Default=True' | Select-Object -First 1
+      if ($c.printer -and $u -and $u.Name -match 'Kirim ke') { Get-CimInstance Win32_Printer | Where-Object { $_.Name -eq $c.printer } | Invoke-CimMethod -MethodName SetDefaultPrinter | Out-Null }
+    } catch { }
     Start-Sleep 15
   }
 }
@@ -118,7 +123,7 @@ function Pos {
   # penjaga Pos: membuka jendela Pos saat Windows menyala dan membukanya lagi bila tertutup
   New-Item -ItemType Directory -Force -Path $PROFIL | Out-Null
   $u8 = New-Object Text.UTF8Encoding $false
-  [IO.File]::WriteAllText((Join-Path $PROFIL 'pos.json'), (@{ chrome = $chrome; arg = $arg } | ConvertTo-Json), $u8)
+  [IO.File]::WriteAllText((Join-Path $PROFIL 'pos.json'), (@{ chrome = $chrome; arg = $arg; printer = $(if ($p) { $p.Name } else { '' }) } | ConvertTo-Json), $u8)
   [IO.File]::WriteAllText((Join-Path $PROFIL 'jaga-pos.ps1'), "`$DIANGKAT = 3; `$Peran = 'jagapos'; `$Lokasi = ''; `$Token = ''`r`n" + $SKRIP, (New-Object Text.UTF8Encoding $true))
   $ps = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
   $jaga = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $PROFIL 'jaga-pos.ps1') + '"'
@@ -206,7 +211,7 @@ function Penjaga {
   $ikon.Icon = [Drawing.SystemIcons]::Information; $ikon.Text = 'Cetak Klinik: siap mengirim'; $ikon.Visible = $true
   $kabar = { param($t, $galat) $ikon.ShowBalloonTip(6000, 'Cetak Klinik', $t, $(if ($galat) { 'Error' } else { 'Info' })) }
   $antre = Join-Path $AKAR 'antre'; $kirim = Join-Path $AKAR 'kirim'; $gagal = Join-Path $AKAR 'gagal'
-  $tunda = @{}
+  $tunda = @{}; $jejak = @{}
   while ($true) {
     try {
       $peta = [IO.File]::ReadAllText((Join-Path $AKAR 'peta.json')) | ConvertFrom-Json
@@ -224,6 +229,14 @@ function Penjaga {
           Move-Item -LiteralPath $f.FullName -Destination $gagal -Force
           & $kabar ('Dokumen ' + [Math]::Round($f.Length / 1MB, 1) + ' MB terlalu besar (maks. 10 MB). Cetak per bagian.') $true; continue
         }
+        # pengaman putaran: komputer ini Pos Cetak lokasi itu (cetakan Pos jatuh ke "Kirim ke"), atau >= 20 dokumen ke satu lokasi dalam 10 menit
+        $posSini = ''; try { $posSini = ([IO.File]::ReadAllText((Join-Path $PROFIL 'pos.json')) | ConvertFrom-Json).arg } catch { }
+        $baru = @(@($jejak[$lok]) | Where-Object { $_ -and ((Get-Date) - $_).TotalMinutes -lt 10 })
+        if (($posSini -and $posSini -match ('nama=' + [regex]::Escape([Uri]::EscapeDataString($lok)) + '[&"]')) -or $baru.Count -ge 20) {
+          Move-Item -LiteralPath $f.FullName -Destination $gagal -Force
+          & $kabar ('Tidak dikirim ke ' + $lok + ': cetakan berulang. Printer utama komputer ini jangan "Kirim ke ' + $lok + '".') $true; continue
+        }
+        $jejak[$lok] = $baru + (Get-Date)
         $uri = $SERVER + '/api/kirim-pdf?grup=' + $GRUP + '&printer=' + [Uri]::EscapeDataString($lok) + '&judul=' + [Uri]::EscapeDataString('Ctrl+P - ' + $env:COMPUTERNAME)
         try {
           $r = Invoke-RestMethod -Method Post -Uri $uri -ContentType 'application/pdf' -InFile $f.FullName -TimeoutSec 300 -UseBasicParsing

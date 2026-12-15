@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.22.2 - 2026-12-15
+- **Ctrl+P tidak lagi bisa mengirim berulang tanpa henti**: Pos Cetak mengembalikan printer utamanya ke printer fisik bila berpindah ke "Kirim ke ...", komputer Pos tidak mengunggah cetakan ke lokasinya sendiri, dan pengiriman ke satu lokasi berhenti setelah 20 dokumen dalam 10 menit. Berlaku setelah PASANG-POS-CETAK.bat dan PASANG-CTRL-P.bat dijalankan ulang di PC itu.
+
 ## v3.22.1 - 2026-12-15
 - **Centang Perawat yang dibatalkan tidak muncul lagi**: centang lama di komputer ini hanya dikirim ke server sekali per komputer, bukan setiap halaman dimuat. Sebelumnya centang yang dibatalkan di komputer lain bisa tertulis ulang ke server.
 
