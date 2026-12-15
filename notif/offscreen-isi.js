@@ -106,12 +106,31 @@ async function chime(name, vol) {
   ctx.close();
 }
 
+/* v3.23.0: efek suara hewan sebelum kalimat maskot, dibuat di sini (tanpa berkas, tanpa internet): [frek awal, frek akhir, detik, getar] */
+const EFEK = { perawat: [[700, 1100, .18], [1100, 600, .25]], dokter: [[420, 380, .22], [380, 330, .3]], gigi: [[600, 900, .1], [600, 900, .1]],
+  gizi: [[900, 1400, .08], [900, 1400, .08]], bidan: [[480, 470, .5, 1]], atlm: [[500, 350, .09], [500, 350, .09]], apoteker: [[1500, 2200, .06], [1500, 2200, .06], [1500, 2200, .06]] };
+async function efek(tokoh, vol) {
+  const nada = EFEK[tokoh]; if (!nada) return;
+  const ctx = new AudioContext(); await ctx.resume();
+  let t = ctx.currentTime + 0.02;
+  for (const [a, b, d, getar] of nada) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d);
+    if (getar) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 28; lg.gain.value = 40; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + d); }
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25 * (Number(vol) || 0.9), t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + 0.02); t += d + 0.04;
+  }
+  await sleep((t - ctx.currentTime) * 1000 + 80);
+  ctx.close();
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, send) => {
   if (!msg || msg.target !== 'notif') return;
   (async () => {
     if (msg.op === 'parseRows') return parseRows(msg.html);
     if (msg.op === 'parseSidebar') return parseSidebar(msg.html);
     if (msg.op === 'parseIdentitas') return parseIdentitas(msg.html);
+    if (msg.op === 'efek') { await efek(msg.tokoh, msg.volume); return { ok: true }; }
     if (msg.op === 'chime') { await chime(msg.sound, msg.volume); return { ok: true }; }
     return {};
   })().then(send).catch(e => send({ error: String(e) }));

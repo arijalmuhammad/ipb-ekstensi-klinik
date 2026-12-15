@@ -16,7 +16,7 @@
       baru.forEach((b) => lihat.add(b.id));
       await chrome.storage.session.set({ labTerlihat: { tanggal: hariIni(), id: [...lihat].slice(-2000) } });
       if (pertama || !baru.length) return;
-      ccpSebut('Orderan lab baru: ' + baru.slice(0, 3).map((b) => NOTIF_POLI.judul(b.nama)).join(', ') + '.', 'atlm');   // v3.21.0: suara penguin
+      ccpSebut('Orderan lab baru: ' + baru.slice(0, 3).map((b) => NOTIF_POLI.judul(b.nama)).join(', ') + '.', 'atlm', true);   // v3.21.0: suara penguin
       chrome.notifications.create('lab-' + Date.now(), { type: 'basic', iconUrl: 'ikon/128.png', title: 'Orderan lab baru (' + baru.length + ')', message: baru.slice(0, 5).map((b) => b.nama).join('\n'), priority: 2 });
     })();
   });

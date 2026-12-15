@@ -15,7 +15,7 @@
       #kartuNotif input[aria-invalid=true]{border-color:var(--merah)}
     </style>
     <div class="kartu" id="kartuNotif">
-      <div class="kk"><h2>Notif Poli</h2><p>Nada dan nama pasien disebut saat ada pasien baru <b>Menunggu Pemeriksaan</b> di ruangan yang dipilih. Status dan jumlah menunggu tampil pada maskot di kanan bawah C-CARE.</p></div>
+      <div class="kk"><h2>Notif Poli</h2><p>Nada berbunyi dan maskot menyebut pasien saat ada pasien baru <b>Menunggu Pemeriksaan</b> di ruangan yang dipilih. Status dan jumlah menunggu tampil pada maskot di kanan bawah C-CARE.</p></div>
       <div class="baris utama"><div class="t"><b>Notif Poli aktif</b><span id="notifStatus">Memeriksa…</span></div>${sk('notifMaster')}</div>
       <div id="notifRuang"></div>
       <div class="baris"><div class="t"><b>ID ruangan</b><span>Angka dari alamat /Poli/Index/ID (boleh tempel alamat lengkap). Deteksi mengisi otomatis dari menu C-CARE yang sudah login.</span></div>
@@ -24,11 +24,7 @@
         <div class="aksi">${sk('notifStPerawat', 'Perawat')}${sk('notifStDokter', 'Dokter')}</div></div>
       <div class="baris"><div class="t"><b>Nada</b><span>Diputar sebelum nama pasien disebut.</span></div>
         <div class="aksi"><select id="notifNada" aria-label="Nada"></select><button type="button" class="kedua" id="notifCobaNada">Coba</button></div></div>
-      <div class="baris"><div class="t"><b>Volume</b></div><input type="range" id="notifVolume" min="0" max="1" step="0.05" aria-label="Volume"></div>
-      <div class="baris"><div class="t"><b>Sebut nama pasien</b><span>"Ada pasien baru, Ibu Nama, mahasiswa, mau ke Poli Umum." dengan suara hewan maskot.</span></div>${sk('notifSebut')}</div>
-      <div class="baris"><div class="t"><b>Suara</b></div>
-        <div class="aksi"><select id="notifSuara" aria-label="Suara"></select><button type="button" class="kedua" id="notifCobaSuara">Coba</button></div></div>
-      <div class="baris"><div class="t"><b>Kecepatan bicara</b></div><input type="range" id="notifKecepatan" min="0.6" max="1.4" step="0.05" aria-label="Kecepatan bicara"></div>
+      <div class="baris"><div class="t"><b>Volume nada</b><span>Suara maskot diatur di kartu Suara maskot.</span></div><input type="range" id="notifVolume" min="0" max="1" step="0.05" aria-label="Volume"></div>
     </div>`);
   const $ = (id) => document.getElementById(id);
   let cfg = null;
@@ -89,33 +85,19 @@
     $('notifStDokter').checked = !!cfg.statuses.dokter;
     $('notifNada').value = cfg.sound;
     $('notifVolume').value = cfg.volume;
-    $('notifSebut').checked = !!cfg.speakName;
-    $('notifKecepatan').value = cfg.rate;
     $('notifMaster').addEventListener('change', (e) => simpan((c) => { c.master = e.target.checked; }).then(status));
     $('notifStPerawat').addEventListener('change', (e) => simpan((c) => { c.statuses.perawat = e.target.checked; }));
     $('notifStDokter').addEventListener('change', (e) => simpan((c) => { c.statuses.dokter = e.target.checked; }));
     $('notifNada').addEventListener('change', (e) => simpan((c) => { c.sound = e.target.value; }));
     $('notifVolume').addEventListener('change', (e) => simpan((c) => { c.volume = Number(e.target.value); }));
-    $('notifSebut').addEventListener('change', (e) => simpan((c) => { c.speakName = e.target.checked; }));
-    $('notifSuara').addEventListener('change', (e) => simpan((c) => { c.voiceName = e.target.value; }));
-    $('notifKecepatan').addEventListener('change', (e) => simpan((c) => { c.rate = Number(e.target.value); }));
     $('notifCobaNada').addEventListener('click', () => chrome.runtime.sendMessage({ notif: 'testSound', sound: $('notifNada').value, volume: Number($('notifVolume').value) }));
-    $('notifCobaSuara').addEventListener('click', () => chrome.runtime.sendMessage({ notif: 'testVoice', override: { voiceName: $('notifSuara').value, rate: Number($('notifKecepatan').value), volume: Number($('notifVolume').value) } }));
     $('notifDeteksi').addEventListener('click', () => deteksi(false));
-    chrome.tts.getVoices((vs) => {
-      const urut = (vs || []).slice().sort((a, b) => (/^id/i.test(b.lang || '') ? 1 : 0) - (/^id/i.test(a.lang || '') ? 1 : 0));
-      const lihat = new Set();
-      const opsi = [new Option('Otomatis (suara perempuan Indonesia)', '')];
-      for (const x of urut) { if (!x.voiceName || lihat.has(x.voiceName)) continue; lihat.add(x.voiceName); opsi.push(new Option(x.voiceName + (x.lang ? ' (' + x.lang + ')' : ''), x.voiceName)); }
-      $('notifSuara').replaceChildren(...opsi);
-      $('notifSuara').value = cfg.voiceName || '';
-    });
     ruang();
     status();
     chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.notifStatus) status(); });
     const { peran } = await chrome.storage.local.get('peran');
     if (peran === 'dokter') {   // Dokter: hanya jumlah Menunggu Pemeriksaan Dokter di maskot; bunyi tetap dari "Siap dipanggil"
-      ['notifStPerawat', 'notifNada', 'notifVolume', 'notifSebut', 'notifSuara', 'notifKecepatan'].forEach((id) => { $(id).closest('.baris').hidden = true; });
+      ['notifStPerawat', 'notifNada', 'notifVolume'].forEach((id) => { $(id).closest('.baris').hidden = true; });
       $('kartuNotif').querySelector('.kk p').textContent = 'Jumlah pasien Menunggu Pemeriksaan Dokter di ruangan yang dipilih tampil pada maskot di kanan bawah C-CARE; klik maskot untuk daftar Siap dipanggil. Tanpa bunyi: bunyi Dokter tetap dari Siap dipanggil.';
     }
     if (ROOMS.some((r) => !cleanId(cfg.ids[r.key]))) deteksi(true);   // ID kosong dicari otomatis

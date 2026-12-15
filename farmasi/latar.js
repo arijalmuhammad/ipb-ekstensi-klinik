@@ -104,8 +104,8 @@ async function beriTahu(pasien, tabId) {
   bunyi();
   (async () => {   // v3.21.0: maskot tupai menyebut pasien (ccpSebut/ccpIdentitas di notif/latar.js)
     for (const p of baru.slice(0, 3)) {
-      const id = p.href ? await ccpIdentitas(p.href) : {};
-      ccpSebut(`Resep baru masuk: ${NOTIF_POLI.sebutan(Object.assign({ nama: p.nama }, id))}. Obatnya ditunggu di Farmasi.`, 'apoteker');
+      const sm = await NOTIF_POLI.getSuara(), id = p.href && sm.jenis ? await ccpIdentitas(p.href) : {};
+      ccpSebut(`Resep baru masuk: ${NOTIF_POLI.sebutan(Object.assign({ nama: p.nama }, id))}. Obatnya ditunggu di Farmasi.`, 'apoteker', true);
     }
   })().catch(() => {});
   const s = await setelan(); if (!s.notifSistem) return;

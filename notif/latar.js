@@ -4,7 +4,7 @@
  * v3.21.0: kalimat lengkap (Bapak/Ibu, nama, jenis pasien, ruangan) dengan suara hewan maskot; ccpSebut dipakai Farmasi/ATLM.
  * Dokumen offscreen dipakai bersama modul Farmasi/Dokter (farmasi/offscreen.html, satu dokumen per ekstensi). */
 (() => {
-const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, kalimat } = NOTIF_POLI;
+const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, kalimat, getSuara, GAYA } = NOTIF_POLI;
 const BASE = 'https://c-care.ipb.ac.id';
 let chain = Promise.resolve();        // antrean kerja data (polling, reset catatan)
 let speechChain = Promise.resolve();  // antrean suara
@@ -140,6 +140,8 @@ async function pickVoice(cfg) {
   if (cfg.voiceName) return cfg.voiceName;
   const vs = await new Promise(r => chrome.tts.getVoices(r));
   const idv = vs.filter(v => /^id/i.test(v.lang || ''));
+  const lokal = idv.find(v => v.remote === false);   // v3.23.0: suara di komputer dulu, nama pasien tidak keluar
+  if (lokal) return lokal.voiceName;
   for (const re of [/google.*(indones|bahasa)/i, /gadis|female|perempuan|wanita|damayanti|ayu|siti|indah/i]) {
     const v = idv.find(v => re.test(v.voiceName || ''));
     if (v) return v.voiceName;
@@ -147,13 +149,16 @@ async function pickVoice(cfg) {
   return idv[0] ? idv[0].voiceName : undefined;
 }
 
-/** tokoh: kunci maskot (SUARA) → sapaan pembuka + nada + kecepatan hewan itu; tanpa tokoh = suara biasa */
+/** tokoh: kunci maskot → sapaan pembuka + nada + kecepatan hewan itu dari Pengaturan Suara maskot; tanpa tokoh = suara biasa */
 async function speak(text, cfg, tokoh) {
-  const voiceName = await pickVoice(cfg), sv = SUARA[tokoh];
-  if (sv) text = sv[0] + ' ' + text;
+  const sm = await getSuara(), h = sm.mode === 'panggilan' ? null : sm.hewan[tokoh];   // mode Suara panggilan: tanpa sapaan/efek/nada hewan
+  const voiceName = sm.voiceName || await pickVoice(cfg);
+  if (h && sm.sapa && h.sapa) text = h.sapa + ' ' + text;
+  if (h && sm.efek) await off({ op: 'efek', tokoh, volume: sm.volume }).catch(() => {});
+  const [gn, gc] = GAYA[sm.gaya] || GAYA.biasa;
   return new Promise(res => {
     const timer = setTimeout(res, 20000);
-    const opt = { lang: 'id-ID', rate: sv ? sv[2] : (cfg.rate || 0.95), pitch: sv ? sv[1] : (cfg.voiceName ? 1 : 1.1), volume: cfg.volume,
+    const opt = { lang: 'id-ID', rate: h ? Math.min(2, h.cepat + gc) : sm.panggil.cepat, pitch: h ? Math.min(2, h.nada + gn) : sm.panggil.nada, volume: sm.volume,
       onEvent: e => { if (['end', 'error', 'interrupted', 'cancelled'].includes(e.type)) { clearTimeout(timer); res(); } } };
     if (voiceName) opt.voiceName = voiceName;
     chrome.tts.speak(text, opt);
@@ -172,16 +177,17 @@ async function identitas(path) {
 
 async function doAnnounce(cfg, list, peran) {
   if (peran !== 'dokter') await off({ op: 'chime', sound: cfg.sound, volume: cfg.volume });   // nada Dokter = Siap dipanggil
-  if (!cfg.speakName) return;
+  const sm = await getSuara();
+  if (!sm.sebut) return;
   for (const a of list.slice(0, 3)) {
-    const id = a.detail ? await identitas('/RekapRekamMedis/Detail/' + a.detail) : {};
-    await speak(kalimat(Object.assign({ nama: a.name }, id), a.room.name), cfg, tokohUntuk(peran, a.room.key));
+    const id = a.detail && sm.jenis ? await identitas('/RekapRekamMedis/Detail/' + a.detail) : {};
+    await speak(kalimat(Object.assign({ nama: a.name }, id), a.room.name, sm), cfg, tokohUntuk(peran, a.room.key));
   }
   if (list.length > 3) await speak(`Dan ${list.length - 3} pasien lainnya.`, cfg, '');
 }
 globalThis.ccpIdentitas = identitas;
-/** dipakai Farmasi/ATLM dan klik maskot: sebut teks dengan suara hewan tokoh */
-globalThis.ccpSebut = (teks, tokoh) => enqueueSpeech(async () => speak(teks, await getCfg(), tokoh));
+/** dipakai Farmasi/ATLM (pasien = true: ikut sakelar "Sebut pasien baru") dan klik maskot: sebut teks dengan suara hewan tokoh */
+globalThis.ccpSebut = (teks, tokoh, pasien) => enqueueSpeech(async () => { if (pasien && !(await getSuara()).sebut) return; await speak(teks, await getCfg(), tokoh); });
 
 /* ---------- Pesan dari halaman C-CARE / Pengaturan ---------- */
 chrome.runtime.onMessage.addListener((msg, _sender, send) => {
@@ -197,7 +203,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
       case 'detect': return { found: await detect() };
       case 'pollNow': triggerPoll(); return { ok: true };
       case 'testSound': { const cfg = await getCfg(); await off({ op: 'chime', sound: msg.sound || cfg.sound, volume: msg.volume ?? cfg.volume }); return { ok: true }; }
-      case 'testVoice': { const cfg = await getCfg(); Object.assign(cfg, msg.override || {}); await speak(kalimat({ nama: 'Siti Aminah', jk: 'Perempuan', jp: 'Mahasiswa' }, 'Poli Umum'), cfg, tokohUntuk((await chrome.storage.local.get('peran')).peran, 'umum')); return { ok: true }; }
+      case 'testVoice': { const cfg = await getCfg(), tokoh = msg.tokoh || tokohUntuk((await chrome.storage.local.get('peran')).peran, 'umum');   // Uji di Suara maskot
+        chrome.tts.stop(); await speak(kalimat({ nama: 'Siti Aminah', jk: 'Perempuan', jp: 'Mahasiswa' }, 'Poli Umum', await getSuara()), cfg, tokoh); return { ok: true }; }
       case 'ucap': globalThis.ccpSebut(String(msg.teks || '').slice(0, 200), String(msg.tokoh || '')); return { ok: true };   // klik maskot (ui/dok.js)
     }
     return {};
