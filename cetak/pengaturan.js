@@ -157,7 +157,7 @@
       if (!r || !r.ok) throw new Error(r ? r.galat : 'Ekstensi baru diperbarui. Tutup dan buka lagi halaman ini.');
       $('hPasang').textContent = r.data.status === 'selesai' ? 'Halaman uji dicetak di ' + lok + '. Cek kertasnya di printer.'
         : r.data.status === 'gagal' ? 'Pos Cetak ' + lok + ' gagal mencetak: ' + (r.data.pesan || 'tanpa keterangan')
-        : r.data.online === false ? 'Pos Cetak ' + lok + ' sedang mati. Halaman uji tercetak bila dinyalakan dalam 15 menit.' : 'Halaman uji terkirim ke ' + lok + '.';
+        : r.data.online === false ? 'Pos Cetak ' + lok + ' sedang mati. Halaman uji tercetak bila dinyalakan dalam 10 menit.' : 'Halaman uji terkirim ke ' + lok + '.';
     } catch (e) { $('hPasang').textContent = 'Uji cetak gagal: ' + e.message; }
     b.disabled = false;
   }
@@ -182,7 +182,7 @@
       if (!r || !r.ok) throw new Error(r ? r.galat : 'Ekstensi baru diperbarui. Tutup dan buka lagi halaman ini.');
       if (r.data.status === 'gagal') throw new Error('Komputer printer gagal mencetak: ' + (r.data.pesan || 'tanpa keterangan'));
       $('hDokHasil').textContent = r.data.status === 'selesai' ? '"' + f.name + '" dicetak di ' + tujuan + '.'
-        : r.data.online === false ? 'Printer ' + tujuan + ' sedang mati. "' + f.name + '" tercetak bila dinyalakan dalam 15 menit.' : '"' + f.name + '" terkirim ke ' + tujuan + '.';
+        : r.data.online === false ? 'Printer ' + tujuan + ' sedang mati. "' + f.name + '" tercetak bila dinyalakan dalam 10 menit.' : '"' + f.name + '" terkirim ke ' + tujuan + '.';
       $('berkas').value = '';
     } catch (e) { $('gDok').textContent = e.message; }
     finally { btn.disabled = false; btn.textContent = 'Kirim ke printer'; }

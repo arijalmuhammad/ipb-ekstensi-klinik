@@ -249,6 +249,19 @@ function MulaiPenjaga {
   Start-Process powershell -WindowStyle Hidden -ArgumentList ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + (Join-Path $AKAR 'kirim.ps1') + '"')
 }
 
+function JudulPdf($berkas) {
+  # v3.24.0: nama dokumen dari /Title PDF (Microsoft Print to PDF mengisinya dengan nama dokumen), agar mudah dikenali di Pos
+  $t = ''
+  try {
+    $b = [IO.File]::ReadAllBytes($berkas); $n = [Math]::Min($b.Length, 65536)
+    $s = [Text.Encoding]::GetEncoding(28591).GetString($b, 0, $n) + [Text.Encoding]::GetEncoding(28591).GetString($b, $b.Length - $n, $n)
+    if ($s -match '/Title\s*<FEFF([0-9A-Fa-f]+)>') { $h = $Matches[1]; $t = [Text.Encoding]::BigEndianUnicode.GetString([byte[]]@(for ($i = 0; $i + 1 -lt $h.Length; $i += 2) { [Convert]::ToByte($h.Substring($i, 2), 16) })) }
+    elseif ($s -match '/Title\s*\((.{1,200}?)(?<!\\)\)') { $t = $Matches[1] -replace '\\(.)', '$1'; if ($t.StartsWith([string][char]0xFE + [char]0xFF)) { $t = [Text.Encoding]::BigEndianUnicode.GetString([Text.Encoding]::GetEncoding(28591).GetBytes($t.Substring(2))) } }
+  } catch { }
+  $t = ($t -replace '[\x00-\x1f]', ' ').Trim()
+  if (-not $t) { return 'Ctrl+P - ' + $env:COMPUTERNAME }
+  return ($t + ' - ' + $env:COMPUTERNAME).Substring(0, [Math]::Min(120, ($t + ' - ' + $env:COMPUTERNAME).Length))
+}
 function Penjaga {
   $mx = New-Object Threading.Mutex($false, 'Local\CetakKlinikKirim')
   if (-not $mx.WaitOne(0)) { exit 0 }   # sudah berjalan
@@ -256,8 +269,22 @@ function Penjaga {
   $ikon = New-Object Windows.Forms.NotifyIcon
   $ikon.Icon = [Drawing.SystemIcons]::Information; $ikon.Text = 'Cetak Klinik: siap mengirim'; $ikon.Visible = $true
   $kabar = { param($t, $galat) $ikon.ShowBalloonTip(6000, 'Cetak Klinik', $t, $(if ($galat) { 'Error' } else { 'Info' })) }
+  # v3.24.0: klik kanan ikon -> batalkan kiriman yang belum tercetak (mis. salah pilih lokasi, Pos sedang mati)
+  $menu = New-Object Windows.Forms.ContextMenuStrip
+  $menu.Items.Add('Batalkan kiriman yang belum tercetak').add_Click({
+    $n = 0
+    foreach ($id in @($pantau.Keys)) {
+      try {
+        $b = @{ grup = $GRUP; id = $id } | ConvertTo-Json -Compress
+        $r = Invoke-RestMethod -Method Post -Uri ($SERVER + '/api/batal') -ContentType 'application/json' -Body $b -TimeoutSec 15 -UseBasicParsing
+        if ($r.data.batal) { $n++; $pantau.Remove($id) }
+      } catch { }
+    }
+    & $kabar $(if ($n) { [string]$n + ' kiriman dibatalkan.' } else { 'Tidak ada kiriman yang bisa dibatalkan (sudah tercetak atau belum ada).' }) $false
+  }) | Out-Null
+  $ikon.ContextMenuStrip = $menu
   $antre = Join-Path $AKAR 'antre'; $kirim = Join-Path $AKAR 'kirim'; $gagal = Join-Path $AKAR 'gagal'
-  $tunda = @{}; $jejak = @{}
+  $tunda = @{}; $jejak = @{}; $pantau = @{}
   while ($true) {
     try {
       $peta = [IO.File]::ReadAllText((Join-Path $AKAR 'peta.json')) | ConvertFrom-Json
@@ -283,18 +310,33 @@ function Penjaga {
           & $kabar ('Tidak dikirim ke ' + $lok + ': cetakan berulang. Printer utama komputer ini jangan "Kirim ke ' + $lok + '".') $true; continue
         }
         $jejak[$lok] = $baru + (Get-Date)
-        $uri = $SERVER + '/api/kirim-pdf?grup=' + $GRUP + '&printer=' + [Uri]::EscapeDataString($lok) + '&judul=' + [Uri]::EscapeDataString('Ctrl+P - ' + $env:COMPUTERNAME)
+        $uri = $SERVER + '/api/kirim-pdf?grup=' + $GRUP + '&printer=' + [Uri]::EscapeDataString($lok) + '&judul=' + [Uri]::EscapeDataString((JudulPdf $f.FullName))
         try {
           $r = Invoke-RestMethod -Method Post -Uri $uri -ContentType 'application/pdf' -InFile $f.FullName -TimeoutSec 300 -UseBasicParsing
           Remove-Item -LiteralPath $f.FullName -Force; $tunda.Remove($f.Name)
-          & $kabar ($(if ($r.data.printer_online) { 'Terkirim ke ' + $lok + '.' } else { 'Pos Cetak ' + $lok + ' sedang mati. Tercetak bila dinyalakan dalam 15 menit.' })) $false
+          if ($r.data.id) { $pantau[[string]$r.data.id] = @{ lok = $lok; cek = (Get-Date).AddSeconds(5); habis = (Get-Date).AddMinutes(20) } }
+          & $kabar ($(if ($r.data.printer_online) { 'Terkirim ke ' + $lok + '.' } else { 'Pos Cetak ' + $lok + ' sedang mati. Tercetak bila dinyalakan dalam 10 menit.' })) $false
         } catch {
           $kode = 0; try { $kode = [int]$_.Exception.Response.StatusCode } catch { }
           if ($kode -ge 400 -and $kode -lt 500) { Move-Item -LiteralPath $f.FullName -Destination $gagal -Force; & $kabar ('Tidak terkirim ke ' + $lok + ' (ditolak server ' + $kode + ').') $true }
           else { if (-not $tunda[$f.Name]) { & $kabar ('Belum terkirim ke ' + $lok + ': internet terputus. Dicoba lagi otomatis.') $true }; $tunda[$f.Name] = (Get-Date).AddSeconds(20) }
         }
       }
+      # 3. v3.24.0: kabar hasil cetak di Pos (tercetak / gagal / tidak tercetak), dicek tiap 5 detik sampai 20 menit
+      foreach ($id in @($pantau.Keys)) {
+        $k = $pantau[$id]
+        if ((Get-Date) -lt $k.cek) { continue }
+        $k.cek = (Get-Date).AddSeconds(5)
+        $st = ''; $pesan = ''
+        try { $s = Invoke-RestMethod -Uri ($SERVER + '/api/status?grup=' + $GRUP + '&id=' + $id) -TimeoutSec 15 -UseBasicParsing; $st = [string]$s.data.status; $pesan = [string]$s.data.pesan } catch { }
+        if ($st -eq 'selesai') { & $kabar ('Tercetak di ' + $k.lok + '.') $false }
+        elseif ($st -eq 'gagal') { & $kabar ('Gagal dicetak di ' + $k.lok + ($(if ($pesan) { ': ' + $pesan } else { '' })) + '.') $true }
+        elseif ($st -eq 'kedaluwarsa' -or $st -eq 'batal' -or (Get-Date) -gt $k.habis) { & $kabar ('Tidak tercetak di ' + $k.lok + ': Pos Cetak tidak menyala tepat waktu. Kirim ulang bila masih perlu.') $true }
+        else { continue }
+        $pantau.Remove($id)
+      }
     } catch { }
+    [Windows.Forms.Application]::DoEvents()   # menu klik kanan ikon
     Start-Sleep 1
   }
 }

@@ -287,7 +287,15 @@
     if (cetakPrinter === LOKAL) return;
     const r = await C.kirim({ cetak: 'printer' });
     const x = r && r.ok ? r.data.find((p) => p.nama === cetakPrinter) : null;
-    if (x) { pr.textContent = x.label || x.nama; st.className = 'ccp-st' + (x.online ? '' : ' mati'); st.textContent = x.online ? '✓ siap' : '⊖ mati'; st.title = x.online ? 'Pos Cetak menyala' : 'Pos Cetak mati: surat antre 15 menit'; }
+    if (x) { pr.textContent = x.label || x.nama; st.className = 'ccp-st' + (x.online ? '' : ' mati'); st.textContent = x.online ? '✓ siap' : '⊖ mati'; st.title = x.online ? 'Pos Cetak menyala' : 'Pos Cetak mati: surat antre 10 menit'; }
+    // v3.24.0: Pos tujuan mati → tawarkan Pos lain yang menyala, hanya untuk surat ini (Tujuan bawaan tidak berubah)
+    const lain = x && !x.online && r.data.find((p) => p.online && p.nama !== cetakPrinter);
+    if (lain) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ccp-cadangan';
+      b.textContent = 'Kirim ke ' + (lain.label || lain.nama) + ' (menyala)';
+      b.onclick = () => { dlg._printer = lain.nama; pr.textContent = lain.label || lain.nama; st.className = 'ccp-st'; st.textContent = '✓ siap'; st.title = 'Pos Cetak menyala'; galat.textContent = ''; };
+      galat.append('Pos tujuan mati. ', b);
+    }
     else if (!r) galat.textContent = 'Ekstensi baru diperbarui. Muat ulang halaman ini.';
     else if (r.ok) galat.textContent = 'Tujuan bawaan tidak ditemukan. Klik Ubah untuk memilih lagi.';
   }
@@ -309,7 +317,7 @@
       if (!r) throw new Error('Ekstensi baru diperbarui. Muat ulang halaman ini.');
       if (!r.ok) throw new Error(r.galat);
       if (r.data.status === 'gagal') throw new Error('PC printer gagal mencetak: ' + (r.data.pesan || 'tanpa keterangan'));
-      kabar(r.data.status === 'selesai' ? J.pendek + ' ' + nm + ' dicetak di ' + printer + '.' : r.data.online === false ? 'Printer ' + printer + ' mati. ' + J.pendek + ' ' + nm + ' tercetak bila dinyalakan dalam 15 menit.' : J.pendek + ' ' + nm + ' terkirim ke ' + printer + '.');
+      kabar(r.data.status === 'selesai' ? J.pendek + ' ' + nm + ' dicetak di ' + printer + '.' : r.data.online === false ? 'Printer ' + printer + ' mati. ' + J.pendek + ' ' + nm + ' tercetak bila dinyalakan dalam 10 menit.' : J.pendek + ' ' + nm + ' terkirim ke ' + printer + '.');
       C.log('info', 'cetak', J.pendek + ' dikirim: ' + r.data.status);
     } catch (err) {
       kabar(J.pendek + ' ' + nm + ' gagal: ' + err.message + ' Buka lagi tombol printer untuk mencoba ulang.', true); C.log('galat', 'cetak', J.pendek + ' gagal: ' + err.message);
@@ -424,6 +432,7 @@
     '.ccp-tgl{border:0;background:none;padding:0;font:inherit;color:#2F5597;text-decoration:underline;cursor:pointer}' +
     '.ccp-mulai{flex-basis:100%;height:32px;margin-top:4px;padding:0 8px;border:1px solid #94A3B8;border-radius:10px;font:14px "Source Sans 3","Source Sans Pro",system-ui,sans-serif;color:#0F172A;background:#F1F5F9}' +
     '.ccp-galat{margin:0;padding:0 12px 8px;color:#B91C1C;font-size:12px;font-weight:600}.ccp-galat:empty{display:none}' +
+    '.ccp-cadangan{margin:0;padding:0;border:0;background:none;color:#2F5597;font:inherit;text-decoration:underline;cursor:pointer}' +
     '.ccp-sub{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;padding:0 12px 8px 42px;color:#586579;font-size:12px;line-height:16px}' +
     '.ccp-ke{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:4px;padding:0 12px;border-top:1px solid #EEF2F6;color:#586579;font-size:12px}' +
     '.ccp-ke svg{width:16px;height:16px;fill:#586579}.ccp-pr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#0F172A}' +

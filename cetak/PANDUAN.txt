@@ -49,7 +49,7 @@ Semua pengaturan ada di ekstensi CCare Klinik: Pengaturan > tab Printer.
    - Kunci pengelola dibutuhkan untuk menambah/menghapus lokasi dan menjadikan Pos Cetak.
 
 Catatan
-- Pos Cetak mati? Surat menunggu 15 menit dan tercetak begitu Pos Cetak menyala.
+- Pos Cetak mati? Surat menunggu 10 menit dan tercetak begitu Pos Cetak menyala.
 - Surat tidak keluar padahal Pos Cetak "Siap"? Cek printer utama Windows di komputer itu
   (Pengaturan > Printer), lalu jalankan PASANG-POS-CETAK.bat lagi.
 - Lepas Pos Cetak dari sebuah komputer: jalankan  PASANG-POS-CETAK.bat hapus  dari Command Prompt.

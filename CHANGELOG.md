@@ -6,6 +6,10 @@
 - **Barcode No. RM di label lab**: label kini memuat barcode Code 128 No. RM (angka RM di bawahnya), tanggal lahir, dan kotak L/P. Nama pasien maksimal 3 baris.
 - **Balon "Cetak berapa label?" lebih lengkap**: status printer label (siap, mati/kabel USB lepas, kertas habis, macet), jumlah label hari ini dan sisa gulungan (merah bila tinggal 50 atau kurang), tombol Kalibrasi kertas (tanpa file .bat), dan tombol Gulungan baru (sisa diisi ulang 500). Status printer muncul setelah PASANG-LABEL.bat dijalankan ulang di PC Lab.
 - **Cetak label beberapa pasien sekaligus**: tombol "Cetak label terpilih" di atas tabel halaman Laboratorium membuka daftar pasien lab hari ini. Centang pasien (atau Pilih semua), pilih 1–5 label per pasien, lalu cetak berurutan. Pasien yang gagal disebutkan namanya.
+- **Ctrl+P memberi kabar sampai tercetak**: setelah "Terkirim", notifikasi kecil menyusul "Tercetak di Farmasi", "Gagal dicetak", atau "Tidak tercetak" bila Pos tidak menyala tepat waktu. Nama dokumen ikut terkirim sehingga mudah dikenali di Pos. Klik kanan ikon Cetak Klinik: Batalkan kiriman yang belum tercetak.
+- **Kiriman yang menunggu lebih dari 10 menit dibatalkan otomatis** (dulu 15 menit), dan isi Ctrl+P disimpan di basis data server, bukan di penyimpanan rilis, sehingga Ctrl+P tidak bisa lagi menghabiskan kuota rilis ekstensi.
+- **Pos tujuan mati?** Popup cetak surat menawarkan Pos lain yang menyala, khusus untuk surat itu.
+- **Cetak ulang di Pos**: riwayat 20 cetakan terakhir di jendela Pos, tiap cetakan bisa dicetak ulang selama 10 menit (kertas macet). Isi dokumen di server tetap dihapus begitu tercetak.
 
 ## v3.23.0 - 2026-12-15
 - **Kartu baru "Suara maskot" di Pengaturan → Bunyi untuk semua profesi yang punya maskot**: pilih suara, gaya suara (Biasa, Kartun, Kartun super), volume, serta sakelar sebut pasien baru, sebut jenis pasien, sapaan hewan, efek suara hewan, dan kalimat bergantian.
