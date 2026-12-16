@@ -494,9 +494,9 @@
       if (dibungkus) { dibungkus.replaceWith(table); dibungkus = null; }
     }
   }
-  const SAKELAR = { dokter: 'isiCepat', farmasi: 'fSetelan', fo: 'foAktif' }[PERAN] || 'perawatAktif';
+  const SAKELAR = { dokter: 'isiCepat', farmasi: 'fSetelan', fo: 'foAktif', atlm: 'atlmAktif', bidan: 'bidanAktif', gizi: 'giziAktif' }[PERAN] || 'perawatAktif';
   const KUNCI = [SAKELAR, 'fiturDaftarPoli'];
-  const nyala = (v) => (DOKTER ? !(v || {}).mati : PERAN === 'farmasi' ? (v || {}).aktif !== false : PERAN === 'fo' ? v !== false : v);
+  const nyala = (v) => (DOKTER ? !(v || {}).mati : PERAN === 'farmasi' ? (v || {}).aktif !== false : PERAWAT ? v : v !== false);   // FO, ATLM, Bidan, Nutrisionis: kunci boolean, bawaan nyala
   const terap = (s) => (nyala(s[SAKELAR]) && s.fiturDaftarPoli ? mulai() : berhenti());
   terap(await C.setelan(KUNCI));
   C.pantau(KUNCI, () => C.setelan(KUNCI).then(terap));   // pantau() bawaan membaca kunci BAWAAN saja

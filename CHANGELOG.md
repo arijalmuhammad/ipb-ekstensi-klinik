@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.27.0 - 2026-12-16
+- **Halaman Data Pasien sama untuk semua profesi**: ATLM, Bidan, dan Nutrisionis kini melihat tabel Data Pasien C-CARE (Poli) yang sama dengan Perawat, Dokter, Farmasi, dan Front Office: Nama tetap di kiri, kolom Jenis Kelamin, Jenis Pasien, Umur, ICD-10, Dokter, warna baris per tahap, dan Aksi tetap di kanan. Sakelar Aktif/Mati di balon tetap berlaku.
+
 ## v3.26.0 - 2026-12-16
 - **Pos Cetak tanpa jendela peramban**: Pos Cetak berjalan di latar dan jendelanya disembunyikan. Tandanya ikon bulat di dekat jam: hijau siap, kuning ada cetakan antre, merah Pos mati atau printer mati/kertas habis. Klik kanan ikon untuk menampilkan jendela Pos bila perlu.
 - **Jendela Pos tidak muncul sekejap lagi**: Pos Cetak dibuka di luar layar sejak awal, jadi tidak ada jendela Chrome yang muncul lalu hilang saat Pos menyala atau dinyalakan ulang. "Tampilkan jendela Pos" (klik kanan ikon) membawanya ke layar.
