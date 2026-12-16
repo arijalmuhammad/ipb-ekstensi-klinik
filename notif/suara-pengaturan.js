@@ -77,7 +77,7 @@
       <div class="baris"><div class="t"><b>AI di Chrome</b><output id="aiChrome">Memeriksa</output></div></div>
       <div class="baris"><div class="t"><b>Kunci API Gemini</b><output id="aiKunciO"></output></div>
         <div class="baris-aksi"><input type="password" id="aiKunci" aria-label="Kunci API Gemini" autocomplete="off" spellcheck="false" placeholder="Tempel kunci baru"><button type="button" class="kedua" id="aiKunciSimpan">Simpan</button><button type="button" class="kedua" id="aiKunciHapus">Hapus</button></div></div>
-      <div class="baris"><div class="t"><b>Model AI luar</b><span>Nama model Gemini yang dipakai kunci Anda.</span></div><input type="text" id="aiModel" aria-label="Model AI luar" maxlength="60" spellcheck="false"></div>
+      <div class="baris"><div class="t"><b>Model AI luar</b><span>Nama model Gemini. Bawaan: gemini-4-hydrogen.</span></div><input type="text" id="aiModel" aria-label="Model AI luar" maxlength="60" spellcheck="false"></div>
       <div class="baris"><div class="t"><b>Bacakan jawaban</b><span>Jawaban chat dibacakan dengan suara maskot.</span></div>${sk('aiBacakan')}</div>
       <div class="baris"><div class="t"><b>Uji otak</b><output id="aiUjiO">Kirim "haha gapapa, belum duduk dari pagi" dan lihat emosinya.</output></div><button type="button" class="kedua" id="aiUji">Uji</button></div>
     </div>
@@ -150,11 +150,15 @@
     const status = async () => {
       const s = await chrome.runtime.sendMessage({ notif: 'aiStatus' }).catch(() => null) || {};
       $('aiChrome').textContent = STATUS_CHROME[s.chrome] || 'Tidak tersedia di Chrome ini.';
-      $('aiKunciO').textContent = !s.kunci ? 'Belum ada kunci. AI luar tidak dipakai.' : s.izin ? 'Kunci tersimpan di komputer ini (tidak ditampilkan).' : 'Kunci tersimpan, tetapi izin situs Gemini belum diberikan.';
-      $('aiKunciHapus').disabled = !s.kunci;
+      $('aiKunciO').textContent = !s.kunci ? 'Belum ada kunci. AI luar tidak dipakai.'
+        : s.bersama ? (s.izin ? 'Memakai kunci bersama dari server cetak (tidak ditampilkan).' : 'Kunci bersama dari server cetak siap. Tekan Izinkan sekali untuk menyalakan AI luar.')
+        : s.izin ? 'Kunci tersimpan di komputer ini (tidak ditampilkan).' : 'Kunci tersimpan, tetapi izin situs Gemini belum diberikan.';
+      $('aiKunciSimpan').textContent = s.kunci && !s.izin ? 'Izinkan' : 'Simpan';
+      $('aiKunciHapus').disabled = !s.kunci || s.bersama;   // kunci bersama hanya bisa diganti di server
     };
     $('aiKunciSimpan').addEventListener('click', async () => {
       const k = $('aiKunci').value.trim();
+      if (!k && $('aiKunciSimpan').textContent === 'Izinkan') { await chrome.permissions.request({ origins: [ASAL_AI] }).catch(() => false); return status(); }   // kunci sudah ada (bersama/lokal), tinggal izin situs
       if (!k) { $('aiKunciO').textContent = 'Tempel kuncinya dulu.'; $('aiKunci').focus(); return; }
       const izin = await chrome.permissions.request({ origins: [ASAL_AI] }).catch(() => false);   // harus dari klik pengguna
       await chrome.storage.local.set({ [KUNCI_AI]: k });

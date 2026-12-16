@@ -45,6 +45,7 @@ const uji = (nama, fn) => Promise.resolve().then(fn).then(() => { lulus++; }, (e
     const sm = await N.getSuara();
     assert.strictEqual(sm.mode, 'panggilan'); assert.strictEqual(sm.hewan.bidan.nada, 1.9); assert.strictEqual(sm.hewan.bidan.sapa, 'Mbeee!');
     assert.strictEqual(sm.panggil.cepat, 1); assert.strictEqual(sm.baju, 'default'); assert.deepStrictEqual(sm.ai, N.AI_BAWAAN);
+    simpanan.suaraMaskot = { ai: { model: 'gemini-3.8-flash' } }; assert.strictEqual((await N.getSuara()).ai.model, 'gemini-4-hydrogen'); delete simpanan.suaraMaskot;
     simpanan.suaraMaskot = { baju: 'jas-hujan', ai: { aktif: false } };
     const s2 = await N.getSuara(); assert.strictEqual(s2.baju, 'default'); assert.strictEqual(s2.ai.aktif, false); assert.strictEqual(s2.ai.provider, 'otomatis');
     delete simpanan.suaraMaskot;

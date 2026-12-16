@@ -109,6 +109,16 @@ const uji = async (nama, fn) => { bersih(); try { await fn(); lulus++; } catch (
     assert.deepStrictEqual(server, { 'jam istirahat': 'ajaran lama' });
     delete globalThis.ccpCetak;
   });
+  await uji('kunci Gemini bersama dari server cetak dipakai bila PC tanpa kunci (v3.34.0)', async () => {
+    globalThis.ccpCetak = { siap: async () => ({ server: 'https://uji', grup: 'g' }), api: async (_s, _j, o) => (o ? { ok: 1 } : { 'k:gemini': KUNCI_UJI }) };
+    delete simpanan.maskotKunciAI; izin = true; jawabAPI = '{"jawaban":"Halo dari Gemini.","emosi":"senang","aksi":"","baju":""}';
+    await kirim({ notif: 'tarikMemori' }); bersih();
+    const h = await tanya('halo', { bacakan: false });
+    assert.strictEqual(h.sumber, 'api'); assert.strictEqual(permintaan[0].o.headers['x-goog-api-key'], KUNCI_UJI); assert.ok(permintaan[0].url.includes('gemini-4-hydrogen'));
+    const st = await kirim({ notif: 'aiStatus' }); assert.ok(st.kunci && st.bersama);
+    izin = false; delete globalThis.ccpCetak;
+    await kirim({ notif: 'tarikMemori' });   // gagal tarik: kunci lama di ingatan tetap, tapi tanpa izin tidak dipakai
+  });
   await uji('AI jenjang 1: jawaban AI di Chrome dipakai, tidak ada permintaan keluar', async () => {
     aiLokalJawab = '```json\n{"jawaban":"Hai, Kak!","emosi":"senang","aksi":"lempar:hati","baju":""}\n```';
     const h = await tanya('halo', { bacakan: false }); await tidur(60);

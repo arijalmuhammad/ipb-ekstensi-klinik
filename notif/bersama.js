@@ -82,7 +82,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     for (const k in SUARA) hewan[k] = Object.assign({ sapa: SUARA[k][0], nada: SUARA[k][1], cepat: SUARA[k][2] }, (o.hewan || {})[k]);
     // MASKOT: baju (6 pilihan) dan setelan AI; objek suaraMaskot lama tanpa keduanya tetap terbaca (nilai bawaan)
     return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa', mode: 'hewan' }, o, { hewan, panggil: Object.assign({ nada: 1, cepat: 1 }, o.panggil),
-      baju: BAJU.includes(o.baju) ? o.baju : 'default', ai: Object.assign({}, AI_BAWAAN, o.ai) });   // mode: 'hewan' (suara hewan) atau 'panggilan' (suara biasa), pilih salah satu
+      baju: BAJU.includes(o.baju) ? o.baju : 'default', ai: Object.assign({}, AI_BAWAAN, o.ai, (o.ai || {}).model === 'gemini-3.8-flash' ? { model: AI_BAWAAN.model } : {}) });   // 3.34.0: bawaan lama (sering 503) ikut pindah   // mode: 'hewan' (suara hewan) atau 'panggilan' (suara biasa), pilih salah satu
   }
 
   // MASKOT: mulai · pengembangan maskot (emosi, prosodi, penyaring data pasien, otak lokal, pengurai jawaban AI)
@@ -99,7 +99,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const WATAK = { perawat: 'lembut, peka lelah, sedikit manja, suka mengingatkan minum', dokter: 'tenang, bijak, kalimat tertata, teduh seperti rekan jaga malam',
     gigi: 'riang, rajin, jenaka, suka permainan kata bersih', gizi: 'ceria, ringan, peduli air putih dan makanan sehat', bidan: 'sangat sabar, keibuan, menenangkan',
     atlm: 'rapi, teliti, jujur, lucu karena agak kaku', apoteker: 'gesit, bersemangat, praktis, memecah kewalahan jadi langkah kecil' };
-  const AI_BAWAAN = { aktif: true, provider: 'otomatis', model: 'gemini-3.8-flash', bacakan: true };   // provider: otomatis | lokal | api | offline
+  const AI_BAWAAN = { aktif: true, provider: 'otomatis', model: 'gemini-4-hydrogen', bacakan: true };   // provider: otomatis | lokal | api | offline
   const KUNCI_AI = 'maskotKunciAI';   // kunci API disimpan terpisah dari suaraMaskot dan tidak pernah ditampilkan
   const ASAL_AI = 'https://generativelanguage.googleapis.com/*';
 

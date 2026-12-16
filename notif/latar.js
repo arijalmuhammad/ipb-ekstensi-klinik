@@ -248,7 +248,7 @@ async function tanyaGemini(kunci, model, sistem, teks) {
   const badan = (lengkap) => JSON.stringify(Object.assign({ system_instruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: teks }] }] },
     lengkap ? { generationConfig: { responseMimeType: 'application/json' } } : {}));
   const kirim = async (lengkap) => {
-    const batal = new AbortController(), timer = setTimeout(() => batal.abort(), 12000);
+    const batal = new AbortController(), timer = setTimeout(() => batal.abort(), 20000);   // gemini-4-hydrogen berpikir dulu, ±11 detik
     try {
       return await fetch(ASAL_AI.replace('*', '') + 'v1beta/models/' + encodeURIComponent(model) + ':generateContent',
         { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci }, body: badan(lengkap), signal: batal.signal, credentials: 'omit', cache: 'no-store' });
@@ -263,12 +263,12 @@ async function tanyaGemini(kunci, model, sistem, teks) {
 async function statusAI() {
   const s = await chrome.storage.local.get([KUNCI_AI, 'notifStatus']);
   return { chrome: await off({ op: 'aiStatus' }).then((r) => (r && r.status) || 'tidak-ada', () => 'tidak-ada'),
-    kunci: !!s[KUNCI_AI], izin: await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false) };
+    kunci: !!(s[KUNCI_AI] || kunciServer), bersama: !s[KUNCI_AI] && !!kunciServer, izin: await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false) };
 }
 /* ----- memori bersama semua PC (3.33.0): server cetak = sumber kebenaran, storage.local = salinan.
  *       Tarik tiap 60 detik saat ngobrol / Pengaturan dibuka; tiap perubahan lokal (obrolan, Hapus, Kosongkan) dikirim sebagai selisih.
  *       shortcut: dua PC menulis bersamaan = yang terakhir menang (obrolan bisa kurang hitung); cukup untuk memori ringan. ----- */
-let tarikan = 0, dariServer = '';
+let tarikan = 0, dariServer = '', kunciServer = '';   // kunciServer: kunci Gemini bersama (baris k:gemini), dipakai bila PC ini tidak punya kunci sendiri
 async function kirimMemori(lama, baru) {
   try {
     const c = globalThis.ccpCetak, s = await c.siap();
@@ -282,6 +282,7 @@ async function tarikMemori(paksa) {
   tarikan = Date.now();
   try {
     const c = globalThis.ccpCetak, s = await c.siap(), d = await c.api(s.server, '/api/ajar?grup=' + s.grup) || {};
+    kunciServer = d['k:gemini'] || '';
     const lokal = (await chrome.storage.local.get(MEMORI_KEY))[MEMORI_KEY];
     if (!Object.keys(d).some((k) => k.startsWith('m:'))) { if (lokal) await kirimMemori({}, barisMemori(lokal)); return; }   // server masih kosong: memori PC ini jadi awal
     const m = memoriDariBaris(d);
@@ -308,11 +309,12 @@ async function tanyaAI(msg) {
     catch (e) { console.warn('[maskot] AI di Chrome gagal:', String(e && e.message || e)); }
   }
   if (!hasil && teks && ai.aktif && (ai.provider === 'otomatis' || ai.provider === 'api')) {
-    if (s[KUNCI_AI] && await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false)) {
+    const kunci = s[KUNCI_AI] || kunciServer;
+    if (kunci && await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false)) {
       const bersih = sanitasiPII(teks, nama);
       redaksi = bersih.jumlah;
       try {
-        ({ hasil, memori: ingat } = uraiAIPlusMemori(await tanyaGemini(s[KUNCI_AI], ai.model || 'gemini-3.8-flash', promptSistem(ctx, memori), bersih.teks)));
+        ({ hasil, memori: ingat } = uraiAIPlusMemori(await tanyaGemini(kunci, ai.model || 'gemini-4-hydrogen', promptSistem(ctx, memori), bersih.teks)));
         if (hasil) { sumber = 'api'; hasil.jawaban = kembalikanNama(hasil.jawaban, bersih.nama); }   // nama pasien boleh disebut, tapi tidak pernah keluar dari komputer ini
       } catch (e) { console.warn('[maskot] AI luar gagal:', String(e && e.message || e)); }   // pesan galat tidak memuat kunci (kunci hanya ada di header)
     }
@@ -357,7 +359,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
         if (msg.sela) globalThis.ccpSela(teks, tokoh, msg.emosi); else globalThis.ccpSebut(teks, tokoh, false, msg.emosi);
         return { ok: true }; }
       case 'tanyaAI': return await tanyaAI(msg);
-      case 'aiStatus': return await statusAI();
+      case 'aiStatus': await tarikMemori(); return await statusAI();
       case 'tarikMemori': await tarikMemori(true); return { ok: true };
       case 'foley': { const sm = await getSuara(); if (sm.efek && ['lempar', 'ganti_baju'].includes(msg.jenis)) off({ op: 'foley', jenis: msg.jenis, volume: sm.volume }).catch(() => {}); return { ok: true }; }
       case 'henti': hentikan(); return { ok: true };
