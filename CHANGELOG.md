@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.27.3 - 2026-12-16
+- **Balon maskot tidak lagi menimpa tombol Simpan CPPT**: bila tempat balon di kiri maskot menutupi tombol halaman, balon pindah ke atas maskot. Balon juga tidak muncul sendiri saat kursor menuju tombol di dekat maskot.
+- **Klik di dekat maskot sampai ke halaman**: area kosong di kiri maskot tidak lagi menahan klik, sehingga tombol Simpan bisa diklik di seluruh lebarnya.
+
 ## v3.27.2 - 2026-12-16
 - **Lama surat sakit di Perawat mengikuti dokter**: popup cetak surat sakit kini membaca lama istirahat dan tanggal mulai yang sudah diisi dokter di C-CARE. Sebelumnya selalu memakai angka terakhir di komputer itu (bawaan 1), dan saat dicetak angka itu menimpa isian dokter. Bila dokter belum mengisi, tetap memakai angka terakhir seperti dulu.
 

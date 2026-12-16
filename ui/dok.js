@@ -22,7 +22,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     : TOKOH_RUANG[ruang] || ({ perawat: 'perawat', farmasi: 'apoteker', atlm: 'atlm', bidan: 'bidan', gizi: 'gizi' })[peran] || 'dokter';
   const host = document.createElement('div');
   host.id = 'ccp-dok-host';
-  host.style.cssText = 'all:initial;position:fixed;right:28px;bottom:20px;z-index:2147482999;';
+  host.style.cssText = 'all:initial;position:fixed;right:28px;bottom:20px;z-index:2147482999;pointer-events:none;';   // v3.27.3: ruang kosong di sekitar maskot tidak menahan klik halaman
   const root = host.attachShadow({ mode: 'open' });
   root.innerHTML = `<style>
     *{box-sizing:border-box}
@@ -32,10 +32,14 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
       margin-bottom:8px;transition:opacity 160ms,transform 220ms cubic-bezier(.32,.72,0,1);transform-origin:right center}
     .gel b{display:block;font-size:13px;line-height:18px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .gel span{display:block;color:#4B5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .gel,.wadah,.cakap{pointer-events:auto}
     .ringkas .gel{opacity:0;transform:scale(.9);pointer-events:none}
     .dok:hover .gel,.dok:focus-within .gel{opacity:1;transform:none}
     .putus .gel{border-color:#CBD5E1}
     .gel.tembus{opacity:.35;pointer-events:none}
+    /* v3.27.3: gelembung pindah ke atas maskot bila tempatnya di kiri menutupi tombol halaman (mis. Simpan CPPT) */
+    .atas .gel{position:absolute;right:0;bottom:calc(100% + 16px);width:max-content;margin:0;transform-origin:right bottom}
+    .bicara.atas .gel{bottom:calc(100% + 32px);margin-right:0}
     .ting{position:relative;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;flex:none;border-radius:12px;
       filter:drop-shadow(0 2px 4px rgba(15,23,42,.25));transform-origin:100% 100%;transition:transform 200ms cubic-bezier(.32,.72,0,1)}
     .bicara .ting{transform:scale(1.333)}.bicara .gel{margin-right:16px}   /* 48 px diam, 64 px saat bicara */
@@ -262,9 +266,12 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
       const geser = 20 + naik - kini;   // + = naik ke atas
       if (!tertutup({ left: r.left, width: r.width, height: r.height, top: r.top - geser })) { host.style.bottom = (20 + naik) + 'px'; break; }
     }
-    // gelembung selebar 240 px hampir selalu kena kolom Aksi: jadikan tembus (pudar, klik lewat) bila menutupi tombol
-    gel.classList.remove('tembus');
-    if (!dok.classList.contains('ringkas')) gel.classList.toggle('tembus', tertutup(gel.getBoundingClientRect()));
+    // gelembung menutupi tombol: pindah ke atas maskot; bila di atas pun tertutup (mis. kolom Aksi), jadikan tembus (pudar, klik lewat)
+    gel.classList.remove('tembus'); dok.classList.remove('atas');
+    if (tertutup(gel.getBoundingClientRect())) {
+      dok.classList.add('atas');
+      if (tertutup(gel.getBoundingClientRect())) { dok.classList.remove('atas'); gel.classList.toggle('tembus', !dok.classList.contains('ringkas')); }
+    }
   }
   setInterval(hindar, 1000);
   addEventListener('scroll', hindar, { passive: true, capture: true });

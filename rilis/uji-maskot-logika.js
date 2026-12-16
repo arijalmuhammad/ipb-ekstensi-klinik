@@ -17,6 +17,10 @@ const uji = (nama, fn) => Promise.resolve().then(fn).then(() => { lulus++; }, (e
     const fs = require('fs'), ambil = (f) => { const t = fs.readFileSync(__dirname + '/../' + f, 'utf8'); return [/const TOKOH_RUANG = (\{[^}]+\});/.exec(t)[1], /TOKOH_RUANG\[ruang\] \|\| (\(\{[^}]+\}\))\[peran\] \|\| '(\w+)'/.exec(t).slice(1).join()]; };
     assert.deepStrictEqual(ambil('ui/dok.js'), ambil('notif/bersama.js'));
   });
+  await uji('ruang kosong di sekitar maskot tidak menahan klik halaman (v3.27.3)', () => {
+    const t = require('fs').readFileSync(__dirname + '/../ui/dok.js', 'utf8');
+    assert.ok(/host\.style\.cssText = '[^']*pointer-events:none;'/.test(t)); assert.ok(t.includes('.gel,.wadah,.cakap{pointer-events:auto}'));
+  });
   await uji('7 tokoh punya 5 kelas wajib + lengan kanan', () => {
     assert.strictEqual(Object.keys(T).length, 7);
     for (const k in T) for (const c of ['class="tokoh"', 'mt-buka', 'mt-tutup', 'mu-senyum', 'mu-buka', 'tgn-ka']) assert.ok(T[k].svg.includes(c), k + ' tanpa ' + c);
