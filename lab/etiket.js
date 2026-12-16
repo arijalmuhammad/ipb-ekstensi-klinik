@@ -3,6 +3,19 @@
 (() => {
   const PDF = (id, tgl) => '/Laboratorium/Etiket?id=' + encodeURIComponent(id) + '&tgl=' + encodeURIComponent(tgl);
   let sibuk = false, kotak = null;
+  const ISI_GULUNGAN = 500, SISA_TIPIS = 50;   // shortcut: isi gulungan tetap 500 label; jadikan pengaturan bila ukuran gulungan berganti-ganti
+
+  // v3.26.0: penghitung label per hari dan sisa gulungan (komputer ini saja). sisa null = gulungan belum pernah diisi.
+  async function hitung(tambah, gulunganBaru) {
+    const h = (await chrome.storage.local.get('labelHitung')).labelHitung || {};
+    const hari = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);   // tanggal WIB
+    if (h.tgl !== hari) { h.tgl = hari; h.hari = 0; }
+    if (gulunganBaru) h.sisa = ISI_GULUNGAN;
+    if (tambah) { h.hari += tambah; if (h.sisa != null) h.sisa = Math.max(0, h.sisa - tambah); }
+    await chrome.storage.local.set({ labelHitung: h });
+    return h;
+  }
+  const teksHitung = (h) => 'Hari ini ' + h.hari + ' label' + (h.sisa == null ? '' : ' · sisa ±' + h.sisa + (h.sisa <= SISA_TIPIS ? ', hampir habis' : ''));
 
   function kabar(teks, galat) {
     if (globalThis.ccpDok) return ccpDok.ucap(teks, 'lab', galat ? 12000 : 4000);   // v3.13.0: diucapkan maskot
@@ -26,7 +39,7 @@
       const baris = document.createElement('div'); baris.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:8px';
       const tutup = (n) => { d.close(); d.remove(); document.removeEventListener('keydown', kunci, true); selesai(n); };
       for (let n = 1; n <= 5; n++) { const b = tombol(String(n), 'border:1px solid #2F5597;background:' + (n === 1 ? '#2F5597;color:#fff' : '#fff;color:#2F5597')); b.onclick = () => tutup(n); baris.appendChild(b); }
-      const batal = tombol('Batal', 'width:100%;margin-top:12px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-weight:400');
+      const batal = tombol('Batal', 'width:100%;margin-top:8px;border:1px solid #CBD5E1;background:#fff;color:#334155;font-weight:400');
       batal.onclick = () => tutup(null);
       const kunci = (e) => { if (/^[1-9]$/.test(e.key)) { e.preventDefault(); tutup(+e.key); } };
       d.addEventListener('cancel', (e) => { e.preventDefault(); tutup(null); });
@@ -52,7 +65,28 @@
         salin.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
       }, () => { kt.textContent = 'Tanggal lahir · gagal disalin'; });
       br.append(tk, salin); ps.append(nm, br);
-      d.append(judul, ps, baris, batal); document.body.appendChild(d); d.showModal(); baris.firstChild.focus();
+      // v3.26.0: status printer label + penghitung, lalu tombol Kalibrasi kertas & Gulungan baru
+      const info = document.createElement('div'); info.style.cssText = 'margin:0 0 12px;font-size:13px;line-height:20px;color:#586579';
+      const stPr = document.createElement('div'); stPr.textContent = 'Printer label: memeriksa…';
+      const stHit = document.createElement('div');
+      info.append(stPr, stHit);
+      const tampilHitung = (h) => { stHit.textContent = teksHitung(h); stHit.style.color = h.sisa != null && h.sisa <= SISA_TIPIS ? '#B42318' : ''; };
+      hitung(0).then(tampilHitung);
+      chrome.runtime.sendMessage({ cetak: 'label-cek' }).then((j) => {
+        const r = j && j.data;
+        if (!r || !r.cek) { stPr.remove(); return; }   // agen lama: status tidak tersedia
+        stPr.textContent = 'Printer label: ' + (r.siap ? 'siap' : r.ket);
+        stPr.style.color = r.siap ? '#2E7D32' : '#B42318';
+      }, () => stPr.remove());
+      const alat = document.createElement('div'); alat.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px';
+      const GAYA_ALAT = 'border:1px solid #CBD5E1;background:#fff;color:#334155;font-weight:400;font-size:14px';
+      const kal = tombol('Kalibrasi kertas', GAYA_ALAT), gul = tombol('Gulungan baru', GAYA_ALAT);
+      kal.title = 'Printer mengukur jarak antarlabel (GAPDETECT). Pakai bila label tercetak bergeser.';
+      kal.onclick = () => { kal.disabled = true; kirimTspl('GAPDETECT\r\n').then(() => kabar('Kalibrasi kertas selesai.'), (x) => kabar('Kalibrasi gagal. ' + (x.message || x), true)).finally(() => { kal.disabled = false; }); };
+      gul.title = 'Pasang gulungan baru: sisa diisi ulang ' + ISI_GULUNGAN + ' label.';
+      gul.onclick = () => hitung(0, true).then(tampilHitung);
+      alat.append(kal, gul);
+      d.append(judul, ps, info, baris, alat, batal); document.body.appendChild(d); d.showModal(); baris.firstChild.focus();
     });
   }
 
@@ -67,11 +101,14 @@
     const c = document.createElement('canvas'); c.width = LABEL_W; c.height = LABEL_H;
     const g = c.getContext('2d', { willReadFrequently: true });
     gambarLabel(g, { nama: p.Nama, lahir: tglId(p.TanggalLahir), jk: jkSingkat(p.JenisKelamin), periksa: tglId(tgl), rm: p.NoRekamMedis || '' });
-    const t = keTspl(g.getImageData(0, 0, LABEL_W, LABEL_H).data, jumlah);
+    await kirimTspl(keTspl(g.getImageData(0, 0, LABEL_W, LABEL_H).data, jumlah));
+    return p.Nama;
+  }
+  async function kirimTspl(t) {   // t: Uint8Array atau teks ASCII
+    if (typeof t === 'string') t = Uint8Array.from(t, (c) => c.charCodeAt(0));
     let s = ''; for (let i = 0; i < t.length; i += 0x8000) s += String.fromCharCode.apply(null, t.subarray(i, i + 0x8000));
     const j = await chrome.runtime.sendMessage({ cetak: 'label', tspl: btoa(s) });
     if (!j || !j.ok) throw new Error((j && j.galat) || 'Ekstensi tidak menjawab.');
-    return p.Nama;
   }
 
   document.addEventListener('click', (e) => {
@@ -84,7 +121,7 @@
     let jumlah = 1;
     ambilPasien(id)
       .then((p) => tanyaJumlah(p).then((n) => { if (!n) throw null; jumlah = n; kabar('Mencetak ' + n + ' label…'); return cetak(p, tgl, n); }))
-      .then((nama) => kabar(jumlah + ' label ' + nama + ' terkirim ke printer label.'))
+      .then((nama) => hitung(jumlah).then((h) => kabar(jumlah + ' label ' + nama + ' terkirim ke printer label.' + (h.sisa != null && h.sisa <= SISA_TIPIS ? ' Gulungan hampir habis (±' + h.sisa + ').' : ''))))
       .catch((x) => {
         if (x === null) return;   // Batal
         kabar('Label tidak tercetak langsung. ' + (x.message || x) + ' PDF label lama dibuka.', true);
@@ -92,4 +129,85 @@
       })
       .finally(() => { sibuk = false; });
   }, true);
+
+  // v3.26.0: halaman daftar Laboratorium → tombol "Cetak label terpilih": centang beberapa pasien hari ini, cetak berurutan.
+  // Data daftar = DataTablesLaboratorium (sama dengan lab/orderan.js); PasienId & tanggal periksa dibaca dari halaman Ubah tiap baris.
+  if (!/^\/Laboratorium(\/|\/Index.*)?$/i.test(location.pathname)) return;
+  const DUA = (n) => String(n).padStart(2, '0');
+  const kini = () => { const d = new Date(); return DUA(d.getMonth() + 1) + '/' + DUA(d.getDate()) + '/' + d.getFullYear() + ' ' + DUA(d.getHours()) + ':' + DUA(d.getMinutes()) + ':' + DUA(d.getSeconds()); };
+  async function daftarHariIni() {
+    const q = new URLSearchParams({ tanggal: kini(), draw: 1, start: 0, length: 500 });
+    const r = await fetch('/Laboratorium/DataTablesLaboratorium?' + q, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: q });
+    const j = r.ok ? await r.json().catch(() => null) : null;
+    if (!j || !Array.isArray(j.aaData)) throw new Error('Daftar lab tidak terbaca dari C-CARE.');
+    // kolom: [id, no, tgl daftar, RM, NIP/NIM, nama, tgl periksa, nomor lab, aksi]
+    return j.aaData.map((b) => ({ id: String(b[0]), rm: String(b[3] || '').trim(), nama: String(b[5] || '').trim(), lab: String(b[7] || '').trim(),
+      ubah: ((/href=["']([^"']*\/Laboratorium\/Ubah[^"']*)/i.exec(String(b[8] || '')) || [])[1]) || '/Laboratorium/Ubah/' + encodeURIComponent(b[0]) }));
+  }
+  async function dariUbah(jalur) {
+    const r = await fetch(jalur, { credentials: 'same-origin' });
+    const h = new DOMParser().parseFromString(r.ok ? await r.text() : '', 'text/html');
+    const id = (h.getElementById('PasienId') || {}).value, tgl = (h.getElementById('Waktu') || {}).value;
+    if (!id || !tgl) throw new Error('Data pasien di halaman Ubah tidak terbaca.');
+    return { id, tgl };
+  }
+  function pilihMassal(baris) {
+    return new Promise((selesai) => {
+      const d = document.createElement('dialog');
+      d.setAttribute('aria-label', 'Cetak label terpilih');
+      d.style.cssText = 'box-sizing:border-box;width:400px;max-width:calc(100vw - 32px);padding:16px;border:0;border-radius:12px;box-shadow:0 16px 40px rgba(15,23,42,.24);font:14px/20px system-ui,sans-serif;color:#0F172A';
+      const judul = document.createElement('div'); judul.textContent = 'Cetak label terpilih'; judul.style.cssText = 'font-weight:600;font-size:16px;line-height:24px;margin:0 0 12px';
+      const daftar = document.createElement('div'); daftar.style.cssText = 'max-height:320px;overflow:auto;border:1px solid #E2E8F0;border-radius:8px;margin:0 0 12px';
+      const kotak = baris.map((b) => {
+        const l = document.createElement('label'); l.style.cssText = 'display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #E2E8F0;cursor:pointer';
+        const c = document.createElement('input'); c.type = 'checkbox'; c.style.cssText = 'width:16px;height:16px;margin:0';
+        const t = document.createElement('span'); t.style.cssText = 'overflow-wrap:anywhere';
+        t.textContent = b.nama; const s = document.createElement('small'); s.style.cssText = 'display:block;font-size:13px;color:#586579';
+        s.textContent = ['RM ' + (b.rm || '-'), b.lab ? 'Lab ' + b.lab : 'belum bernomor lab'].join(' · ');
+        t.appendChild(s); l.append(c, t); daftar.appendChild(l); return c;
+      });
+      if (!baris.length) daftar.textContent = 'Belum ada pasien lab hari ini.';
+      const tombol = (teks, gaya) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = teks; b.style.cssText = 'box-sizing:border-box;height:44px;margin:0;border-radius:8px;font:400 14px/20px system-ui,sans-serif;cursor:pointer;' + gaya; return b; };
+      const GAYA2 = 'border:1px solid #CBD5E1;background:#fff;color:#334155';
+      const atas = document.createElement('div'); atas.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px';
+      const semua = tombol('Pilih semua', GAYA2);
+      const jml = document.createElement('select'); jml.setAttribute('aria-label', 'Label per pasien'); jml.style.cssText = 'box-sizing:border-box;height:44px;margin:0;padding:0 12px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;font:14px/20px system-ui,sans-serif;color:#0F172A';
+      for (let n = 1; n <= 5; n++) jml.add(new Option(n + ' label per pasien', n));
+      atas.append(semua, jml);
+      const bawah = document.createElement('div'); bawah.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px';
+      const batal = tombol('Batal', GAYA2), cetakB = tombol('Cetak 0 pasien', 'border:1px solid #2F5597;background:#2F5597;color:#fff;font-weight:600');
+      const hitungPilih = () => { const n = kotak.filter((c) => c.checked).length; cetakB.textContent = 'Cetak ' + n + ' pasien'; cetakB.disabled = !n; cetakB.style.opacity = n ? '' : '.5'; };
+      kotak.forEach((c) => c.addEventListener('change', hitungPilih)); hitungPilih();
+      semua.onclick = () => { const isi = !kotak.every((c) => c.checked); kotak.forEach((c) => { c.checked = isi; }); hitungPilih(); };
+      const tutup = (v) => { d.close(); d.remove(); selesai(v); };
+      batal.onclick = () => tutup(null);
+      cetakB.onclick = () => tutup({ pilih: baris.filter((_, i) => kotak[i].checked), n: +jml.value });
+      d.addEventListener('cancel', (e) => { e.preventDefault(); tutup(null); });
+      bawah.append(batal, cetakB);
+      d.append(judul, atas, daftar, bawah); document.body.appendChild(d); d.showModal();
+    });
+  }
+  async function cetakMassal(btn) {
+    if (sibuk) return;
+    sibuk = true; btn.disabled = true;
+    try {
+      const v = await pilihMassal(await daftarHariIni());
+      if (!v) return;
+      let ok = 0; const gagal = [];
+      for (const b of v.pilih) {
+        kabar('Mencetak label ' + (ok + gagal.length + 1) + ' dari ' + v.pilih.length + ': ' + b.nama + '…');
+        try { const u = await dariUbah(b.ubah); await cetak(await ambilPasien(u.id), u.tgl, v.n); await hitung(v.n); ok++; }
+        catch (x) { gagal.push(b.nama); }
+      }
+      kabar(ok + ' pasien tercetak (' + ok * v.n + ' label).' + (gagal.length ? ' Gagal: ' + gagal.join(', ') + '. Cetak dari halaman Ubah.' : ''), gagal.length > 0);
+    } catch (x) { kabar('Cetak label terpilih gagal. ' + (x.message || x), true); }
+    finally { sibuk = false; btn.disabled = false; }
+  }
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.textContent = 'Cetak label terpilih';
+  btn.style.cssText = 'box-sizing:border-box;height:36px;margin:0 0 12px;padding:0 16px;border:1px solid #2F5597;border-radius:8px;background:#fff;color:#2F5597;font:600 14px/20px system-ui,sans-serif;cursor:pointer';
+  btn.onclick = () => cetakMassal(btn);
+  const tbl = document.querySelector('.dataTables_wrapper') || document.querySelector('table');
+  if (tbl) tbl.parentNode.insertBefore(btn, tbl);
+  else { btn.style.cssText += ';position:fixed;left:16px;bottom:16px;z-index:2147483645;margin:0;box-shadow:0 8px 24px rgba(15,23,42,.2)'; document.body.appendChild(btn); }
 })();

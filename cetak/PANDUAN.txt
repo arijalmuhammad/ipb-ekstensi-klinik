@@ -20,9 +20,10 @@ Semua pengaturan ada di ekstensi CCare Klinik: Pengaturan > tab Printer.
    a. Pastikan printernya sudah terpasang dan bisa mencetak halaman uji Windows.
    b. tab Printer > baris lokasinya > "Jadikan Pos Cetak di sini".
    c. Klik 2x PASANG-POS-CETAK.bat yang terunduh. SELESAI.
-   Jendela Pos Cetak terbuka sendiri setiap Windows menyala dan mencetak ke printer utama
-   Windows, tanpa jendela cetak. Jendela itu tidak punya tombol: biarkan terbuka (boleh
-   dikecilkan). Bila tertutup, ia terbuka lagi sendiri dalam 15 detik.
+   Pos Cetak menyala sendiri setiap Windows menyala, berjalan di latar tanpa jendela, dan
+   mencetak ke printer utama Windows. Tandanya ikon bulat di dekat jam: hijau = siap,
+   kuning = ada cetakan antre, merah = Pos mati atau printer mati/kertas habis.
+   Klik kanan ikon itu untuk menampilkan jendela Pos atau mematikan bunyi cetakan masuk.
    Status "Mati" di tabel? Komputer Pos-nya mati/tidur, atau dipasang sebelum versi 2.3:
    di komputer itu klik "Pasang ulang" lalu jalankan PASANG-POS-CETAK.bat.
    Lihat kartu "Komputer ini" di tab Printer untuk peran komputer yang sedang dipakai.
@@ -48,7 +49,9 @@ Semua pengaturan ada di ekstensi CCare Klinik: Pengaturan > tab Printer.
    - Kunci pengelola dibutuhkan untuk menambah/menghapus lokasi dan menjadikan Pos Cetak.
 
 Catatan
-- Pos Cetak mati? Surat menunggu 15 menit dan tercetak begitu Pos Cetak menyala.
+- Ukuran kertas (A4/F4/A5) dan bolak-balik: Pos Cetak memakai setelan bawaan printer itu. Atur sekali di
+  komputer Pos: Pengaturan Windows > Printer > nama printer > Preferensi pencetakan.
+- Pos Cetak mati? Surat menunggu 10 menit dan tercetak begitu Pos Cetak menyala.
 - Surat tidak keluar padahal Pos Cetak "Siap"? Cek printer utama Windows di komputer itu
   (Pengaturan > Printer), lalu jalankan PASANG-POS-CETAK.bat lagi.
 - Lepas Pos Cetak dari sebuah komputer: jalankan  PASANG-POS-CETAK.bat hapus  dari Command Prompt.
@@ -57,3 +60,5 @@ Catatan
    Klik 2x PASANG-LABEL.bat di folder ekstensi (subfolder cetak). Satu label uji keluar: kotak tepi harus utuh
    di dalam satu label dan ada kotak hitam kecil di kanan bawah. Sesudah itu tombol Cetak Etiket di C-CARE
    Laboratorium langsung mencetak label. Printer mati atau agen belum dipasang: PDF label lama terbuka.
+   Balon "Cetak berapa label?" menampilkan status printer, label hari ini, dan sisa gulungan.
+   Label bergeser? Klik "Kalibrasi kertas". Ganti gulungan? Klik "Gulungan baru" (sisa diisi 500).
