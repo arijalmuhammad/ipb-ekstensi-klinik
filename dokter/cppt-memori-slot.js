@@ -219,11 +219,12 @@
     const s = slotAkun()[i]; if (!s || sibuk) return; sibuk = true; tutup();
     const nama = s.nama || 'Slot ' + (i + 1); pesan(`Mengisi dari ${nama}…`);
     const gagal = [];
-    for (const [jenis, daftar] of [['obat', s.obat], ['alkes', s.alkes]]) for (const b of daftar) {
-      const h = await isiSatu(jenis, b);
-      if (h !== 'ok') gagal.push(b.nama + ({ 'tidak-ada': ' (tidak ada di daftar)', 'stok-habis': ' (stok habis)', baris: ' (baris tidak bisa ditambah)' }[h] || ''));
-    }
-    sibuk = false;
+    try {                                                                   // tanpa finally, satu galat mengunci memori resep sampai halaman dimuat ulang
+      for (const [jenis, daftar] of [['obat', s.obat], ['alkes', s.alkes]]) for (const b of daftar) {
+        const h = await isiSatu(jenis, b).catch(() => 'gagal');
+        if (h !== 'ok') gagal.push(b.nama + ({ 'tidak-ada': ' (tidak ada di daftar)', 'stok-habis': ' (stok habis)', baris: ' (baris tidak bisa ditambah)' }[h] || ''));
+      }
+    } finally { sibuk = false; }
     const terisi = s.obat.length + s.alkes.length - gagal.length;
     pesan(gagal.length ? `${terisi} terisi dari ${nama}. Belum terisi: ${gagal.join(', ')}.` : `${ringkas(s)} terisi dari ${nama}. Periksa sebelum Simpan.`, gagal.length ? 'awas' : 'ok');
   }

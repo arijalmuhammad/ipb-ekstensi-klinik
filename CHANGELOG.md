@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.27.1 - 2026-12-16
+- **Cetak tidak menggantung lagi saat jaringan macet**: permintaan ke server cetak (Ctrl+P, cetak surat, Pengaturan Cetak) dihentikan setelah 60 detik dan memberi pesan gagal, bukan berputar tanpa akhir.
+- **Label lab tidak terkunci**: pengambilan data pasien untuk label lab dihentikan setelah 30 detik, sehingga tombol cetak label bisa dipakai lagi.
+- **Memori resep tidak terkunci**: bila satu obat gagal diisi dari memori resep, sisanya tetap diisi dan memori resep bisa dipakai lagi tanpa memuat ulang halaman.
+- Teks Auto Fill dokter yang tampil di keterangan sorot kini aman dari tanda kutip.
+
 ## v3.27.0 - 2026-12-16
 - **Halaman Data Pasien sama untuk semua profesi**: ATLM, Bidan, dan Nutrisionis kini melihat tabel Data Pasien C-CARE (Poli) yang sama dengan Perawat, Dokter, Farmasi, dan Front Office: Nama tetap di kiri, kolom Jenis Kelamin, Jenis Pasien, Umur, ICD-10, Dokter, warna baris per tahap, dan Aksi tetap di kanan. Sakelar Aktif/Mati di balon tetap berlaku.
 
