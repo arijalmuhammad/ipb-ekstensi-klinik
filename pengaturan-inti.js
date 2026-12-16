@@ -1,5 +1,5 @@
-/* Satu halaman Pengaturan, tujuh tab tetap untuk semua profesi:
-   Profesi · Perangkat · C-CARE · PCare · Bunyi · Log · Pembaruan.
+/* Satu halaman Pengaturan, tab tetap untuk semua profesi:
+   Profesi · Perangkat · Printer · C-CARE · PCare · Bunyi · Maskot · Log · Pembaruan.
    Isi profesi diambil dari <dir>/bagian.html, lalu kartunya dipindah ke tab tetap sesuai PETA.
    Kerangka bagian asli (section#tab-*) tetap ada tapi kosong, supaya skrip profesi lama tidak pecah. */
 (() => {
@@ -27,7 +27,7 @@
     ccare: 'ccare', tampilan: 'ccare', isi: 'ccare', auto: 'ccare', peringatan: 'ccare',
     pcare: 'pcare', scan: 'ccare', bunyi: 'bunyi', log: 'log', pembaruan: 'pembaruan', tentang: 'pembaruan',
   };
-  const TETAP = ['profesi', 'perangkat', 'cetak', 'ccare', 'pcare', 'bunyi', 'log', 'pembaruan'];
+  const TETAP = ['profesi', 'perangkat', 'cetak', 'ccare', 'pcare', 'bunyi', 'maskot', 'log', 'pembaruan'];
   const $ = (id) => document.getElementById(id);
   const pilih = $('peranPilih');
   let petaPeran = {};

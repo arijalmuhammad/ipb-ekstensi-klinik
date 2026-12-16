@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.32.0 - 2026-12-17
+- **Tab Maskot di Pengaturan**: semua setelan maskot kini di tab sendiri (Pengaturan → Maskot): kartu Maskot (hewan profesi, watak, jumlah memori, sakelar Otak AI), Suara maskot (pindah dari Bunyi), Penampilan dan baju, Otak maskot, dan Memori tumbuh.
+- **Otak maskot baru**: watak per hewan, membaca perasaan di balik kata, emosi berpindah pelan, menolak urusan klinis, darurat diarahkan ke dokter jaga.
+- **Maskot belajar sendiri, tanpa diajari**: tiap obrolan menambah panggilan akrab, kesukaan, candaan, kebiasaan kerja, dan suasana hati terakhir, hanya di komputer ini. Data pasien tidak disimpan ke memori; maskot tetap bisa menyebut nama pasien saat mengobrol (ke AI luar nama diganti [nama] lalu dikembalikan di komputer ini). Perintah ajari, ajaran bersama, dan tombol 👎 dari 3.30.0 dihapus.
+- **Kotak obrolan lebih bersih**: tanpa tombol pilihan cepat dan tanpa label sumber jawaban; muncul catatan kecil "Belajar sendiri: …" saat maskot mencatat hal baru.
+
 ## v3.31.0 - 2026-12-17
 - **Pengaturan maskot dihapus**: kartu "Penampilan dan baju" dan "AI maskot" tidak lagi tampil di Pengaturan → Bunyi; maskot dikembangkan terpisah dulu (paket maskot-ccare-0.3.0). Kartu "Suara maskot" untuk panggilan pasien tetap ada. Baju, setelan AI, dan kunci yang sudah tersimpan di tiap PC tidak dihapus dan tetap dipakai maskot.
 
