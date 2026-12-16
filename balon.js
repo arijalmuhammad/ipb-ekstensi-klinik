@@ -47,8 +47,9 @@ const PINTAS = {
   farmasi: [['Pemberian Obat', 'obat', CC + '/PemberianObat'], CCARE, TTD],
   fo: [['Pos Cetak', 'cetak', 'pengaturan.html#cetak'], CCARE, TTD],
   atlm: [['Laboratorium', 'daftar', CC + '/Laboratorium'], CCARE, TTD],
-  bidan: [CCARE, TTD], gizi: [CCARE, TTD]   // fitur menyusul
+  gizi: [CCARE, TTD]   // fitur menyusul
 };
+PINTAS.bidan = PINTAS.perawat;   // v3.28.0 sementara: Bidan = Perawat
 const BAWAH = [LOG, PERBARUI, GANTI, ATUR];   // bilah bawah, sama untuk semua profesi
 const tombol = ([t, g, u]) => {
   const b = document.createElement('button');

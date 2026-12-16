@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.28.0 - 2026-12-16
+- **Bidan (Poli KIA) sementara sama dengan Perawat**: profesi Bidan kini memakai skrip halaman, halaman Pengaturan, pintasan balon, tabel Data Pasien (dengan centang bersama), dan Notif Poli milik Perawat. Ruangan dan status yang dipantau notif Bidan kini mengikuti Pengaturan → Bunyi, tidak lagi terkunci ke KIA. Sakelar Aktif/Mati di balon tetap `bidanAktif`. Isian khusus Bidan menyusul; untuk memisahkan lagi, cari tanda "v3.28.0" di kode.
+
 ## v3.27.3 - 2026-12-16
 - **Balon maskot tidak lagi menimpa tombol Simpan CPPT**: bila tempat balon di kiri maskot menutupi tombol halaman, balon pindah ke atas maskot. Balon juga tidak muncul sendiri saat kursor menuju tombol di dekat maskot.
 - **Klik di dekat maskot sampai ke halaman**: area kosong di kiri maskot tidak lagi menahan klik, sehingga tombol Simpan bisa diklik di seluruh lebarnya.
