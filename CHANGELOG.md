@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.31.0 - 2026-12-17
+- **Pengaturan maskot dihapus**: kartu "Penampilan dan baju" dan "AI maskot" tidak lagi tampil di Pengaturan → Bunyi; maskot dikembangkan terpisah dulu (paket maskot-ccare-0.3.0). Kartu "Suara maskot" untuk panggilan pasien tetap ada. Baju, setelan AI, dan kunci yang sudah tersimpan di tiap PC tidak dihapus dan tetap dipakai maskot.
+
 ## v3.30.0 - 2026-12-17
 - **Maskot bisa diajari, berlaku di semua PC**: di kotak chat maskot, ketik `ajari: jam istirahat = Yuk ngopi 10 menit` atau `kalau aku bilang halo, jawab Hai juga!`. Sejak itu, siapa pun di PC klinik mana pun yang mengetik "jam istirahat" mendapat jawaban itu (ajaran disimpan di server cetak Unit Kesehatan, tanpa penyaring sesuai permintaan pemilik). Ajaran didahulukan sebelum AI. Jawaban hasil ajaran diberi label "Diajari teman" dan tombol 👎 untuk melupakannya di semua PC. Butuh worker cetak 3.24.5 (rute /api/ajar); tanpa itu maskot tetap menjawab seperti biasa dan perintah ajari dibalas "server sedang tidak terjangkau".
 
