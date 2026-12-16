@@ -250,7 +250,7 @@ function MulaiPenjaga {
 }
 
 function JudulPdf($berkas) {
-  # v3.24.0: nama dokumen dari /Title PDF (Microsoft Print to PDF mengisinya dengan nama dokumen), agar mudah dikenali di Pos
+  # v3.26.0: nama dokumen dari /Title PDF (Microsoft Print to PDF mengisinya dengan nama dokumen), agar mudah dikenali di Pos
   $t = ''
   try {
     $b = [IO.File]::ReadAllBytes($berkas); $n = [Math]::Min($b.Length, 65536)
@@ -269,7 +269,7 @@ function Penjaga {
   $ikon = New-Object Windows.Forms.NotifyIcon
   $ikon.Icon = [Drawing.SystemIcons]::Information; $ikon.Text = 'Cetak Klinik: siap mengirim'; $ikon.Visible = $true
   $kabar = { param($t, $galat) $ikon.ShowBalloonTip(6000, 'Cetak Klinik', $t, $(if ($galat) { 'Error' } else { 'Info' })) }
-  # v3.24.0: klik kanan ikon -> batalkan kiriman yang belum tercetak (mis. salah pilih lokasi, Pos sedang mati)
+  # v3.26.0: klik kanan ikon -> batalkan kiriman yang belum tercetak (mis. salah pilih lokasi, Pos sedang mati)
   $menu = New-Object Windows.Forms.ContextMenuStrip
   $menu.Items.Add('Batalkan kiriman yang belum tercetak').add_Click({
     $n = 0
@@ -322,7 +322,7 @@ function Penjaga {
           else { if (-not $tunda[$f.Name]) { & $kabar ('Belum terkirim ke ' + $lok + ': internet terputus. Dicoba lagi otomatis.') $true }; $tunda[$f.Name] = (Get-Date).AddSeconds(20) }
         }
       }
-      # 3. v3.24.0: kabar hasil cetak di Pos (tercetak / gagal / tidak tercetak), dicek tiap 5 detik sampai 20 menit
+      # 3. v3.26.0: kabar hasil cetak di Pos (tercetak / gagal / tidak tercetak), dicek tiap 5 detik sampai 20 menit
       foreach ($id in @($pantau.Keys)) {
         $k = $pantau[$id]
         if ((Get-Date) -lt $k.cek) { continue }

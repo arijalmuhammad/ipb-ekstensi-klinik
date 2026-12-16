@@ -1,6 +1,6 @@
 # Catatan perubahan CCare Klinik
 
-## v3.24.0 - 2026-12-15
+## v3.26.0 - 2026-12-16
 - **Pos Cetak tanpa jendela peramban**: Pos Cetak berjalan di latar dan jendelanya disembunyikan. Tandanya ikon bulat di dekat jam: hijau siap, kuning ada cetakan antre, merah Pos mati atau printer mati/kertas habis. Klik kanan ikon untuk menampilkan jendela Pos bila perlu.
 - **Bunyi pendek saat cetakan masuk di Pos**, bisa dimatikan lewat klik kanan ikon. Berlaku setelah PASANG-POS-CETAK.bat dijalankan ulang di komputer Pos.
 - **Barcode No. RM di label lab**: label kini memuat barcode Code 128 No. RM (angka RM di bawahnya), tanggal lahir, dan kotak L/P. Nama pasien maksimal 3 baris.
@@ -10,6 +10,14 @@
 - **Kiriman yang menunggu lebih dari 10 menit dibatalkan otomatis** (dulu 15 menit), dan isi Ctrl+P disimpan di basis data server, bukan di penyimpanan rilis, sehingga Ctrl+P tidak bisa lagi menghabiskan kuota rilis ekstensi.
 - **Pos tujuan mati?** Popup cetak surat menawarkan Pos lain yang menyala, khusus untuk surat itu.
 - **Cetak ulang di Pos**: riwayat 20 cetakan terakhir di jendela Pos, tiap cetakan bisa dicetak ulang selama 10 menit (kertas macet). Isi dokumen di server tetap dihapus begitu tercetak.
+
+## v3.25.0 - 2026-12-16
+- **Maskot bisa diajak ngobrol**: sorot maskot lalu klik ikon obrolan, atau klik kanan maskot, atau Alt+klik. Ketik pertanyaan, jawabannya dibacakan dengan suara hewannya. Esc atau klik di luar menutup obrolan. Klik kiri tetap seperti biasa.
+- **11 emosi, mulut bergerak mengikuti suara**: senang, tertawa, sedih, menangis, terkejut, marah, bingung, bangga, mengantuk, dan menyapa. Wajah, seruan, efek suara hewan, nada, dan kecepatan bicara ikut berubah.
+- **6 baju maskot**: Seragam, Batik, APD, Piyama, Pesta, dan Olahraga. Pilih di kartu baru "Penampilan dan baju" (Pengaturan → Bunyi) atau minta lewat obrolan, mis. "ganti baju batik".
+- **Aksi dan lemparan**: maskot bisa melompat, berputar, mengusap mata, dan melempar hati, bintang, pil, stetoskop, resep, konfeti, bantal, atau apel. Tidak tampil bila "kurangi gerak" di komputer aktif.
+- **AI maskot, bawaannya tanpa internet**: kartu baru "AI maskot" (Pengaturan → Bunyi). Tanpa pengaturan apa pun maskot menjawab dari komputer sendiri, tanpa internet. AI luar (Gemini) hanya dipakai bila kunci diisi sendiri di kartu itu, dan nama pasien, NIK, nomor RM, tanggal, serta nomor telepon disaring dulu sebelum dikirim.
+- **Kabar pasien baru tidak terpotong** saat maskot diklik atau sedang menjawab obrolan.
 
 ## v3.23.0 - 2026-12-15
 - **Kartu baru "Suara maskot" di Pengaturan → Bunyi untuk semua profesi yang punya maskot**: pilih suara, gaya suara (Biasa, Kartun, Kartun super), volume, serta sakelar sebut pasien baru, sebut jenis pasien, sapaan hewan, efek suara hewan, dan kalimat bergantian.

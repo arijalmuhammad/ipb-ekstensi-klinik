@@ -75,7 +75,7 @@ if ($env:CJ_PERAN -ne 'pasang') {
     if ($n -le 0 -or $n -gt 1000000) { throw 'Pesan terlalu besar.' }
     $m = [Text.Encoding]::UTF8.GetString((Baca $n)) | ConvertFrom-Json
     $pr = if ($m.printer) { [string]$m.printer } else { $PRINTER }
-    if ($m.cek) { $x = Masalah $pr; Balas @{ ok = $true; cek = $true; siap = -not $x; ket = $x }; exit 0 }   # v3.24.0: status untuk balon
+    if ($m.cek) { $x = Masalah $pr; Balas @{ ok = $true; cek = $true; siap = -not $x; ket = $x }; exit 0 }   # v3.26.0: status untuk balon
     Cetak $pr ([Convert]::FromBase64String([string]$m.tspl))
     Balas @{ ok = $true }
   } catch { Balas @{ ok = $false; galat = [string]$_.Exception.Message } }

@@ -60,7 +60,7 @@ function gambarDuaPanel(g, d) {
   g.beginPath(); g.roundRect(KA_AKHIR - 40, 148, 40, 40, 8); g.fill();
   g.fillStyle = '#fff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.fillText(d.jk || '-', KA_AKHIR - 20, 179);
 }
-// v3.24.0: barcode Code 128 No. RM. Hasil: string modul '1' (batang) / '0'. Angka genap → set C (lebih pendek), lainnya set B.
+// v3.26.0: barcode Code 128 No. RM. Hasil: string modul '1' (batang) / '0'. Angka genap → set C (lebih pendek), lainnya set B.
 const C128 = '1cc 19o 19i wo wc uk y0 xw v8 18o 18k 17o 13w yk y6 158 z0 yu 19u 198 18u 1d0 19w 1gu 1fw 1f0 1eu 1gk 1f8 1f6 1co 1c6 186 108 uw ue 13c vc v6 1ag 17s 17m 14o 13i vi 15k 152 vq 1h2 1am 17y 1d4 1cy 1da 1g8 1fq 1ee 1go 1gi 1ei 1h6 18i 1hm 10w zw xc w6 to ti 13k 138 y8 xu tw tu 176 18w 1iy 178 vu 118 xo wu 15w z8 z6 1ic 1hw 1hu 1cu 1di 1iu 12w 10e v2 160 15u 1ig 1ia 15q 166 1ge 1im 1ac 1ao 1b0'.split(' ').map((x) => parseInt(x, 36).toString(2));
 function code128(s) {
   s = String(s || '').replace(/[^\x20-\x7e]/g, '');

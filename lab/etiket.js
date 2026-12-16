@@ -5,7 +5,7 @@
   let sibuk = false, kotak = null;
   const ISI_GULUNGAN = 500, SISA_TIPIS = 50;   // shortcut: isi gulungan tetap 500 label; jadikan pengaturan bila ukuran gulungan berganti-ganti
 
-  // v3.24.0: penghitung label per hari dan sisa gulungan (komputer ini saja). sisa null = gulungan belum pernah diisi.
+  // v3.26.0: penghitung label per hari dan sisa gulungan (komputer ini saja). sisa null = gulungan belum pernah diisi.
   async function hitung(tambah, gulunganBaru) {
     const h = (await chrome.storage.local.get('labelHitung')).labelHitung || {};
     const hari = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);   // tanggal WIB
@@ -65,7 +65,7 @@
         salin.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
       }, () => { kt.textContent = 'Tanggal lahir · gagal disalin'; });
       br.append(tk, salin); ps.append(nm, br);
-      // v3.24.0: status printer label + penghitung, lalu tombol Kalibrasi kertas & Gulungan baru
+      // v3.26.0: status printer label + penghitung, lalu tombol Kalibrasi kertas & Gulungan baru
       const info = document.createElement('div'); info.style.cssText = 'margin:0 0 12px;font-size:13px;line-height:20px;color:#586579';
       const stPr = document.createElement('div'); stPr.textContent = 'Printer label: memeriksa…';
       const stHit = document.createElement('div');
@@ -130,7 +130,7 @@
       .finally(() => { sibuk = false; });
   }, true);
 
-  // v3.24.0: halaman daftar Laboratorium → tombol "Cetak label terpilih": centang beberapa pasien hari ini, cetak berurutan.
+  // v3.26.0: halaman daftar Laboratorium → tombol "Cetak label terpilih": centang beberapa pasien hari ini, cetak berurutan.
   // Data daftar = DataTablesLaboratorium (sama dengan lab/orderan.js); PasienId & tanggal periksa dibaca dari halaman Ubah tiap baris.
   if (!/^\/Laboratorium(\/|\/Index.*)?$/i.test(location.pathname)) return;
   const DUA = (n) => String(n).padStart(2, '0');

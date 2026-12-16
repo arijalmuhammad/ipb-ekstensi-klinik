@@ -288,7 +288,7 @@
     const r = await C.kirim({ cetak: 'printer' });
     const x = r && r.ok ? r.data.find((p) => p.nama === cetakPrinter) : null;
     if (x) { pr.textContent = x.label || x.nama; st.className = 'ccp-st' + (x.online ? '' : ' mati'); st.textContent = x.online ? '✓ siap' : '⊖ mati'; st.title = x.online ? 'Pos Cetak menyala' : 'Pos Cetak mati: surat antre 10 menit'; }
-    // v3.24.0: Pos tujuan mati → tawarkan Pos lain yang menyala, hanya untuk surat ini (Tujuan bawaan tidak berubah)
+    // v3.26.0: Pos tujuan mati → tawarkan Pos lain yang menyala, hanya untuk surat ini (Tujuan bawaan tidak berubah)
     const lain = x && !x.online && r.data.find((p) => p.online && p.nama !== cetakPrinter);
     if (lain) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ccp-cadangan';
