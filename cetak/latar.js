@@ -38,7 +38,7 @@
     return { iv: keB64(iv), data: keB64(data) };
   }
   async function api(server, jalur, opsi) {
-    const r = await fetch(server + jalur, { cache: 'no-store', ...opsi });
+    const r = await fetch(server + jalur, { cache: 'no-store', signal: AbortSignal.timeout(60000), ...opsi });   // tanpa batas waktu, jaringan macet membuat cetak menggantung
     const j = await r.json().catch(() => null);
     if (!j) throw new Error('Server cetak tidak menjawab dengan benar (' + r.status + ').');
     if (!j.ok) throw new Error((j.error && j.error.message) || 'Server cetak menolak.');

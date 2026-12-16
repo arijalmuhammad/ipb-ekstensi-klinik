@@ -91,7 +91,7 @@
   }
 
   async function ambilPasien(id) {
-    const r = await fetch('/Ajax/GetPasien', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: 'PasienID=' + encodeURIComponent(id) });
+    const r = await fetch('/Ajax/GetPasien', { method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: 'PasienID=' + encodeURIComponent(id) });
     const p = r.ok ? await r.json().catch(() => null) : null;
     if (!p || !p.Nama) throw new Error('Data pasien tidak terbaca dari C-CARE.');
     return p;
@@ -137,7 +137,7 @@
   const kini = () => { const d = new Date(); return DUA(d.getMonth() + 1) + '/' + DUA(d.getDate()) + '/' + d.getFullYear() + ' ' + DUA(d.getHours()) + ':' + DUA(d.getMinutes()) + ':' + DUA(d.getSeconds()); };
   async function daftarHariIni() {
     const q = new URLSearchParams({ tanggal: kini(), draw: 1, start: 0, length: 500 });
-    const r = await fetch('/Laboratorium/DataTablesLaboratorium?' + q, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: q });
+    const r = await fetch('/Laboratorium/DataTablesLaboratorium?' + q, { method: 'POST', credentials: 'same-origin', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: q });
     const j = r.ok ? await r.json().catch(() => null) : null;
     if (!j || !Array.isArray(j.aaData)) throw new Error('Daftar lab tidak terbaca dari C-CARE.');
     // kolom: [id, no, tgl daftar, RM, NIP/NIM, nama, tgl periksa, nomor lab, aksi]
@@ -145,7 +145,7 @@
       ubah: ((/href=["']([^"']*\/Laboratorium\/Ubah[^"']*)/i.exec(String(b[8] || '')) || [])[1]) || '/Laboratorium/Ubah/' + encodeURIComponent(b[0]) }));
   }
   async function dariUbah(jalur) {
-    const r = await fetch(jalur, { credentials: 'same-origin' });
+    const r = await fetch(jalur, { credentials: 'same-origin', signal: AbortSignal.timeout(30000) });
     const h = new DOMParser().parseFromString(r.ok ? await r.text() : '', 'text/html');
     const id = (h.getElementById('PasienId') || {}).value, tgl = (h.getElementById('Waktu') || {}).value;
     if (!id || !tgl) throw new Error('Data pasien di halaman Ubah tidak terbaca.');

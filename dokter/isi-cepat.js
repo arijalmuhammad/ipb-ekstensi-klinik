@@ -418,7 +418,7 @@
     if (!panelRoot) return;
     panelPesan(h.diisi.length ? (setelahTimpa ? 'Ditimpa: ' : 'Terisi otomatis: ') + h.diisi.join(', ') + '.' : 'Tidak ada yang perlu diisi.', h.diisi.length ? 'ok' : '');
     const aksi = panelRoot.getElementById('aksi'); aksi.innerHTML = '';
-    const esc = s => String(s).replace(/</g, '&lt;');
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));   // juga dipakai di atribut title
     const cat = (h.catatan || []).length ? `<span class="ket awas">${IK.awas} ${h.catatan.map(esc).join(' ')}</span>` : '';
     if (!h.lewat.length) { aksi.innerHTML = cat; tampilPanel(); return; }
     aksi.innerHTML = cat + `<div class="baris"><span class="ket awas" title="Sudah berisi, dibiarkan: ${h.lewat.map(esc).join(', ')}">${h.lewat.length} isian sudah berisi</span><button id="timpa" title="Timpa: ${h.lewat.map(esc).join(', ')}">Timpa</button></div>`;

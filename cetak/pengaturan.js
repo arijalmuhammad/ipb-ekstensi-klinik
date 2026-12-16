@@ -15,7 +15,7 @@
     grup = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
   }
   async function api(jalur, opsi) {
-    const r = await fetch(SERVER + jalur, { cache: 'no-store', ...opsi });
+    const r = await fetch(SERVER + jalur, { cache: 'no-store', signal: AbortSignal.timeout(60000), ...opsi });
     const j = await r.json().catch(() => null);
     if (!j) throw new Error('Server tidak menjawab (' + r.status + ').');
     if (!j.ok) throw new Error((j.error && j.error.message) || 'Server menolak.');
