@@ -32,6 +32,8 @@ jobs:
           python3 -c 'import json; json.load(open("manifest.json"))'
           node rilis/uji-sbar-ttv.js
           node rilis/uji-label-tspl.js
+          node rilis/uji-maskot-logika.js
+          node rilis/uji-maskot-latar.js
       - name: Bangun paket
         id: bangun
         run: rilis/bangun.sh

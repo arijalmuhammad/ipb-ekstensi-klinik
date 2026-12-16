@@ -2,9 +2,10 @@
  * di ruangan yang dipilih. Perawat: nada + maskot menyebut pasien. Dokter: maskot menyebut pasien tanpa nada (nada Dokter
  * tetap dari "Siap dipanggil"). Bidan/Nutrisionis: nada + sebut di KIA / Poli Gizi + Prolanis. Berjalan bila sakelar profesi itu Aktif.
  * v3.21.0: kalimat lengkap (Bapak/Ibu, nama, jenis pasien, ruangan) dengan suara hewan maskot; ccpSebut dipakai Farmasi/ATLM.
+ * v3.25.0 (blok MASKOT): suara beremosi, gerak mulut, sela (ccpSela), dan AI maskot 3 jenjang. Teks ke AI luar selalu lewat sanitasiPII.
  * Dokumen offscreen dipakai bersama modul Farmasi/Dokter (farmasi/offscreen.html, satu dokumen per ekstensi). */
 (() => {
-const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, kalimat, getSuara, GAYA } = NOTIF_POLI;
+const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, kalimat, getSuara } = NOTIF_POLI;
 const BASE = 'https://c-care.ipb.ac.id';
 let chain = Promise.resolve();        // antrean kerja data (polling, reset catatan)
 let speechChain = Promise.resolve();  // antrean suara
@@ -149,20 +150,58 @@ async function pickVoice(cfg) {
   return idv[0] ? idv[0].voiceName : undefined;
 }
 
-/** tokoh: kunci maskot → sapaan pembuka + nada + kecepatan hewan itu dari Pengaturan Suara maskot; tanpa tokoh = suara biasa */
-async function speak(text, cfg, tokoh) {
-  const sm = await getSuara(), h = sm.mode === 'panggilan' ? null : sm.hewan[tokoh];   // mode Suara panggilan: tanpa sapaan/efek/nada hewan
-  const voiceName = sm.voiceName || await pickVoice(cfg);
-  if (h && sm.sapa && h.sapa) text = h.sapa + ' ' + text;
-  if (h && sm.efek) await off({ op: 'efek', tokoh, volume: sm.volume }).catch(() => {});
-  const [gn, gc] = GAYA[sm.gaya] || GAYA.biasa;
-  return new Promise(res => {
-    const timer = setTimeout(res, 20000);
-    const opt = { lang: 'id-ID', rate: h ? Math.min(2, h.cepat + gc) : sm.panggil.cepat, pitch: h ? Math.min(2, h.nada + gn) : sm.panggil.nada, volume: sm.volume,
-      onEvent: e => { if (['end', 'error', 'interrupted', 'cancelled'].includes(e.type)) { clearTimeout(timer); res(); } } };
-    if (voiceName) opt.voiceName = voiceName;
-    chrome.tts.speak(text, opt);
+// MASKOT: mulai · suara beremosi, gerak mulut, sela, AI 3 jenjang
+const { prosodi, seruan, pecahKlausa, sanitasiPII, namaDikenal, uraiAI, promptSistem, otakLokal, KUNCI_AI, ASAL_AI, EMOSI, SUARA_KEY } = NOTIF_POLI;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let ttsRunId = 0;   // naik tiap hentikan(): ucapan yang sedang berjalan berhenti di langkah berikutnya
+let tiketSela = 0, sedangPasien = false;
+
+/** kabari halaman (tab aktif dan halaman ekstensi) supaya mulut maskot bergerak mengikuti suara */
+function siar(pesan) {
+  chrome.runtime.sendMessage(pesan).catch(() => {});
+  chrome.tabs.query({ active: true }).then((tabs) => { for (const t of tabs) chrome.tabs.sendMessage(t.id, pesan).catch(() => {}); }).catch(() => {});
+}
+function hentikan() {
+  ttsRunId++;
+  chrome.tts.stop();
+  off({ op: 'henti' }).catch(() => {});
+  siar({ maskot: 'mulut', fase: 'selesai' });
+}
+/** satu potong ucapan; selesai saat suara habis, gagal, dihentikan, atau batas waktu (sebanding panjang teks) */
+function ucapkan(teks, opt) {
+  return new Promise((res) => {
+    const timer = setTimeout(res, Math.min(30000, 4000 + teks.length * 120));
+    chrome.tts.speak(teks, Object.assign({}, opt, { enqueue: false, onEvent: (e) => {
+      if (e.type === 'start') siar({ maskot: 'mulut', fase: 'mulai' });
+      else if (e.type === 'word') siar({ maskot: 'mulut', fase: 'kata' });
+      else if (['end', 'error', 'interrupted', 'cancelled'].includes(e.type)) { clearTimeout(timer); res(); }
+    } }));
   });
+}
+/** tokoh: kunci maskot → seruan + nada + kecepatan hewan itu dari Pengaturan Suara maskot; tanpa tokoh = suara biasa.
+ *  emosi (opsional): mengubah seruan, efek suara, nada/kecepatan/volume, dan jeda. Tanpa emosi = perilaku 3.23.0. */
+async function speak(text, cfg, tokoh, emosi) {
+  const run = ttsRunId;
+  const sm = await getSuara(), hewan = sm.mode !== 'panggilan' && !!sm.hewan[tokoh];   // mode Suara panggilan: tanpa sapaan/efek/nada hewan
+  if (!EMOSI.includes(emosi)) emosi = undefined;
+  const voiceName = sm.voiceName || await pickVoice(cfg);
+  if (hewan && sm.efek) await off({ op: 'efek', tokoh, emosi: emosi || 'sapa', volume: sm.volume }).catch(() => {});
+  if (run !== ttsRunId) return;
+  const opt = Object.assign({ lang: 'id-ID' }, prosodi(sm, tokoh, emosi));
+  if (voiceName) opt.voiceName = voiceName;
+  const seru = seruan(sm, tokoh, emosi);
+  // menangis / sedih / tertawa: kalimat dipotong per klausa, diselingi isak, jeda, atau gelak
+  const sela = { menangis: [220, 'menangis'], sedih: [260, ''], tertawa: [60, 'tertawa'] }[emosi];
+  const potong = sela ? (seru ? [seru] : []).concat(pecahKlausa(text)) : [(seru ? seru + ' ' : '') + text];
+  for (let i = 0; i < potong.length; i++) {
+    if (i && sela) {
+      if (hewan && sm.efek && sela[1]) await off({ op: 'efek', tokoh, emosi: sela[1], volume: sm.volume * 0.7, ringkas: true }).catch(() => {});
+      await sleep(sela[0]);
+    }
+    if (run !== ttsRunId) return;
+    await ucapkan(potong[i], opt);
+  }
+  if (run === ttsRunId) siar({ maskot: 'mulut', fase: 'selesai' });
 }
 
 /** jenis kelamin, umur, jenis pasien dari halaman Detail/Ubah C-CARE (hanya baca); gagal = nama saja */
@@ -176,18 +215,85 @@ async function identitas(path) {
 }
 
 async function doAnnounce(cfg, list, peran) {
-  if (peran !== 'dokter') await off({ op: 'chime', sound: cfg.sound, volume: cfg.volume });   // nada Dokter = Siap dipanggil
-  const sm = await getSuara();
-  if (!sm.sebut) return;
-  for (const a of list.slice(0, 3)) {
-    const id = a.detail && sm.jenis ? await identitas('/RekapRekamMedis/Detail/' + a.detail) : {};
-    await speak(kalimat(Object.assign({ nama: a.name }, id), a.room.name, sm), cfg, tokohUntuk(peran, a.room.key));
-  }
-  if (list.length > 3) await speak(`Dan ${list.length - 3} pasien lainnya.`, cfg, '');
+  sedangPasien = true;   // kabar pasien tidak dipotong klik maskot / jawaban AI (ccpSela)
+  try {
+    if (peran !== 'dokter') await off({ op: 'chime', sound: cfg.sound, volume: cfg.volume });   // nada Dokter = Siap dipanggil
+    const sm = await getSuara();
+    if (!sm.sebut) return;
+    for (const a of list.slice(0, 3)) {
+      const id = a.detail && sm.jenis ? await identitas('/RekapRekamMedis/Detail/' + a.detail) : {};
+      await speak(kalimat(Object.assign({ nama: a.name }, id), a.room.name, sm), cfg, tokohUntuk(peran, a.room.key));
+    }
+    if (list.length > 3) await speak(`Dan ${list.length - 3} pasien lainnya.`, cfg, '');
+  } finally { sedangPasien = false; }
 }
 globalThis.ccpIdentitas = identitas;
-/** dipakai Farmasi/ATLM (pasien = true: ikut sakelar "Sebut pasien baru") dan klik maskot: sebut teks dengan suara hewan tokoh */
-globalThis.ccpSebut = (teks, tokoh, pasien) => enqueueSpeech(async () => { if (pasien && !(await getSuara()).sebut) return; await speak(teks, await getCfg(), tokoh); });
+/* dipakai Farmasi/ATLM (pasien = true: ikut sakelar "Sebut pasien baru") dan klik maskot */
+/** antre (kabar pasien tidak boleh hilang). pasien: true = ikuti sakelar "Sebut pasien baru" */
+globalThis.ccpSebut = (teks, tokoh, pasien, emosi) => enqueueSpeech(async () => {
+  if (pasien && !(await getSuara()).sebut) return;
+  sedangPasien = !!pasien;
+  try { await speak(teks, await getCfg(), tokoh, emosi); } finally { sedangPasien = false; }
+});
+/** sela: ucapan terbaru menang (klik beruntun, jawaban AI). Kabar pasien yang sedang dibacakan tidak dipotong. */
+globalThis.ccpSela = (teks, tokoh, emosi) => {
+  const tiket = ++tiketSela;
+  if (!sedangPasien) hentikan();
+  return enqueueSpeech(async () => { if (tiket === tiketSela) await speak(teks, await getCfg(), tokoh, emosi); });
+};
+
+/* ----- AI 3 jenjang: (1) AI di Chrome, teks tetap di komputer; (2) API luar dengan kunci sendiri, teks DISARING dulu;
+ *       (3) otak lokal yang selalu menjawab. Jenjang 2 hanya jalan bila ada kunci DAN izin situs sudah diberikan di Pengaturan. ----- */
+async function tanyaGemini(kunci, model, sistem, teks) {
+  const badan = (lengkap) => JSON.stringify(Object.assign({ system_instruction: { parts: [{ text: sistem }] }, contents: [{ role: 'user', parts: [{ text: teks }] }] },
+    lengkap ? { generationConfig: { responseMimeType: 'application/json' } } : {}));
+  const kirim = async (lengkap) => {
+    const batal = new AbortController(), timer = setTimeout(() => batal.abort(), 12000);
+    try {
+      return await fetch(ASAL_AI.replace('*', '') + 'v1beta/models/' + encodeURIComponent(model) + ':generateContent',
+        { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci }, body: badan(lengkap), signal: batal.signal, credentials: 'omit', cache: 'no-store' });
+    } finally { clearTimeout(timer); }
+  };
+  let r = await kirim(true);
+  if (r.status === 400) r = await kirim(false);   // model yang menolak generationConfig: ulang sekali tanpa itu
+  if (!r.ok) throw new Error('API menjawab ' + r.status);
+  const d = await r.json();
+  return (((d.candidates || [])[0] || {}).content || {}).parts ? d.candidates[0].content.parts.map((p) => p.text || '').join('') : '';
+}
+async function statusAI() {
+  const s = await chrome.storage.local.get([KUNCI_AI, 'notifStatus']);
+  return { chrome: await off({ op: 'aiStatus' }).then((r) => (r && r.status) || 'tidak-ada', () => 'tidak-ada'),
+    kunci: !!s[KUNCI_AI], izin: await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false) };
+}
+async function tanyaAI(msg) {
+  const sm = await getSuara(), ai = sm.ai, teks = String(msg.teks || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+  const ctx = { tokoh: String(msg.tokoh || ''), peran: String(msg.peran || ''), ruang: String(msg.ruang || ''), bajuKini: String(msg.bajuKini || sm.baju) };
+  let hasil = null, sumber = 'bawaan', redaksi = 0;
+  if (teks && ai.aktif && (ai.provider === 'otomatis' || ai.provider === 'lokal')) {
+    try { const r = await off({ op: 'aiLokal', sistem: promptSistem(ctx), teks }); hasil = uraiAI(r && r.teks); if (hasil) sumber = 'chrome'; }
+    catch (e) { console.warn('[maskot] AI di Chrome gagal:', String(e && e.message || e)); }
+  }
+  if (!hasil && teks && ai.aktif && (ai.provider === 'otomatis' || ai.provider === 'api')) {
+    const s = await chrome.storage.local.get([KUNCI_AI, 'notifStatus']);
+    if (s[KUNCI_AI] && await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false)) {
+      const baru = (s.notifStatus || {}).baru;   // nama pasien terakhir yang diumumkan ekstensi induk
+      const bersih = sanitasiPII(teks, namaDikenal().concat(baru && baru.nama ? [baru.nama] : []));
+      redaksi = bersih.jumlah;
+      try { hasil = uraiAI(await tanyaGemini(s[KUNCI_AI], ai.model || 'gemini-3.8-flash', promptSistem(ctx), bersih.teks)); if (hasil) sumber = 'api'; }
+      catch (e) { console.warn('[maskot] AI luar gagal:', String(e && e.message || e)); }   // pesan galat tidak memuat kunci (kunci hanya ada di header)
+    }
+  }
+  if (!hasil) hasil = otakLokal(teks, ctx);
+  if (ai.bacakan !== false && msg.bacakan !== false) globalThis.ccpSela(hasil.jawaban, ctx.tokoh, hasil.emosi);
+  return Object.assign({ ok: true, sumber, redaksi }, hasil);
+}
+/* baju diganti (dari Pengaturan, chat, atau tab lain): bunyi kibas kain satu kali dari sini, bukan dari tiap tab */
+chrome.storage.onChanged.addListener((ubah, area) => {
+  const u = area === 'local' && ubah[SUARA_KEY];
+  if (!u || ((u.oldValue || {}).baju || 'default') === ((u.newValue || {}).baju || 'default')) return;
+  getSuara().then((sm) => { if (sm.efek) return off({ op: 'foley', jenis: 'ganti_baju', volume: sm.volume }); }).catch(() => {});
+});
+// MASKOT: selesai
 
 /* ---------- Pesan dari halaman C-CARE / Pengaturan ---------- */
 chrome.runtime.onMessage.addListener((msg, _sender, send) => {
@@ -204,8 +310,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
       case 'pollNow': triggerPoll(); return { ok: true };
       case 'testSound': { const cfg = await getCfg(); await off({ op: 'chime', sound: msg.sound || cfg.sound, volume: msg.volume ?? cfg.volume }); return { ok: true }; }
       case 'testVoice': { const cfg = await getCfg(), tokoh = msg.tokoh || tokohUntuk((await chrome.storage.local.get('peran')).peran, 'umum');   // Uji di Suara maskot
-        chrome.tts.stop(); await speak(kalimat({ nama: 'Siti Aminah', jk: 'Perempuan', jp: 'Mahasiswa' }, 'Poli Umum', await getSuara()), cfg, tokoh); return { ok: true }; }
-      case 'ucap': globalThis.ccpSebut(String(msg.teks || '').slice(0, 200), String(msg.tokoh || '')); return { ok: true };   // klik maskot (ui/dok.js)
+        hentikan(); await speak(kalimat({ nama: 'Siti Aminah', jk: 'Perempuan', jp: 'Mahasiswa' }, 'Poli Umum', await getSuara()), cfg, tokoh, msg.emosi); return { ok: true }; }
+      // MASKOT: mulai · pesan maskot
+      case 'ucap': { const teks = String(msg.teks || '').slice(0, 280), tokoh = String(msg.tokoh || '');
+        if (msg.sela) globalThis.ccpSela(teks, tokoh, msg.emosi); else globalThis.ccpSebut(teks, tokoh, false, msg.emosi);
+        return { ok: true }; }
+      case 'tanyaAI': return await tanyaAI(msg);
+      case 'aiStatus': return await statusAI();
+      case 'foley': { const sm = await getSuara(); if (sm.efek && ['lempar', 'ganti_baju'].includes(msg.jenis)) off({ op: 'foley', jenis: msg.jenis, volume: sm.volume }).catch(() => {}); return { ok: true }; }
+      case 'henti': hentikan(); return { ok: true };
+      // MASKOT: selesai
     }
     return {};
   })().then(send).catch(e => send({ error: String(e) }));
