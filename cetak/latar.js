@@ -51,6 +51,8 @@
     return { ...s, ...(await siapkan(s.kunci)) };
   }
 
+  globalThis.ccpCetak = { siap, api };   // v3.33.0: memori maskot bersama (notif/latar.js) memakai server & grup yang sama
+
   async function daftarPrinter() {
     const s = await siap();
     return api(s.server, '/api/printer?grup=' + s.grup);
