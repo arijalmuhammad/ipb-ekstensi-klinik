@@ -340,6 +340,13 @@
     if (pemicu) pemicu.setAttribute('aria-expanded', 'true');
     d.querySelector('.ccp-j').focus();
     isiPrinter().then(letakkan);
+    // lama istirahat yang sudah diisi dokter (Tmt/Tst formulir C-CARE) mengalahkan nilai terakhir di PC ini
+    fetch(JENIS.sakit.jalur + id, { credentials: 'include', cache: 'no-store' }).then((x) => x.text()).then((h) => {
+      const f = new DOMParser().parseFromString(h, 'text/html'), v = (n) => ((f.querySelector('[name=' + n + ']') || {}).value || '').slice(0, 10);
+      const tmt = v('Tmt'), k = Math.round((Date.parse(v('Tst')) - Date.parse(tmt)) / 864e5) + 1;
+      if (d._id !== id || !/^\d{4}-\d{2}-\d{2}$/.test(tmt) || !(k >= 1 && k <= 30)) return;
+      d._hari = k; m.value = tmt; d._tulisHari();
+    }).catch(() => {});
   }
 
   function render() {
