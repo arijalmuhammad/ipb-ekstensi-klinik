@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.27.2 - 2026-12-16
+- **Lama surat sakit di Perawat mengikuti dokter**: popup cetak surat sakit kini membaca lama istirahat dan tanggal mulai yang sudah diisi dokter di C-CARE. Sebelumnya selalu memakai angka terakhir di komputer itu (bawaan 1), dan saat dicetak angka itu menimpa isian dokter. Bila dokter belum mengisi, tetap memakai angka terakhir seperti dulu.
+
 ## v3.27.1 - 2026-12-16
 - **Cetak tidak menggantung lagi saat jaringan macet**: permintaan ke server cetak (Ctrl+P, cetak surat, Pengaturan Cetak) dihentikan setelah 60 detik dan memberi pesan gagal, bukan berputar tanpa akhir.
 - **Label lab tidak terkunci**: pengambilan data pasien untuk label lab dihentikan setelah 30 detik, sehingga tombol cetak label bisa dipakai lagi.
