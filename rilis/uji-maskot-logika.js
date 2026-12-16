@@ -98,6 +98,12 @@ const uji = (nama, fn) => Promise.resolve().then(fn).then(() => { lulus++; }, (e
     }
     assert.strictEqual(N.otakLokal('lempar konfeti', c).aksi.objek, 'konfeti'); assert.ok(N.otakLokal('semangati aku', { peran: 'dokter' }).jawaban.includes('Dok'));
   });
+  await uji('perintah ajari dan kunci pembanding (v3.30.0)', () => {
+    assert.deepStrictEqual(N.perintahAjar('ajari: Jam istirahat? = Yuk ngopi 10 menit'), { tanya: 'jam istirahat', jawab: 'Yuk ngopi 10 menit' });
+    assert.deepStrictEqual(N.perintahAjar('kalau aku bilang halo, jawab "Hai juga!"'), { tanya: 'halo', jawab: 'Hai juga!' });
+    assert.strictEqual(N.perintahAjar('halo'), null); assert.strictEqual(N.perintahAjar('ajari: = kosong'), null);
+    assert.strictEqual(N.kunciAjar('  Jam   ISTIRAHAT?! '), 'jam istirahat');
+  });
   await uji('promptSistem tidak memuat data pasien dan menyebut semua nilai yang sah', () => {
     N.catatNama('Rahmawati Putri');
     const p = N.promptSistem({ tokoh: 'bidan', peran: 'bidan', ruang: 'kia', bajuKini: 'batik' });

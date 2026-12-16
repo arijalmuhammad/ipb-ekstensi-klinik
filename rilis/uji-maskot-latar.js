@@ -77,6 +77,18 @@ const uji = async (nama, fn) => { bersih(); try { await fn(); lulus++; } catch (
     assert.strictEqual(h.sumber, 'bawaan'); assert.strictEqual(h.baju, 'batik'); assert.strictEqual(permintaan.length, 0);
     assert.ok(terucap.some((u) => u.teks.includes('batik')));
   });
+  await uji('ajaran bersama: ajari, jawab dari ajaran, lupakan (v3.30.0)', async () => {
+    const server = {};
+    globalThis.ccpCetak = { siap: async () => ({ server: 'https://uji', grup: 'g' }),
+      api: async (_s, jalur, o) => { if (!o) return Object.assign({}, server); const b = JSON.parse(o.body); if (b.jawab === null) delete server[b.tanya]; else server[b.tanya] = b.jawab; return { ok: 1 }; } };
+    assert.strictEqual((await tanya('ajari: Jam istirahat? = Yuk ngopi 10 menit', { bacakan: false })).sumber, 'ajaran');
+    assert.deepStrictEqual(server, { 'jam istirahat': 'Yuk ngopi 10 menit' });
+    const h = await tanya('jam istirahat!', { bacakan: false });
+    assert.strictEqual(h.sumber, 'ajaran'); assert.strictEqual(h.jawaban, 'Yuk ngopi 10 menit'); assert.strictEqual(h.tanya, 'jam istirahat');
+    await kirim({ notif: 'lupakan', tanya: h.tanya });
+    assert.deepStrictEqual(server, {}); assert.notStrictEqual((await tanya('jam istirahat', { bacakan: false })).sumber, 'ajaran');
+    delete globalThis.ccpCetak; terucap.length = 0;
+  });
   await uji('AI jenjang 1: jawaban AI di Chrome dipakai, tidak ada permintaan keluar', async () => {
     aiLokalJawab = '```json\n{"jawaban":"Hai, Kak!","emosi":"senang","aksi":"lempar:hati","baju":""}\n```';
     const h = await tanya('halo', { bacakan: false }); await tidur(60);

@@ -99,6 +99,8 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     .ck-log p{margin:0;padding:4px 8px;border-radius:12px;max-width:88%;overflow-wrap:anywhere;font-size:12px;line-height:16px}
     .ck-log .aku{justify-self:end;background:color-mix(in srgb,var(--a) 20%,#fff)}
     .ck-log .dia{justify-self:start;background:#F1F5F9}
+    .ck-jempol{margin-left:4px;padding:0 4px;border:0;border-radius:8px;background:none;cursor:pointer;font:inherit}
+    .ck-jempol:hover{background:#E2E8F0}
     .ck-cepat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
     .ck-cepat button{height:28px;padding:0 4px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;color:#1F2937;cursor:pointer;
       font-family:inherit;font-size:11px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -421,7 +423,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
   }
   chrome.runtime.onMessage.addListener((m) => { if (m && m.maskot === 'mulut') mulut(m.fase); if (m && m.maskot === 'kabar') ucap(m.teks, '', 12000, true); });   // kabar: Pos Cetak mati (cetak/latar.js)
   /* ----- chat mini ----- */
-  const SUMBER = { chrome: 'AI di komputer', api: 'AI luar', bawaan: 'Tanpa AI' };
+  const SUMBER = { chrome: 'AI di komputer', api: 'AI luar', bawaan: 'Tanpa AI', ajaran: 'Diajari teman' };
   const batasCakap = () => { ckLog.style.maxHeight = Math.max(32, Math.min(160, dok.getBoundingClientRect().top - 180)) + 'px'; };
   /** buka/tutup kotak chat. Tanpa argumen = balik keadaan. */
   function obrol(buka = cakap.hidden) {
@@ -461,6 +463,12 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     dok.classList.remove('pikir');
     if (!h || !h.jawaban) h = { jawaban: 'Aku belum bisa menjawab sekarang. Coba lagi sebentar ya.', emosi: 'bingung', aksi: null, baju: null, sumber: '' };
     catat('dia', h.jawaban);
+    if (h.sumber === 'ajaran' && h.tanya) {   // jempol bawah: ajaran yang tidak cocok dilupakan di semua PC
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ck-jempol'; b.textContent = '👎'; b.title = b.ariaLabel = 'Tidak suka, lupakan jawaban ini';
+      b.addEventListener('click', () => { b.disabled = true; chrome.runtime.sendMessage({ notif: 'lupakan', tanya: h.tanya }).then(() => { b.replaceWith(' (dilupakan)'); }, () => { b.disabled = false; }); });
+      ckLog.lastChild.appendChild(b);
+    }
     root.querySelector('.ck-sumber').textContent = SUMBER[h.sumber] || '';
     if (cakap.hidden) ucap(h.jawaban, terakhir && terakhir.ruang, 7000, true);
     emosi(h.emosi);
