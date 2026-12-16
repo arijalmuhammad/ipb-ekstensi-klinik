@@ -1,5 +1,13 @@
 # Catatan perubahan CCare Klinik
 
+## v3.25.0 - 2026-12-16
+- **Maskot bisa diajak ngobrol**: sorot maskot lalu klik ikon obrolan, atau klik kanan maskot, atau Alt+klik. Ketik pertanyaan, jawabannya dibacakan dengan suara hewannya. Esc atau klik di luar menutup obrolan. Klik kiri tetap seperti biasa.
+- **11 emosi, mulut bergerak mengikuti suara**: senang, tertawa, sedih, menangis, terkejut, marah, bingung, bangga, mengantuk, dan menyapa. Wajah, seruan, efek suara hewan, nada, dan kecepatan bicara ikut berubah.
+- **6 baju maskot**: Seragam, Batik, APD, Piyama, Pesta, dan Olahraga. Pilih di kartu baru "Penampilan dan baju" (Pengaturan → Bunyi) atau minta lewat obrolan, mis. "ganti baju batik".
+- **Aksi dan lemparan**: maskot bisa melompat, berputar, mengusap mata, dan melempar hati, bintang, pil, stetoskop, resep, konfeti, bantal, atau apel. Tidak tampil bila "kurangi gerak" di komputer aktif.
+- **AI maskot, bawaannya tanpa internet**: kartu baru "AI maskot" (Pengaturan → Bunyi). Tanpa pengaturan apa pun maskot menjawab dari komputer sendiri, tanpa internet. AI luar (Gemini) hanya dipakai bila kunci diisi sendiri di kartu itu, dan nama pasien, NIK, nomor RM, tanggal, serta nomor telepon disaring dulu sebelum dikirim.
+- **Kabar pasien baru tidak terpotong** saat maskot diklik atau sedang menjawab obrolan.
+
 ## v3.23.0 - 2026-12-15
 - **Kartu baru "Suara maskot" di Pengaturan → Bunyi untuk semua profesi yang punya maskot**: pilih suara, gaya suara (Biasa, Kartun, Kartun super), volume, serta sakelar sebut pasien baru, sebut jenis pasien, sapaan hewan, efek suara hewan, dan kalimat bergantian.
 - **Jenis suara, pilih salah satu**: Suara hewan (sapaan, efek, nada dan kecepatan tiap hewan dengan tombol Uji, plus Kembalikan bawaan) atau Suara panggilan biasa yang jernih (nada dan kecepatan sendiri).

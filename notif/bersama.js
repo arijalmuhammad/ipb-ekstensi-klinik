@@ -70,6 +70,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   function sebutan(p) {
     const u = parseInt(p.umur, 10), jk = String(p.jk || '').toLowerCase();
     const sapa = u < 17 ? 'Adik ' : /^l/.test(jk) ? 'Bapak ' : /^p/.test(jk) ? 'Ibu ' : '';
+    catatNama(p.nama);   // MASKOT: nama yang pernah disebut ikut disaring sebelum teks dikirim ke AI luar
     return sapa + judul(p.nama) + (p.jp ? ', ' + String(p.jp).toLowerCase() : '');
   }
   /* v3.23.0: Pengaturan → Bunyi → Suara maskot (semua profesi), tersimpan di storage.local suaraMaskot */
@@ -79,8 +80,169 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     const o = (await chrome.storage.local.get(SUARA_KEY))[SUARA_KEY] || {};
     const hewan = {};
     for (const k in SUARA) hewan[k] = Object.assign({ sapa: SUARA[k][0], nada: SUARA[k][1], cepat: SUARA[k][2] }, (o.hewan || {})[k]);
-    return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa', mode: 'hewan' }, o, { hewan, panggil: Object.assign({ nada: 1, cepat: 1 }, o.panggil) });   // mode: 'hewan' (suara hewan) atau 'panggilan' (suara biasa), pilih salah satu
+    // MASKOT: baju (6 pilihan) dan setelan AI; objek suaraMaskot lama tanpa keduanya tetap terbaca (nilai bawaan)
+    return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa', mode: 'hewan' }, o, { hewan, panggil: Object.assign({ nada: 1, cepat: 1 }, o.panggil),
+      baju: BAJU.includes(o.baju) ? o.baju : 'default', ai: Object.assign({}, AI_BAWAAN, o.ai) });   // mode: 'hewan' (suara hewan) atau 'panggilan' (suara biasa), pilih salah satu
   }
+
+  // MASKOT: mulai · pengembangan maskot (emosi, prosodi, penyaring data pasien, otak lokal, pengurai jawaban AI)
+  /* Daftar ini harus sama dengan CCP_MASKOT di ui/maskot.js (latar tidak memuat ui/maskot.js). */
+  const EMOSI = ['netral', 'senang', 'tertawa', 'sedih', 'menangis', 'terkejut', 'marah', 'bingung', 'bangga', 'mengantuk', 'sapa'];
+  const BAJU = ['default', 'batik', 'apd', 'piyama', 'pesta', 'olahraga'];
+  const OBJEK = ['hati', 'bintang', 'pil', 'stetoskop', 'resep', 'konfeti', 'bantal', 'apel'];
+  const AKSI = ['lempar', 'lompat', 'putar', 'usap_mata'];
+  const NAMA_BAJU = { default: 'Seragam', batik: 'Batik', apd: 'APD', piyama: 'Piyama', pesta: 'Pesta', olahraga: 'Olahraga' };
+  const NAMA_EMOSI = { netral: 'Netral', senang: 'Senang', tertawa: 'Tertawa', sedih: 'Sedih', menangis: 'Menangis', terkejut: 'Terkejut', marah: 'Marah', bingung: 'Bingung', bangga: 'Bangga', mengantuk: 'Mengantuk', sapa: 'Menyapa' };
+  const NAMA_OBJEK = { hati: 'Hati', bintang: 'Bintang', pil: 'Pil', stetoskop: 'Stetoskop', resep: 'Resep', konfeti: 'Konfeti', bantal: 'Bantal', apel: 'Apel' };
+  const NAMA_TOKOH = { perawat: 'Kucing', dokter: 'Burung hantu', gigi: 'Berang-berang', gizi: 'Kelinci', bidan: 'Domba', atlm: 'Penguin', apoteker: 'Tupai' };
+  const AI_BAWAAN = { aktif: true, provider: 'otomatis', model: 'gemini-3.8-flash', bacakan: true };   // provider: otomatis | lokal | api | offline
+  const KUNCI_AI = 'maskotKunciAI';   // kunci API disimpan terpisah dari suaraMaskot dan tidak pernah ditampilkan
+  const ASAL_AI = 'https://generativelanguage.googleapis.com/*';
+
+  /* seruan pendek per hewan per emosi (diucapkan sebelum kalimat bila "Sapaan hewan" menyala); sapa = sapaan dari Pengaturan */
+  const SUARA_EMOSI = {
+    perawat:  { netral: 'Meong.', senang: 'Meong, meong!', tertawa: 'Nyahaha!', sedih: 'Miaw...', menangis: 'Huuu, miaw.', terkejut: 'Nyaa?!', marah: 'Hssh!', bingung: 'Meong?', bangga: 'Purr, purr!', mengantuk: 'Hoaam, miaw.', sapa: 'Meong!' },
+    dokter:   { netral: 'Uhuu.', senang: 'Uhuu, uhuu!', tertawa: 'Huhuhu!', sedih: 'Uhuu...', menangis: 'Huuu, huuu.', terkejut: 'Uhu?!', marah: 'Hrrk!', bingung: 'Uhuu?', bangga: 'Ehem, uhuu!', mengantuk: 'Hoaam, uhuu.', sapa: 'Uhuu.' },
+    gigi:     { netral: 'Krek.', senang: 'Krek, krek!', tertawa: 'Kekeke!', sedih: 'Kruk...', menangis: 'Huuu, kruk.', terkejut: 'Krek?!', marah: 'Grrk!', bingung: 'Krek?', bangga: 'Tok, tok!', mengantuk: 'Hoaam, krek.', sapa: 'Halo, halo!' },
+    gizi:     { netral: 'Hop.', senang: 'Hop, hop!', tertawa: 'Hihihi!', sedih: 'Nguu...', menangis: 'Huuu, nguu.', terkejut: 'Hop?!', marah: 'Duk, duk!', bingung: 'Hop?', bangga: 'Hop, hore!', mengantuk: 'Hoaam, hop.', sapa: 'Hop, hop!' },
+    bidan:    { netral: 'Mbee.', senang: 'Mbee, mbee!', tertawa: 'Mbehehe!', sedih: 'Mbee...', menangis: 'Huuu, mbee.', terkejut: 'Mbe?!', marah: 'Mbeeh!', bingung: 'Mbee?', bangga: 'Mbee, hore!', mengantuk: 'Hoaam, mbee.', sapa: 'Mbeee!' },
+    atlm:     { netral: 'Kwek.', senang: 'Kwek, kwek!', tertawa: 'Kwekekek!', sedih: 'Kwek...', menangis: 'Huuu, kwek.', terkejut: 'Kwek?!', marah: 'Kwaak!', bingung: 'Kwek?', bangga: 'Kwek, hore!', mengantuk: 'Hoaam, kwek.', sapa: 'Kwek, kwek!' },
+    apoteker: { netral: 'Cit.', senang: 'Cit, cit!', tertawa: 'Cicicit!', sedih: 'Ciit...', menangis: 'Huuu, ciit.', terkejut: 'Cit?!', marah: 'Crrk!', bingung: 'Cit?', bangga: 'Cit, hore!', mengantuk: 'Hoaam, cit.', sapa: 'Cit, cit!' }
+  };
+  /* tambahan [nada, kecepatan, volume] per emosi di atas nada/kecepatan hewan + gaya */
+  const DELTA_EMOSI = { netral: [0, 0, 0], senang: [0.15, 0.08, 0], tertawa: [0.25, 0.15, 0], sedih: [-0.25, -0.2, -0.1], menangis: [-0.15, -0.25, -0.1], terkejut: [0.35, 0.2, 0],
+    marah: [-0.3, 0.1, 0], bingung: [0.1, -0.08, 0], bangga: [0.1, -0.03, 0], mengantuk: [-0.3, -0.3, -0.2], sapa: [0.1, 0.05, 0] };
+  const jepit = (v, a, b) => Math.round(Math.min(b, Math.max(a, Number.isFinite(v) ? v : a)) * 100) / 100;
+  /** nada, kecepatan, volume akhir untuk chrome.tts: SUARA (hewan) + GAYA + DELTA_EMOSI, dijepit ke batas chrome.tts.
+   *  sm = hasil getSuara(); tanpa emosi = sama persis dengan 3.23.0. Mode Suara panggilan: tanpa nada hewan dan tanpa gaya. */
+  function prosodi(sm, tokoh, emosi) {
+    const h = sm.mode === 'panggilan' ? null : (sm.hewan || {})[tokoh];
+    const [gn, gc] = h ? (GAYA[sm.gaya] || GAYA.biasa) : [0, 0];
+    const [dn, dc, dv] = DELTA_EMOSI[emosi] || DELTA_EMOSI.netral;
+    const p = sm.panggil || { nada: 1, cepat: 1 };
+    return { pitch: jepit((h ? Number(h.nada) : Number(p.nada)) + gn + dn, 0.5, 2), rate: jepit((h ? Number(h.cepat) : Number(p.cepat)) + gc + dc, 0.5, 2), volume: jepit(Number(sm.volume) + dv, 0, 1) };
+  }
+  /** seruan pembuka: emosi biasa memakai sapaan dari Pengaturan (bisa diubah pengguna), emosi lain memakai SUARA_EMOSI */
+  function seruan(sm, tokoh, emosi) {
+    const h = sm.mode === 'panggilan' ? null : (sm.hewan || {})[tokoh];
+    if (!h || !sm.sapa) return '';
+    return (!emosi || emosi === 'sapa' ? h.sapa : (SUARA_EMOSI[tokoh] || {})[emosi]) || '';
+  }
+  /** potong kalimat jadi klausa pendek (untuk jeda isak / gelak di antara klausa); paling banyak 6 potong */
+  function pecahKlausa(teks) {
+    const bagian = String(teks || '').match(/[^.!?;,]+[.!?;,]*/g) || [];
+    const hasil = [];
+    for (const b of bagian.map((x) => x.trim()).filter(Boolean)) {
+      if (hasil.length && (hasil[hasil.length - 1].length < 12 || hasil.length >= 6)) hasil[hasil.length - 1] += ' ' + b; else hasil.push(b);
+    }
+    return hasil;
+  }
+
+  /* ----- penyaring data pasien: WAJIB dipanggil sebelum teks keluar dari komputer (AI luar) ----- */
+  const NAMA = [];
+  function catatNama(n) {
+    n = String(n || '').trim();
+    if (n.length < 3) return;
+    const i = NAMA.findIndex((x) => x.toLowerCase() === n.toLowerCase());
+    if (i >= 0) NAMA.splice(i, 1);
+    NAMA.push(n); if (NAMA.length > 30) NAMA.shift();
+  }
+  const namaDikenal = () => NAMA.slice();
+  const aman = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const BULAN = 'jan(?:uari)?|feb(?:ruari)?|mar(?:et)?|apr(?:il)?|mei|juni?|juli?|agu(?:stus)?|sep(?:tember)?|okt(?:ober)?|nov(?:ember)?|des(?:ember)?';
+  /** ganti nama pasien, NIK, nomor rekam medis, tanggal, telepon, dan email dengan tanda kurung siku. nama: daftar nama yang dikenal.
+   *  Sengaja lebih baik kelebihan menyaring daripada bocor. Mengembalikan { teks, jumlah } (jumlah = banyaknya yang disaring). */
+  function sanitasiPII(teks, nama) {
+    let jumlah = 0, t = String(teks || '');
+    const ganti = (re, tanda) => { t = t.replace(re, (...a) => { jumlah++; return typeof tanda === 'function' ? tanda(...a) : tanda; }); };
+    ganti(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[email]');
+    ganti(/\b(?:no(?:mor)?\.?\s*)?(?:rm|mr|rekam\s+medis|rekam\s+medik)\s*[:#.]?\s*[A-Za-z]{0,3}[-\s.]?\d[\d.\-/]*\b/gi, '[rm]');
+    ganti(/\b(?:nik|no(?:mor)?\.?\s*ktp|bpjs|no(?:mor)?\.?\s*kartu)\s*[:#.]?\s*\d[\d .-]{5,}\d\b/gi, '[nik]');
+    ganti(/(?<!\d)\d{16}(?!\d)/g, '[nik]');
+    ganti(/(?<!\d)(?:\+62|62|0)8\d(?:[\s.-]?\d){6,11}(?!\d)/g, '[telepon]');
+    ganti(/(?<!\d)(?:\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d{4}[\/.-]\d{1,2}[\/.-]\d{1,2})(?!\d)/g, '[tanggal]');
+    ganti(new RegExp('(?<!\\d)\\d{1,2}\\s+(?:' + BULAN + ')\\.?(?:\\s+\\d{2,4})?\\b', 'gi'), '[tanggal]');
+    ganti(/(?<!\d)\d{6,}(?!\d)/g, '[nomor]');
+    const kenal = Array.from(new Set((nama || []).flatMap((n) => { n = String(n || '').trim(); return [n].concat(n.split(/\s+/).filter((k) => k.length >= 4)); }).filter((n) => n.length >= 3)))
+      .sort((a, b) => b.length - a.length);
+    for (const n of kenal) ganti(new RegExp('(?<![\\p{L}\\[])' + aman(n).replace(/\s+/g, '\\s+') + '(?![\\p{L}\\]])', 'giu'), '[nama]');
+    // nama setelah sapaan/kata penanda: "Ibu Siti Aminah", "pasien bernama Budi", "An. Rafi", "nama: Dewi Lestari"
+    ganti(/\b(bapak|ibu|bpk\.?|pak|bu|adik|dik|sdr\.?|sdri\.?|saudara|saudari|tn\.?|ny\.?|nn\.?|an\.?|pasien(?:\s+bernama)?|bernama|atas\s+nama|a\.?n\.?|nama(?:nya)?(?:\s+pasien)?\s*[:=]?)\s+((?:\p{Lu}[\p{L}'.-]*)(?:\s+\p{Lu}[\p{L}'.-]*){0,3})/giu,
+      (m, penanda, n) => (/^\[/.test(n) ? m : penanda + ' [nama]'));
+    return { teks: t.replace(/(\[nama\])(?:\s+\[nama\])+/g, '$1'), jumlah };
+  }
+
+  /* ----- pengurai jawaban AI: toleran terhadap pagar kode, teks di luar JSON, dan nilai di luar daftar ----- */
+  /** raw: string atau objek dari model. Hasil { jawaban, emosi, aksi: null | { jenis, objek? }, baju: null | <baju> }; null bila tidak ada jawaban. */
+  function uraiAI(raw) {
+    let o = raw;
+    if (typeof raw === 'string') {
+      const s = raw.replace(/```(?:json)?/gi, '').trim(), a = s.indexOf('{'), b = s.lastIndexOf('}');
+      o = null;
+      if (a >= 0 && b > a) { try { o = JSON.parse(s.slice(a, b + 1)); } catch (e) { o = null; } }
+      if (!o || typeof o !== 'object') o = { jawaban: s.replace(/^\s*\{[\s\S]*$/, '') };   // bukan JSON: seluruh teks dianggap jawaban (JSON rusak dibuang)
+    }
+    if (!o || typeof o !== 'object') return null;
+    const jawaban = String(o.jawaban ?? o.answer ?? o.teks ?? '').replace(/\s+/g, ' ').trim().slice(0, 280);
+    if (!jawaban) return null;
+    const kecil = (v) => String(v ?? '').toLowerCase().trim();
+    const emosi = EMOSI.includes(kecil(o.emosi)) ? kecil(o.emosi) : 'netral';
+    const baju = BAJU.includes(kecil(o.baju)) ? kecil(o.baju) : null;
+    let aksi = null, a = o.aksi;
+    if (a && typeof a === 'object') a = kecil(a.jenis) + ':' + kecil(a.objek);
+    const [jenis, objek] = kecil(a).replace(/\s+/g, '_').split(/[:|]/);
+    const j = AKSI.includes(jenis) ? jenis : /^lempar_/.test(jenis) ? 'lempar' : '';
+    if (j === 'lempar') { const ob = [objek, jenis.replace(/^lempar_?/, '')].find((x) => OBJEK.includes(x)); aksi = { jenis: 'lempar', objek: ob || 'hati' }; }
+    else if (j) aksi = { jenis: j };
+    return { jawaban, emosi, aksi, baju };
+  }
+  /** petunjuk sistem untuk model (jenjang 1 dan 2). ctx: { tokoh, peran, ruang, bajuKini } · tidak pernah memuat data pasien */
+  function promptSistem(ctx) {
+    ctx = ctx || {};
+    return [
+      `Kamu maskot ${NAMA_TOKOH[ctx.tokoh] || 'hewan'} di aplikasi klinik kampus, teman kerja ${ctx.peran || 'petugas'} yang sedang bertugas. Baju kamu sekarang: ${NAMA_BAJU[ctx.bajuKini] || 'Seragam'}.`,
+      'Jawab dalam Bahasa Indonesia santai, hangat, paling banyak 2 kalimat pendek. Jangan memakai gaya bahasa mesin.',
+      'Kamu bukan tenaga medis: jangan memberi diagnosis, dosis, atau keputusan klinis. Arahkan ke SOP dan rekan sejawat.',
+      'Jangan meminta, mengulang, atau menebak identitas pasien. Tanda seperti [nama] atau [rm] adalah data yang sengaja disembunyikan: biarkan.',
+      'Balas HANYA satu objek JSON tanpa teks lain: {"jawaban": string, "emosi": string, "aksi": string, "baju": string}.',
+      'emosi salah satu: ' + EMOSI.join(', ') + '.',
+      'aksi salah satu: "" (tanpa aksi), lompat, putar, usap_mata, atau lempar:<objek> dengan objek salah satu: ' + OBJEK.join(', ') + '.',
+      'baju: "" bila tidak ganti baju, atau salah satu: ' + BAJU.join(', ') + ' (isi hanya bila diminta ganti baju).'
+    ].join('\n');
+  }
+  /* ----- otak lokal (jenjang 3): selalu ada jawaban, tanpa internet, hasil sama untuk masukan sama ----- */
+  const ATURAN = [
+    [/\b(ganti|pakai|pake|kenakan|coba)\b.*\b(batik|apd|piyama|pesta|olahraga|seragam|biasa)\b|^\s*(batik|apd|piyama|pesta|olahraga)\s*$/, (m, t) => {
+      const b = ['batik', 'apd', 'piyama', 'pesta', 'olahraga'].find((x) => t.includes(x)) || 'default';
+      return { jawaban: b === 'default' ? 'Oke, balik pakai seragam.' : `Siap, aku ganti baju ${NAMA_BAJU[b].toLowerCase()} dulu.`, emosi: 'bangga', aksi: { jenis: 'putar' }, baju: b }; }],
+    [/\b(lempar|kasih|beri|minta|tebar)\b.*\b(hati|bintang|pil|stetoskop|resep|konfeti|bantal|apel)\b/, (m, t) => {
+      const ob = OBJEK.find((x) => t.includes(x));
+      return { jawaban: `Tangkap ya, ini ${NAMA_OBJEK[ob].toLowerCase()} buat kamu!`, emosi: 'senang', aksi: { jenis: 'lempar', objek: ob }, baju: null }; }],
+    [/\bpeluk\b/, () => ({ jawaban: 'Peluk jauh dari aku. Kamu tidak sendirian.', emosi: 'senang', aksi: { jenis: 'lempar', objek: 'hati' }, baju: null })],
+    [/\b(lompat|loncat)\b/, () => ({ jawaban: 'Hup! Lompat dulu biar segar.', emosi: 'senang', aksi: { jenis: 'lompat' }, baju: null })],
+    [/\b(putar|muter|berputar|joget|nari|menari)\b/, () => ({ jawaban: 'Muter sekali, biar tidak kaku.', emosi: 'tertawa', aksi: { jenis: 'putar' }, baju: null })],
+    [/\b(minum|haus|air putih)\b/, () => ({ jawaban: 'Yuk minum air dulu, segelas saja. Aku tunggu.', emosi: 'senang', aksi: { jenis: 'lempar', objek: 'apel' }, baju: null })],
+    [/\b(semangat|semangati|motivasi)\b/, (m, t, c) => ({ jawaban: `Semangat, ${c.peran === 'dokter' ? 'Dok' : 'Kak'}! Satu pasien, satu langkah.`, emosi: 'bangga', aksi: { jenis: 'lempar', objek: 'bintang' }, baju: null })],
+    [/\b(nangis|menangis|pengen nangis|hancur|putus asa)\b/, () => ({ jawaban: 'Tidak apa-apa kalau mau menangis sebentar. Aku temani di sini.', emosi: 'menangis', aksi: { jenis: 'usap_mata' }, baju: null })],
+    [/\b(capek|cape|lelah|letih|penat|kewalahan)\b/, () => ({ jawaban: 'Capek itu tanda kamu sudah bekerja keras. Tarik napas, bahu diturunkan sebentar.', emosi: 'sedih', aksi: null, baju: null })],
+    [/\b(sedih|galau|kecewa|stres|stress|pusing|cemas|khawatir|takut|kesal|kesel|bete)\b/, () => ({ jawaban: 'Aku dengar. Hari berat boleh diakui, pelan-pelan saja ya.', emosi: 'sedih', aksi: { jenis: 'lempar', objek: 'hati' }, baju: null })],
+    [/\b(ngantuk|mengantuk|tidur|begadang)\b/, () => ({ jawaban: 'Hoaam, aku juga. Cuci muka dulu, nanti istirahat yang cukup.', emosi: 'mengantuk', aksi: { jenis: 'lempar', objek: 'bantal' }, baju: null })],
+    [/\b(marah|emosi|jengkel|sebal|sebel)\b/, () => ({ jawaban: 'Wajar kok kesal. Hitung sampai lima dulu, baru lanjut.', emosi: 'marah', aksi: null, baju: null })],
+    [/\b(lucu|lelucon|tebak|haha|hehe|wkwk|ketawa|tertawa)\b/, () => ({ jawaban: 'Kenapa termometer disayang? Karena selalu perhatian sama suhu.', emosi: 'tertawa', aksi: { jenis: 'lompat' }, baju: null })],
+    [/\b(terima kasih|makasih|thanks|trims)\b/, () => ({ jawaban: 'Sama-sama. Senang bisa menemani.', emosi: 'senang', aksi: { jenis: 'lempar', objek: 'hati' }, baju: null })],
+    [/\b(hebat|keren|mantap|bagus|pintar|berhasil|selesai|beres)\b/, () => ({ jawaban: 'Mantap! Kerja bagus hari ini.', emosi: 'bangga', aksi: { jenis: 'lempar', objek: 'konfeti' }, baju: null })],
+    [/\b(siapa (kamu|namamu)|nama kamu|kamu siapa|kenalan)\b/, (m, t, c) => ({ jawaban: `Aku ${NAMA_TOKOH[c.tokoh] || 'maskot'} penjaga pojok kanan bawah. Tugasku mengabari pasien baru dan menemani kamu.`, emosi: 'sapa', aksi: null, baju: null })],
+    [/\b(bisa apa|bantuan|tolong|help|caranya|fitur)\b/, () => ({ jawaban: 'Coba ketik: semangati aku, ganti baju batik, lempar bintang, atau lompat.', emosi: 'senang', aksi: null, baju: null })],
+    [/\b(obat|dosis|diagnos|resep|terapi|pasien|rujuk|tensi|lab)\w*/, () => ({ jawaban: 'Untuk urusan klinis, ikuti SOP dan tanya rekan sejawat ya. Aku cuma teman semangat.', emosi: 'bingung', aksi: null, baju: null })],
+    [/\b(halo|hai|hi|hei|pagi|siang|sore|malam|assalam\w*|permisi)\b/, (m, t, c) => ({ jawaban: `Halo, ${c.peran === 'dokter' ? 'Dok' : 'Kak'}! Ada yang bisa kutemani?`, emosi: 'sapa', aksi: null, baju: null })]
+  ];
+  /** jawaban tanpa AI. ctx: { tokoh, peran, bajuKini } */
+  function otakLokal(teks, ctx) {
+    const t = String(teks || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    for (const [re, buat] of ATURAN) { const m = t.match(re); if (m) return buat(m, t, ctx || {}); }
+    return { jawaban: t ? 'Aku belum paham itu. Coba: semangati aku, ganti baju batik, atau lempar bintang.' : 'Ketik sesuatu dulu, nanti kujawab.', emosi: 'bingung', aksi: null, baju: null };
+  }
+  // MASKOT: selesai
   const POLA = [(o, r) => `Ada pasien baru, ${o}, mau ke ${r}.`, (o, r) => `${o} sudah datang. Tujuannya ${r}.`,
     (o, r) => `Pasien ${r} masuk lagi: ${o}.`, (o, r) => `Giliran ${o}, di ${r}. Siap-siap ya.`];
   let pola = 0;
@@ -88,5 +250,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const kalimat = (p, r, o = {}) => POLA[o.gilir === false ? 0 : pola++ % POLA.length](sebutan(o.jenis === false ? Object.assign({}, p, { jp: '' }) : p), r);
   function matchRoom(text) { const t = String(text || '').toLowerCase(); return ROOMS.find(r => r.re.test(t)) || null; }
 
-  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul, SUARA_KEY, getSuara, GAYA };
+  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul, SUARA_KEY, getSuara, GAYA,
+    EMOSI, BAJU, OBJEK, AKSI, NAMA_BAJU, NAMA_EMOSI, NAMA_OBJEK, NAMA_TOKOH, AI_BAWAAN, KUNCI_AI, ASAL_AI, SUARA_EMOSI, DELTA_EMOSI, prosodi, seruan, pecahKlausa,
+    catatNama, namaDikenal, sanitasiPII, uraiAI, promptSistem, otakLokal };
 })();
