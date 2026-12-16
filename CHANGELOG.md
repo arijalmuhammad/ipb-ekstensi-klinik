@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.30.0 - 2026-12-17
+- **Maskot bisa diajari, berlaku di semua PC**: di kotak chat maskot, ketik `ajari: jam istirahat = Yuk ngopi 10 menit` atau `kalau aku bilang halo, jawab Hai juga!`. Sejak itu, siapa pun di PC klinik mana pun yang mengetik "jam istirahat" mendapat jawaban itu (ajaran disimpan di server cetak Unit Kesehatan, tanpa penyaring sesuai permintaan pemilik). Ajaran didahulukan sebelum AI. Jawaban hasil ajaran diberi label "Diajari teman" dan tombol 👎 untuk melupakannya di semua PC. Butuh worker cetak 3.24.5 (rute /api/ajar); tanpa itu maskot tetap menjawab seperti biasa dan perintah ajari dibalas "server sedang tidak terjangkau".
+
 ## v3.28.0 - 2026-12-16
 - **Bidan (Poli KIA) sementara sama dengan Perawat**: profesi Bidan kini memakai skrip halaman, halaman Pengaturan, pintasan balon, tabel Data Pasien (dengan centang bersama), dan Notif Poli milik Perawat. Ruangan dan status yang dipantau notif Bidan kini mengikuti Pengaturan → Bunyi, tidak lagi terkunci ke KIA. Sakelar Aktif/Mati di balon tetap `bidanAktif`. Isian khusus Bidan menyusul; untuk memisahkan lagi, cari tanda "v3.28.0" di kode.
 

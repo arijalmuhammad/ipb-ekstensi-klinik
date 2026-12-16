@@ -232,10 +232,19 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     [/\b(terima kasih|makasih|thanks|trims)\b/, () => ({ jawaban: 'Sama-sama. Senang bisa menemani.', emosi: 'senang', aksi: { jenis: 'lempar', objek: 'hati' }, baju: null })],
     [/\b(hebat|keren|mantap|bagus|pintar|berhasil|selesai|beres)\b/, () => ({ jawaban: 'Mantap! Kerja bagus hari ini.', emosi: 'bangga', aksi: { jenis: 'lempar', objek: 'konfeti' }, baju: null })],
     [/\b(siapa (kamu|namamu)|nama kamu|kamu siapa|kenalan)\b/, (m, t, c) => ({ jawaban: `Aku ${NAMA_TOKOH[c.tokoh] || 'maskot'} penjaga pojok kanan bawah. Tugasku mengabari pasien baru dan menemani kamu.`, emosi: 'sapa', aksi: null, baju: null })],
-    [/\b(bisa apa|bantuan|tolong|help|caranya|fitur)\b/, () => ({ jawaban: 'Coba ketik: semangati aku, ganti baju batik, lempar bintang, atau lompat.', emosi: 'senang', aksi: null, baju: null })],
+    [/\b(bisa apa|bantuan|tolong|help|caranya|fitur)\b/, () => ({ jawaban: 'Coba ketik: semangati aku, ganti baju batik, lempar bintang, atau lompat. Mau mengajari aku? Ketik: ajari: halo = hai juga!', emosi: 'senang', aksi: null, baju: null })],
     [/\b(obat|dosis|diagnos|resep|terapi|pasien|rujuk|tensi|lab)\w*/, () => ({ jawaban: 'Untuk urusan klinis, ikuti SOP dan tanya rekan sejawat ya. Aku cuma teman semangat.', emosi: 'bingung', aksi: null, baju: null })],
     [/\b(halo|hai|hi|hei|pagi|siang|sore|malam|assalam\w*|permisi)\b/, (m, t, c) => ({ jawaban: `Halo, ${c.peran === 'dokter' ? 'Dok' : 'Kak'}! Ada yang bisa kutemani?`, emosi: 'sapa', aksi: null, baju: null })]
   ];
+  /* ----- ajaran bersama (v3.29.0, pola "diajari" ala SimSimi): disimpan di server cetak, berlaku di semua PC ----- */
+  /** kunci pembanding: huruf kecil, tanpa tanda baca, spasi tunggal */
+  const kunciAjar = (s) => String(s || '').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
+  /** "ajari: X = Y" atau "kalau aku bilang X, jawab Y" → { tanya, jawab }; selain itu null */
+  function perintahAjar(teks) {
+    const m = String(teks || '').match(/^\s*(?:ajari\s*:?|kalau\s+(?:aku|saya)\s+bilang)\s*(.+?)\s*(?:=|,\s*jawab(?:lah)?\s*:?)\s*(.+?)\s*$/i);
+    const tanya = m && kunciAjar(m[1]), jawab = m && m[2].replace(/^["']|["']$/g, '').trim().slice(0, 280);
+    return tanya && jawab ? { tanya, jawab } : null;
+  }
   /** jawaban tanpa AI. ctx: { tokoh, peran, bajuKini } */
   function otakLokal(teks, ctx) {
     const t = String(teks || '').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -252,5 +261,5 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
 
   return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul, SUARA_KEY, getSuara, GAYA,
     EMOSI, BAJU, OBJEK, AKSI, NAMA_BAJU, NAMA_EMOSI, NAMA_OBJEK, NAMA_TOKOH, AI_BAWAAN, KUNCI_AI, ASAL_AI, SUARA_EMOSI, DELTA_EMOSI, prosodi, seruan, pecahKlausa,
-    catatNama, namaDikenal, sanitasiPII, uraiAI, promptSistem, otakLokal };
+    catatNama, namaDikenal, sanitasiPII, uraiAI, promptSistem, otakLokal, kunciAjar, perintahAjar };
 })();
