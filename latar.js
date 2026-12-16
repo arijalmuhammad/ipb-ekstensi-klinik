@@ -51,12 +51,11 @@ importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js',
     ],
     atlm: [{ id: 'a-orderan', matches: [CC + '/Laboratorium', CC + '/Laboratorium/', CC + '/Laboratorium?*', CC + '/Laboratorium/Index*'], js: ['ui/maskot.js', 'ui/dok.js', 'lab/orderan.js'], runAt: 'document_idle' },
       { id: 'a-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }],   // v3.27.0: halaman muka sama untuk semua profesi; v3.11.0: ATLM pantau orderan lab; v3.12.0: maskot
-    bidan: [{ id: 'b-notif', matches: [CC + '/*'], js: ['ui/maskot.js', 'ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },
-      { id: 'b-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }],   // v3.27.0: halaman muka sama untuk semua profesi; v3.17.0: profesi baru; v3.21.0: maskot domba memantau KIA
     gizi: [{ id: 'g-notif', matches: [CC + '/*'], js: ['ui/maskot.js', 'ui/dok.js', 'notif/bersama.js', 'notif/halaman.js'], runAt: 'document_idle' },
       { id: 'g-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }],   // v3.27.0: halaman muka sama untuk semua profesi; v3.21.0: maskot kelinci memantau Poli Gizi + Prolanis
     fo: [{ id: 'o-daftar-poli', matches: [CC + '/Poli/Index/*'], js: ['perawat/umum.js', 'perawat/ccare-list.js'], runAt: 'document_idle' }]   // v3.7.6: Data Pasien sama dengan Perawat
   };   // v3.3.0: profesi Prolanis dilepas; PC yang dulu memilih Prolanis diminta memilih profesi lagi
+  SKRIP.bidan = SKRIP.perawat;   // v3.28.0 sementara: Bidan (Poli KIA) = Perawat sampai isian Bidan siap
   const SEMUA = [{ id: 'ttd', matches: [CC + '/*'], css: ['ttd/kirim.css'], js: ['ttd/kirim.js'], runAt: 'document_idle' },
     { id: 'lab-etiket', matches: [CC + '/Laboratorium', CC + '/Laboratorium/*', CC + '/Laboratorium?*'], js: ['lab/label-tspl.js', 'lab/etiket.js'], runAt: 'document_idle' }];   // v3.10.0: Cetak Etiket lab langsung ke printer label
   const POPUP = { perawat: 'balon.html', farmasi: 'balon.html', fo: 'balon.html', dokter: 'balon.html', atlm: 'balon.html', bidan: 'balon.html', gizi: 'balon.html' };   // satu balon untuk semua: profesi | Aktif/Mati | Pengaturan

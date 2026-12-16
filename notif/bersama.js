@@ -54,10 +54,10 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const aktifUntuk = (s) => (s.peran === 'perawat' && s.perawatAktif !== false) || (s.peran === 'dokter' && !(s.isiCepat && s.isiCepat.mati))
     || (s.peran === 'bidan' && s.bidanAktif !== false) || (s.peran === 'gizi' && s.giziAktif !== false);
   const KUNCI_AKTIF = ['peran', 'perawatAktif', 'isiCepat', 'bidanAktif', 'giziAktif'];
-  // Dokter memantau pasien Menunggu Pemeriksaan Dokter saja; Bidan/Nutrisionis keduanya (v3.21.0)
-  const statusUntuk = (cfg, peran) => (peran === 'dokter' ? { perawat: false, dokter: true } : (peran === 'bidan' || peran === 'gizi') ? { perawat: true, dokter: true } : cfg.statuses);
-  // v3.21.0: ruangan bawaan Bidan = KIA, Nutrisionis = Poli Gizi + Prolanis (Pengaturan Bunyi hanya ada di Perawat)
-  const RUANG_PERAN = { bidan: ['kia'], gizi: ['gizi', 'prolanis'] };
+  // Dokter memantau pasien Menunggu Pemeriksaan Dokter saja; Nutrisionis keduanya (v3.21.0); Bidan sementara = Perawat (v3.28.0)
+  const statusUntuk = (cfg, peran) => (peran === 'dokter' ? { perawat: false, dokter: true } : peran === 'gizi' ? { perawat: true, dokter: true } : cfg.statuses);
+  // v3.21.0: ruangan bawaan Nutrisionis = Poli Gizi + Prolanis (Pengaturan Bunyi hanya ada di Perawat)
+  const RUANG_PERAN = { gizi: ['gizi', 'prolanis'] };   // v3.28.0: Bidan sementara = Perawat (ruangan dari Pengaturan Bunyi)
 
   /* v3.21.0: suara maskot. Tokoh sama dengan ui/dok.js (tokohUntuk); [sapaan pembuka, nada, kecepatan] */
   const TOKOH_RUANG = { umum: 'dokter', sehat: 'dokter', tindakan: 'perawat', gigi: 'gigi', kia: 'bidan', gizi: 'gizi', prolanis: 'gizi', farmasi: 'apoteker', lab: 'atlm' };

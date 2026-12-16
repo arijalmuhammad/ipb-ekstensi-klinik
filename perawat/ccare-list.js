@@ -15,7 +15,7 @@
   if (!C) return;
   const TTL = 48 * 36e5;                // cache identitas/ICD/dokter per kunjungan: 2 hari (permintaan pemilik 8 Des)
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-  const PERAN = (await chrome.storage.local.get('peran').catch(() => ({}))).peran, DOKTER = PERAN === 'dokter', PERAWAT = PERAN === 'perawat', FO = PERAN === 'fo';   // Farmasi & FO (v3.7.6): tabel sama, tanpa tanda hitung   // Dokter: tabel sama dengan Perawat; balon anamnesa Dokter tetap, tanpa tanda hitung morbiditas
+  const PERAN = (await chrome.storage.local.get('peran').catch(() => ({}))).peran, DOKTER = PERAN === 'dokter', PERAWAT = PERAN === 'perawat' || PERAN === 'bidan', FO = PERAN === 'fo';   // Farmasi & FO (v3.7.6): tabel sama, tanpa tanda hitung   // Dokter: tabel sama dengan Perawat; balon anamnesa Dokter tetap, tanpa tanda hitung morbiditas   // v3.28.0 sementara: Bidan = Perawat
 
   let jalan = false, table = null, st = null, mo = null, ro = null;
   let HITUNG = {}, INFO = {};
@@ -501,9 +501,9 @@
       if (dibungkus) { dibungkus.replaceWith(table); dibungkus = null; }
     }
   }
-  const SAKELAR = { dokter: 'isiCepat', farmasi: 'fSetelan', fo: 'foAktif', atlm: 'atlmAktif', bidan: 'bidanAktif', gizi: 'giziAktif' }[PERAN] || 'perawatAktif';
+  const SAKELAR = { dokter: 'isiCepat', farmasi: 'fSetelan', fo: 'foAktif', atlm: 'atlmAktif', gizi: 'giziAktif' }[PERAN] || 'perawatAktif';
   const KUNCI = [SAKELAR, 'fiturDaftarPoli'];
-  const nyala = (v) => (DOKTER ? !(v || {}).mati : PERAN === 'farmasi' ? (v || {}).aktif !== false : PERAWAT ? v : v !== false);   // FO, ATLM, Bidan, Nutrisionis: kunci boolean, bawaan nyala
+  const nyala = (v) => (DOKTER ? !(v || {}).mati : PERAN === 'farmasi' ? (v || {}).aktif !== false : PERAWAT ? v : v !== false);   // FO, ATLM, Nutrisionis: kunci boolean; Bidan sementara = Perawat (v3.28.0), bawaan nyala
   const terap = (s) => (nyala(s[SAKELAR]) && s.fiturDaftarPoli ? mulai() : berhenti());
   terap(await C.setelan(KUNCI));
   C.pantau(KUNCI, () => C.setelan(KUNCI).then(terap));   // pantau() bawaan membaca kunci BAWAAN saja

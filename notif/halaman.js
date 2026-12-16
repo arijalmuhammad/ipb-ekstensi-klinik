@@ -38,7 +38,7 @@
     const o = await chrome.storage.local.get([CFG_KEY, 'notifStatus'].concat(KUNCI_AKTIF));
     if (!aktifUntuk(o)) { ccpDok.tampil(null); return; }
     const cfg = normCfg(o[CFG_KEY]), s = o.notifStatus || {};
-    const tetap = RUANG_PERAN[o.peran], alamat = r => r.key === 'kia' && !cleanId(cfg.ids.kia) ? '/Kia' : '/Poli/Index/' + cleanId(cfg.ids[r.key]);   // v3.21.0: Bidan/Nutrisionis ruangan tetap
+    const tetap = RUANG_PERAN[o.peran], alamat = r => r.key === 'kia' && !cleanId(cfg.ids.kia) ? '/Kia' : '/Poli/Index/' + cleanId(cfg.ids[r.key]);   // v3.21.0: Nutrisionis ruangan tetap
     const act = ROOMS.filter(r => (tetap ? tetap.includes(r.key) : cfg.enabled[r.key]) && (r.key === 'kia' || cleanId(cfg.ids[r.key])));
     const ruang = act[0] ? act[0].key : 'umum';
     const nama = act.length > 2 ? act.length + ' ruangan' : act.map(r => r.name).join(', ');
