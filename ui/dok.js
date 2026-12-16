@@ -412,7 +412,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     kepak = setInterval(() => { dok.dataset.ngomong = dok.dataset.ngomong === 'buka' ? 'tutup' : 'buka'; }, 140);
     mulut.aman = setTimeout(() => mulut('selesai'), 30000);   // pesan "selesai" hilang (latar tertidur): mulut tetap berhenti
   }
-  chrome.runtime.onMessage.addListener((m) => { if (m && m.maskot === 'mulut') mulut(m.fase); });
+  chrome.runtime.onMessage.addListener((m) => { if (m && m.maskot === 'mulut') mulut(m.fase); if (m && m.maskot === 'kabar') ucap(m.teks, '', 12000, true); });   // kabar: Pos Cetak mati (cetak/latar.js)
   /* ----- chat mini ----- */
   const SUMBER = { chrome: 'AI di komputer', api: 'AI luar', bawaan: 'Tanpa AI' };
   const batasCakap = () => { ckLog.style.maxHeight = Math.max(32, Math.min(160, dok.getBoundingClientRect().top - 180)) + 'px'; };

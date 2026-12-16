@@ -82,6 +82,27 @@
     if (!r || !r.ok) throw new Error((r && r.galat) || 'Agen label tidak menjawab.');
   }
 
+  // v3.26.0: Pos Cetak mati > 10 menit pada jam kerja (Senin–Sabtu 07–16 WIB) → maskot tab aktif memberi tahu.
+  // Kabar diulang bila daftar Pos mati berubah, atau paling cepat 60 menit sekali.
+  const MATI_MS = 10 * 60e3, ULANG_MS = 60 * 60e3;
+  async function cekPosMati() {
+    const wib = new Date(Date.now() + 7 * 3600e3), jam = wib.getUTCHours();
+    if (wib.getUTCDay() === 0 || jam < 7 || jam >= 16) return;
+    const daftar = await daftarPrinter().catch(() => null);
+    if (!Array.isArray(daftar)) return;
+    const mati = daftar.filter((x) => x.pos_utc && !x.online && (!x.terakhir_utc || Date.now() - Date.parse(x.terakhir_utc) > MATI_MS));
+    const kunci = mati.map((x) => x.nama).sort().join('|');
+    const { posMati } = await chrome.storage.session.get('posMati');
+    if (!kunci) { if (posMati) await chrome.storage.session.remove('posMati'); return; }
+    if (posMati && posMati.kunci === kunci && Date.now() - posMati.waktu < ULANG_MS) return;
+    await chrome.storage.session.set({ posMati: { kunci, waktu: Date.now() } });
+    const tgl = (u) => u ? new Date(Date.parse(u) + 7 * 3600e3).toISOString().replace(/^\d{4}-(\d\d)-(\d\d)T(\d\d):(\d\d).*/, '$2-$1 $3.$4') : 'belum pernah';
+    const teks = 'Pos Cetak mati: ' + mati.map((x) => x.nama).join(', ') + '\n' + mati.map((x) => x.nama + ' sejak ' + tgl(x.terakhir_utc)).join(', ') + '. Surat ke sana tidak tercetak; nyalakan PC-nya.';
+    for (const t of await chrome.tabs.query({ active: true, url: 'https://c-care.ipb.ac.id/*' })) chrome.tabs.sendMessage(t.id, { maskot: 'kabar', teks }).catch(() => {});
+  }
+  chrome.alarms.get('pos-mati', (a) => { if (!a) chrome.alarms.create('pos-mati', { periodInMinutes: 5 }); });
+  chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'pos-mati') cekPosMati(); });
+
   chrome.runtime.onMessage.addListener((m, _s, balas) => {
     if (!m || !m.cetak) return;
     (async () => {

@@ -89,7 +89,7 @@ function JagaPos {
   if (-not $mx.WaitOne(0)) { exit 0 }   # sudah berjalan
   $c = [IO.File]::ReadAllText((Join-Path $PROFIL 'pos.json')) | ConvertFrom-Json
   Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-  Add-Type -Namespace CetakKlinik -Name Jendela -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'
+  Add-Type -Namespace CetakKlinik -Name Jendela -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool r);'
   $bulat = @{}
   foreach ($w in 'SeaGreen', 'Goldenrod', 'Crimson') {
     $b = New-Object Drawing.Bitmap 16, 16; $g = [Drawing.Graphics]::FromImage($b); $g.SmoothingMode = 'AntiAlias'
@@ -106,7 +106,10 @@ function JagaPos {
   $ikon.ContextMenuStrip = $menu
   $mJendela.add_Click({
     $s.tampil = -not $s.tampil
-    if ($s.hwnd -ne [IntPtr]::Zero) { [CetakKlinik.Jendela]::ShowWindow($s.hwnd, $(if ($s.tampil) { 9 } else { 0 })) | Out-Null }
+    if ($s.hwnd -ne [IntPtr]::Zero) {
+      [CetakKlinik.Jendela]::ShowWindow($s.hwnd, $(if ($s.tampil) { 9 } else { 0 })) | Out-Null
+      if ($s.tampil) { [CetakKlinik.Jendela]::MoveWindow($s.hwnd, 80, 80, 520, 720, $true) | Out-Null }   # Pos dibuka di luar layar (lihat --window-position)
+    }
     $mJendela.Text = $(if ($s.tampil) { 'Sembunyikan jendela Pos' } else { 'Tampilkan jendela Pos' })
   })
   $mBunyi.add_Click({
@@ -165,7 +168,7 @@ function Pos {
   $url = $SERVER + '/pos#nama=' + [Uri]::EscapeDataString($Lokasi)
   if ($Token) { $url += '&t=' + $Token }
   if ($p) { $url += '&p=' + [Uri]::EscapeDataString($p.Name) }
-  $arg = '--user-data-dir="' + $PROFIL + '" --no-first-run --no-default-browser-check --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --kiosk-printing --use-system-default-printer --app="' + $url + '"'
+  $arg = '--user-data-dir="' + $PROFIL + '" --no-first-run --no-default-browser-check --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --kiosk-printing --use-system-default-printer --window-position=-32000,-32000 --app="' + $url + '"'
   # penjaga Pos: menyalakan Pos (jendela tersembunyi) saat Windows menyala, dan lagi bila tertutup
   New-Item -ItemType Directory -Force -Path $PROFIL | Out-Null
   $u8 = New-Object Text.UTF8Encoding $false
