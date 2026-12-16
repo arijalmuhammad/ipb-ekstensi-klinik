@@ -1,5 +1,11 @@
 # Catatan perubahan CCare Klinik
 
+## v3.29.0 - 2026-12-16
+- **CPPT dokter mengikuti artefak desain**: tiap obat jadi kartu sendiri ("Obat 1", pilihan Non racikan/Racikan dan tombol × di kanan atas; Obat, Jumlah, Dosis, Waktu, Keterangan dalam kisi 12 kolom). Baris resep kosong disembunyikan; tombol **Tambah obat** dan **Tambah alkes** membuka baris berikutnya. Judul resep memuat jumlah item, tombol memori resep pindah ke judul.
+- Kartu A: **Kode ICD-10 | Diagnosa** berdampingan, Diagnosa cepat di bawahnya. Diagnosa kini ikut dihitung sebagai isian wajib.
+- **Cito** pindah ke judul kartu S·O. Surat istirahat dan Pemeriksaan lab berdampingan.
+- Tab **Riwayat kunjungan** dan **Riwayat lab** ditambahkan di samping tab tahap; klik Pemeriksaan untuk kembali.
+
 ## v3.28.0 - 2026-12-16
 - **Bidan (Poli KIA) sementara sama dengan Perawat**: profesi Bidan kini memakai skrip halaman, halaman Pengaturan, pintasan balon, tabel Data Pasien (dengan centang bersama), dan Notif Poli milik Perawat. Ruangan dan status yang dipantau notif Bidan kini mengikuti Pengaturan → Bunyi, tidak lagi terkunci ke KIA. Sakelar Aktif/Mati di balon tetap `bidanAktif`. Isian khusus Bidan menyusul; untuk memisahkan lagi, cari tanda "v3.28.0" di kode.
 
