@@ -230,7 +230,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
       'baju: "" bila tidak ganti baju, atau salah satu: ' + BAJU.join(', ') + ' (isi hanya bila diminta ganti baju).'
     ].join('\n');
   }
-  /* ----- memori tumbuh (3.32.0): belajar sendiri dari obrolan, hanya di komputer ini (storage.local maskotMemori) ----- */
+  /* ----- memori tumbuh (3.32.0): belajar sendiri dari obrolan (storage.local maskotMemori; 3.33.0 dibagi ke semua PC lewat notif/latar.js) ----- */
   const MEMORI_KEY = 'maskotMemori';
   const DAFTAR_MEMORI = ['preferensi', 'candaan', 'kebiasaan', 'jejak_emosi'];
   const MEMORI_KOSONG = { sapaan_akrab: '', mood_sebelumnya: 'netral', preferensi: [], candaan: [], kebiasaan: [], jejak_emosi: [] };
@@ -268,6 +268,31 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
       hasil[k] = satu.slice(k === 'jejak_emosi' ? -5 : -8);
     }
     return { memori: hasil, baru: dipelajari };
+  }
+  /* memori bersama semua PC (3.33.0): satu baris server per butir, di tabel ajaran server cetak (/api/ajar, kunci ≤100, isi ≤280) */
+  /** memori → { kunci: isi }; kunci "m:<kategori>:<isi huruf kecil>" */
+  function barisMemori(m) {
+    m = m || {};
+    const d = {};
+    if (m.sapaan_akrab) d['m:sapaan_akrab'] = String(m.sapaan_akrab);
+    if (m.mood_sebelumnya) d['m:mood'] = String(m.mood_sebelumnya);
+    if (m.obrolan) d['m:obrolan'] = String(m.obrolan);
+    for (const k of DAFTAR_MEMORI) for (const x of m[k] || []) d['m:' + k + ':' + String(x).toLowerCase().slice(0, 80)] = String(x);
+    return d;
+  }
+  /** kebalikan barisMemori; baris lain (ajaran lama) diabaikan */
+  function memoriDariBaris(d) {
+    const m = Object.assign({}, MEMORI_KOSONG, { preferensi: [], candaan: [], kebiasaan: [], jejak_emosi: [] });
+    for (const [kunci, isi] of Object.entries(d || {})) {
+      const [awal, k] = kunci.split(':');
+      if (awal !== 'm') continue;
+      if (k === 'sapaan_akrab') m.sapaan_akrab = isi;
+      else if (k === 'mood') m.mood_sebelumnya = EMOSI.includes(isi) ? isi : 'netral';
+      else if (k === 'obrolan') m.obrolan = Number(isi) || 0;
+      else if (DAFTAR_MEMORI.includes(k)) m[k].push(isi);
+    }
+    for (const k of DAFTAR_MEMORI) m[k] = m[k].slice(k === 'jejak_emosi' ? -5 : -8);
+    return m;
   }
   /** jumlah butir memori untuk lencana Pengaturan */
   const butirMemori = (m) => (m && m.sapaan_akrab ? 1 : 0) + DAFTAR_MEMORI.reduce((n, k) => n + ((m && m[k]) || []).length, 0);
@@ -320,5 +345,5 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
 
   return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul, SUARA_KEY, getSuara, GAYA,
     EMOSI, BAJU, OBJEK, AKSI, NAMA_BAJU, NAMA_EMOSI, NAMA_OBJEK, NAMA_TOKOH, AI_BAWAAN, KUNCI_AI, ASAL_AI, SUARA_EMOSI, DELTA_EMOSI, prosodi, seruan, pecahKlausa,
-    catatNama, namaDikenal, sanitasiPII, kembalikanNama, uraiAI, promptSistem, otakLokal, WATAK, MEMORI_KEY, MEMORI_KOSONG, DAFTAR_MEMORI, uraiAIPlusMemori, gabungMemori, butirMemori, belajarLokal };
+    catatNama, namaDikenal, sanitasiPII, kembalikanNama, uraiAI, promptSistem, otakLokal, WATAK, MEMORI_KEY, MEMORI_KOSONG, DAFTAR_MEMORI, uraiAIPlusMemori, gabungMemori, butirMemori, belajarLokal, barisMemori, memoriDariBaris };
 })();

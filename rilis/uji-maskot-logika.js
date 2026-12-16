@@ -116,6 +116,12 @@ const uji = (nama, fn) => Promise.resolve().then(fn).then(() => { lulus++; }, (e
     assert.deepStrictEqual(N.belajarLokal('panggil aku Rina'), { sapaan_akrab: 'Rina' }); assert.deepStrictEqual(N.belajarLokal('aku suka kopi susu'), { preferensi: ['suka kopi susu'] });
     assert.strictEqual(N.belajarLokal('halo'), null);
   });
+  await uji('memori bersama: barisMemori bolak-balik, ajaran lama diabaikan (v3.33.0)', () => {
+    const m = { sapaan_akrab: 'Kak Rina', mood_sebelumnya: 'senang', preferensi: ['Suka Kopi'], candaan: [], kebiasaan: ['jaga malam'], jejak_emosi: ['sedih', 'senang'], obrolan: 4 };
+    const d = N.barisMemori(m);
+    assert.strictEqual(d['m:preferensi:suka kopi'], 'Suka Kopi'); assert.ok(Object.keys(d).every((k) => k.length <= 100));
+    assert.deepStrictEqual(N.memoriDariBaris(Object.assign({ 'halo': 'hai' }, d)), m);
+  });
   await uji('nama pasien disaring ke AI luar lalu dikembalikan di komputer ini (v3.32.0)', () => {
     const r = N.sanitasiPII('Bu Dewi Lestari nanya terus, capek', []);
     assert.ok(!r.teks.includes('Dewi')); assert.deepStrictEqual(r.nama, ['Dewi Lestari']);

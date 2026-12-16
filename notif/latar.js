@@ -151,7 +151,7 @@ async function pickVoice(cfg) {
 }
 
 // MASKOT: mulai · suara beremosi, gerak mulut, sela, AI 3 jenjang
-const { prosodi, seruan, pecahKlausa, sanitasiPII, kembalikanNama, namaDikenal, uraiAIPlusMemori, promptSistem, otakLokal, MEMORI_KEY, gabungMemori, belajarLokal, KUNCI_AI, ASAL_AI, EMOSI, SUARA_KEY } = NOTIF_POLI;
+const { prosodi, seruan, pecahKlausa, sanitasiPII, kembalikanNama, namaDikenal, uraiAIPlusMemori, promptSistem, otakLokal, MEMORI_KEY, gabungMemori, belajarLokal, barisMemori, memoriDariBaris, KUNCI_AI, ASAL_AI, EMOSI, SUARA_KEY } = NOTIF_POLI;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ttsRunId = 0;   // naik tiap hentikan(): ucapan yang sedang berjalan berhenti di langkah berikutnya
 let tiketSela = 0, sedangPasien = false;
@@ -265,7 +265,37 @@ async function statusAI() {
   return { chrome: await off({ op: 'aiStatus' }).then((r) => (r && r.status) || 'tidak-ada', () => 'tidak-ada'),
     kunci: !!s[KUNCI_AI], izin: await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false) };
 }
+/* ----- memori bersama semua PC (3.33.0): server cetak = sumber kebenaran, storage.local = salinan.
+ *       Tarik tiap 60 detik saat ngobrol / Pengaturan dibuka; tiap perubahan lokal (obrolan, Hapus, Kosongkan) dikirim sebagai selisih.
+ *       shortcut: dua PC menulis bersamaan = yang terakhir menang (obrolan bisa kurang hitung); cukup untuk memori ringan. ----- */
+let tarikan = 0, dariServer = '';
+async function kirimMemori(lama, baru) {
+  try {
+    const c = globalThis.ccpCetak, s = await c.siap();
+    const kirim = (tanya, jawab) => c.api(s.server, '/api/ajar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grup: s.grup, tanya, jawab }) });
+    for (const [k, v] of Object.entries(baru)) if (lama[k] !== v) await kirim(k, v);
+    for (const k of Object.keys(lama)) if (!(k in baru)) await kirim(k, null);
+  } catch (e) { console.warn('[maskot] memori bersama (kirim):', String(e && e.message || e)); }   // tanpa kunci cetak / server mati: memori tetap di PC ini
+}
+async function tarikMemori(paksa) {
+  if (!paksa && Date.now() - tarikan < 60000) return;
+  tarikan = Date.now();
+  try {
+    const c = globalThis.ccpCetak, s = await c.siap(), d = await c.api(s.server, '/api/ajar?grup=' + s.grup) || {};
+    const lokal = (await chrome.storage.local.get(MEMORI_KEY))[MEMORI_KEY];
+    if (!Object.keys(d).some((k) => k.startsWith('m:'))) { if (lokal) await kirimMemori({}, barisMemori(lokal)); return; }   // server masih kosong: memori PC ini jadi awal
+    const m = memoriDariBaris(d);
+    dariServer = JSON.stringify(m);
+    await chrome.storage.local.set({ [MEMORI_KEY]: m });
+  } catch (e) { console.warn('[maskot] memori bersama (tarik):', String(e && e.message || e)); }
+}
+chrome.storage.onChanged.addListener((u, area) => {
+  const c = area === 'local' && u[MEMORI_KEY];
+  if (!c || JSON.stringify(c.newValue || null) === dariServer) return;   // salinan dari server tidak dikirim balik
+  kirimMemori(barisMemori(c.oldValue), barisMemori(c.newValue));
+});
 async function tanyaAI(msg) {
+  await tarikMemori();
   const sm = await getSuara(), ai = sm.ai, teks = String(msg.teks || '').replace(/\s+/g, ' ').trim().slice(0, 500);
   const ctx = { tokoh: String(msg.tokoh || ''), peran: String(msg.peran || ''), ruang: String(msg.ruang || ''), bajuKini: String(msg.bajuKini || sm.baju) };
   const s = await chrome.storage.local.get([KUNCI_AI, 'notifStatus', MEMORI_KEY]);
@@ -328,6 +358,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
         return { ok: true }; }
       case 'tanyaAI': return await tanyaAI(msg);
       case 'aiStatus': return await statusAI();
+      case 'tarikMemori': await tarikMemori(true); return { ok: true };
       case 'foley': { const sm = await getSuara(); if (sm.efek && ['lempar', 'ganti_baju'].includes(msg.jenis)) off({ op: 'foley', jenis: msg.jenis, volume: sm.volume }).catch(() => {}); return { ok: true }; }
       case 'henti': hentikan(); return { ok: true };
       // MASKOT: selesai

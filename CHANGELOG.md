@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.33.0 - 2026-12-17
+- **Memori maskot dibagi ke semua PC**: yang dipelajari maskot di satu PC (panggilan akrab, kesukaan, candaan, kebiasaan, suasana hati) kini tersimpan di server cetak Unit Kesehatan dan dipakai maskot di semua PC klinik. Hapus dan Kosongkan di Pengaturan → Maskot juga berlaku di semua PC. Data pasien tetap tidak pernah masuk memori. Memakai rute server yang sudah ada (worker cetak 3.24.5), tanpa pasang ulang server. PC tanpa kunci cetak tetap memakai memori di komputernya sendiri.
+
 ## v3.32.0 - 2026-12-17
 - **Tab Maskot di Pengaturan**: semua setelan maskot kini di tab sendiri (Pengaturan → Maskot): kartu Maskot (hewan profesi, watak, jumlah memori, sakelar Otak AI), Suara maskot (pindah dari Bunyi), Penampilan dan baju, Otak maskot, dan Memori tumbuh.
 - **Otak maskot baru**: watak per hewan, membaca perasaan di balik kata, emosi berpindah pelan, menolak urusan klinis, darurat diarahkan ke dokter jaga.

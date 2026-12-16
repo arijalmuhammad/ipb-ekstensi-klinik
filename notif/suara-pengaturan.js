@@ -1,6 +1,6 @@
 /* CCare Klinik · tab Pengaturan → Maskot (v3.32.0), semua profesi yang punya maskot.
  * Kartu: Suara maskot (suaraMaskot, dibacakan notif/latar.js speak), Penampilan dan baju (suaraMaskot.baju),
- * Otak maskot (suaraMaskot.ai; kunci API di maskotKunciAI, tidak pernah ditampilkan), Memori tumbuh (maskotMemori, hanya di komputer ini). */
+ * Otak maskot (suaraMaskot.ai; kunci API di maskotKunciAI, tidak pernah ditampilkan), Memori tumbuh (maskotMemori, dibagi ke semua PC lewat server cetak). */
 (() => {
   const tab = document.getElementById('tab-maskot');
   if (!tab || document.getElementById('kartuSuara')) return;
@@ -82,9 +82,9 @@
       <div class="baris"><div class="t"><b>Uji otak</b><output id="aiUjiO">Kirim "haha gapapa, belum duduk dari pagi" dan lihat emosinya.</output></div><button type="button" class="kedua" id="aiUji">Uji</button></div>
     </div>
     <div class="kartu" id="kartuMemori">
-      <div class="kk"><h2>Memori tumbuh <span class="lencana" id="mmJumlah"></span></h2><p>Belajar sendiri, tanpa perlu diajari. Setiap obrolan menambah: panggilan akrab, kesukaan, candaan, kebiasaan kerja, dan suasana hati terakhir. Hanya di komputer ini. Data pasien (nama, NIK, RM, tanggal, telepon) tidak disimpan ke memori, tapi maskot tetap bisa menyebut nama pasien saat mengobrol. Ke AI luar, nama diganti [nama] lalu dikembalikan di komputer ini.</p></div>
+      <div class="kk"><h2>Memori tumbuh <span class="lencana" id="mmJumlah"></span></h2><p>Belajar sendiri, tanpa perlu diajari. Setiap obrolan menambah: panggilan akrab, kesukaan, candaan, kebiasaan kerja, dan suasana hati terakhir. Dibagi ke semua PC klinik lewat server cetak Unit Kesehatan. Data pasien (nama, NIK, RM, tanggal, telepon) tidak disimpan ke memori, tapi maskot tetap bisa menyebut nama pasien saat mengobrol. Ke AI luar, nama diganti [nama] lalu dikembalikan di komputer ini.</p></div>
       <div id="mmDaftar"></div>
-      <div class="baris"><div class="t"><b>Kosongkan memori</b><span>Maskot kembali seperti baru di komputer ini.</span></div><button type="button" class="kedua" id="mmKosong">Kosongkan</button></div>
+      <div class="baris"><div class="t"><b>Kosongkan memori</b><span>Maskot kembali seperti baru di semua PC.</span></div><button type="button" class="kedua" id="mmKosong">Kosongkan</button></div>
     </div>`);
   const $ = (id) => document.getElementById(id);
   let sm = null;
@@ -219,6 +219,7 @@
     $('smBawaan').addEventListener('click', async () => { sm.hewan = {}; sm.gaya = 'biasa'; await simpan(); sm = await getSuara(); $('smGaya').value = 'biasa'; hewan(); });
     hewan();
     pasangBaju(); pasangAI(); pasangMemori();
+    chrome.runtime.sendMessage({ notif: 'tarikMemori' }).catch(() => {});   // memori bersama terbaru dari server; daftar ikut berganti lewat onChanged
     $('mmKosong').addEventListener('click', async () => { await chrome.storage.local.remove(MEMORI_KEY); pasangMemori(); });
     chrome.storage.onChanged.addListener((u, area) => { if (area === 'local' && u[MEMORI_KEY]) pasangMemori(); });
     chrome.tts.getVoices((vs) => {

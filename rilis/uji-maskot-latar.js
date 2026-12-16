@@ -89,6 +89,26 @@ const uji = async (nama, fn) => { bersih(); try { await fn(); lulus++; } catch (
     assert.strictEqual(simpanan.maskotMemori.obrolan, 2); assert.ok(pesanOff.filter((x) => x.op === 'aiLokal').pop().sistem.includes('suka kopi sore'));
     delete simpanan.notifStatus; terucap.length = 0;
   });
+  await uji('memori bersama semua PC: kirim selisih, Kosongkan, tarik dari server (v3.33.0)', async () => {
+    const server = { 'jam istirahat': 'ajaran lama' };
+    globalThis.ccpCetak = { siap: async () => ({ server: 'https://uji', grup: 'g' }),
+      api: async (_s, jalur, o) => { if (!o) return Object.assign({}, server); const b = JSON.parse(o.body); if (b.jawab === null) delete server[b.tanya]; else server[b.tanya] = b.jawab; return { ok: 1 }; } };
+    const lama = simpanan.maskotMemori;   // dari uji sebelumnya: server kosong → memori PC ini dikirim jadi awal
+    await kirim({ notif: 'tarikMemori' });
+    assert.strictEqual(server['m:preferensi:suka kopi sore'], 'suka kopi sore'); assert.strictEqual(server['m:sapaan_akrab'], 'Rina');
+    const baru = Object.assign({}, lama, { preferensi: [] });
+    pendengarSimpan({ maskotMemori: { oldValue: lama, newValue: baru } }, 'local'); await tidur(30);   // Hapus satu butir di Pengaturan
+    assert.ok(!('m:preferensi:suka kopi sore' in server));
+    server['m:candaan:pinguin kaku'] = 'pinguin kaku';   // PC lain belajar
+    await kirim({ notif: 'tarikMemori' });
+    assert.deepStrictEqual(simpanan.maskotMemori.candaan, ['pinguin kaku']); assert.strictEqual(simpanan.maskotMemori.sapaan_akrab, 'Rina');
+    const jumlah = Object.keys(server).length;
+    pendengarSimpan({ maskotMemori: { oldValue: simpanan.maskotMemori, newValue: simpanan.maskotMemori } }, 'local'); await tidur(30);   // salinan dari server tidak dikirim balik
+    assert.strictEqual(Object.keys(server).length, jumlah);
+    pendengarSimpan({ maskotMemori: { oldValue: simpanan.maskotMemori, newValue: undefined } }, 'local'); await tidur(30);   // Kosongkan
+    assert.deepStrictEqual(server, { 'jam istirahat': 'ajaran lama' });
+    delete globalThis.ccpCetak;
+  });
   await uji('AI jenjang 1: jawaban AI di Chrome dipakai, tidak ada permintaan keluar', async () => {
     aiLokalJawab = '```json\n{"jawaban":"Hai, Kak!","emosi":"senang","aksi":"lempar:hati","baju":""}\n```';
     const h = await tanya('halo', { bacakan: false }); await tidur(60);
