@@ -98,16 +98,34 @@ const uji = (nama, fn) => Promise.resolve().then(fn).then(() => { lulus++; }, (e
     }
     assert.strictEqual(N.otakLokal('lempar konfeti', c).aksi.objek, 'konfeti'); assert.ok(N.otakLokal('semangati aku', { peran: 'dokter' }).jawaban.includes('Dok'));
   });
-  await uji('perintah ajari dan kunci pembanding (v3.30.0)', () => {
-    assert.deepStrictEqual(N.perintahAjar('ajari: Jam istirahat? = Yuk ngopi 10 menit'), { tanya: 'jam istirahat', jawab: 'Yuk ngopi 10 menit' });
-    assert.deepStrictEqual(N.perintahAjar('kalau aku bilang halo, jawab "Hai juga!"'), { tanya: 'halo', jawab: 'Hai juga!' });
-    assert.strictEqual(N.perintahAjar('halo'), null); assert.strictEqual(N.perintahAjar('ajari: = kosong'), null);
-    assert.strictEqual(N.kunciAjar('  Jam   ISTIRAHAT?! '), 'jam istirahat');
+  await uji('memori tumbuh: Baris 2 / kunci memori, data pasien tidak tersimpan, batas 8 (v3.32.0)', () => {
+    const dua = N.uraiAIPlusMemori('{"jawaban":"Capek ya, Kak.","emosi":"sedih","aksi":"","baju":""}\n[OTAK_MEMORI] {"sapaan_akrab":"Kak Rina","preferensi":["suka kopi"]}');
+    assert.strictEqual(dua.hasil.jawaban, 'Capek ya, Kak.'); assert.deepStrictEqual(dua.memori.preferensi, ['suka kopi']);
+    const satu = N.uraiAIPlusMemori('{"jawaban":"Hai","emosi":"senang","aksi":"","baju":"","memori":{"candaan":["termometer"]}}');
+    assert.strictEqual(satu.hasil.emosi, 'senang'); assert.deepStrictEqual(satu.memori.candaan, ['termometer']);
+    assert.strictEqual(N.uraiAIPlusMemori('{"jawaban":"Hai"}').memori, null);
+    const lama = { preferensi: ['suka kopi'], kebiasaan: Array.from({ length: 8 }, (_, i) => 'pola ' + i), obrolan: 3 };
+    const g = N.gabungMemori(lama, { sapaan_akrab: 'Kak Rina', mood_sebelumnya: 'liar', preferensi: ['Suka Kopi', 'suka bintang', 'pasien Ibu Siti Aminah suka telat'],
+      candaan: ['RM 00123456 lucu', 'kopi sachet'], kebiasaan: ['sering jaga malam'], jejak_emosi: ['lelah', 'lelah', 'senang', 'sedih', 'bingung', 'netral'] }, ['Siti Aminah']);
+    const isi = JSON.stringify(g.memori);
+    for (const bocor of ['Siti', 'Aminah', '00123456']) assert.ok(!isi.includes(bocor), 'bocor: ' + bocor);
+    assert.strictEqual(g.memori.sapaan_akrab, 'Kak Rina'); assert.strictEqual(g.memori.mood_sebelumnya, 'netral'); assert.strictEqual(g.memori.obrolan, 3);
+    assert.deepStrictEqual(g.memori.preferensi, ['Suka Kopi', 'suka bintang']); assert.strictEqual(g.memori.kebiasaan.length, 8); assert.strictEqual(g.memori.kebiasaan[7], 'sering jaga malam');
+    assert.strictEqual(g.memori.jejak_emosi.length, 5); assert.deepStrictEqual(g.baru, ['panggil Kak Rina', 'suka bintang', 'kopi sachet', 'sering jaga malam']);
+    assert.strictEqual(N.butirMemori(g.memori), 1 + 2 + 1 + 8 + 5);
+    assert.deepStrictEqual(N.belajarLokal('panggil aku Rina'), { sapaan_akrab: 'Rina' }); assert.deepStrictEqual(N.belajarLokal('aku suka kopi susu'), { preferensi: ['suka kopi susu'] });
+    assert.strictEqual(N.belajarLokal('halo'), null);
+  });
+  await uji('nama pasien disaring ke AI luar lalu dikembalikan di komputer ini (v3.32.0)', () => {
+    const r = N.sanitasiPII('Bu Dewi Lestari nanya terus, capek', []);
+    assert.ok(!r.teks.includes('Dewi')); assert.deepStrictEqual(r.nama, ['Dewi Lestari']);
+    assert.strictEqual(N.kembalikanNama('Sabar ya, [nama] mungkin cemas.', r.nama), 'Sabar ya, Dewi Lestari mungkin cemas.');
+    assert.strictEqual(N.kembalikanNama('Tanpa nama.', []), 'Tanpa nama.');
   });
   await uji('promptSistem tidak memuat data pasien dan menyebut semua nilai yang sah', () => {
     N.catatNama('Rahmawati Putri');
-    const p = N.promptSistem({ tokoh: 'bidan', peran: 'bidan', ruang: 'kia', bajuKini: 'batik' });
-    assert.ok(!/Rahmawati|Siti/.test(p)); for (const x of N.EMOSI.concat(N.OBJEK, N.BAJU)) assert.ok(p.includes(x), x);
+    const p = N.promptSistem({ tokoh: 'bidan', peran: 'bidan', ruang: 'kia', bajuKini: 'batik' }, { sapaan_akrab: 'Kak Ani', preferensi: ['suka teh'] });
+    assert.ok(!/Rahmawati|Siti/.test(p)); assert.ok(p.includes('suka teh') && p.includes(N.WATAK.bidan)); for (const x of N.EMOSI.concat(N.OBJEK, N.BAJU)) assert.ok(p.includes(x), x);
   });
   console.log(process.exitCode ? 'ADA YANG GAGAL' : `${lulus} kelompok uji lulus`);
 })();

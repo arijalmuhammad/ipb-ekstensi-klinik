@@ -151,7 +151,7 @@ async function pickVoice(cfg) {
 }
 
 // MASKOT: mulai · suara beremosi, gerak mulut, sela, AI 3 jenjang
-const { prosodi, seruan, pecahKlausa, sanitasiPII, namaDikenal, uraiAI, promptSistem, otakLokal, kunciAjar, perintahAjar, KUNCI_AI, ASAL_AI, EMOSI, SUARA_KEY } = NOTIF_POLI;
+const { prosodi, seruan, pecahKlausa, sanitasiPII, kembalikanNama, namaDikenal, uraiAIPlusMemori, promptSistem, otakLokal, MEMORI_KEY, gabungMemori, belajarLokal, KUNCI_AI, ASAL_AI, EMOSI, SUARA_KEY } = NOTIF_POLI;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ttsRunId = 0;   // naik tiap hentikan(): ucapan yang sedang berjalan berhenti di langkah berikutnya
 let tiketSela = 0, sedangPasien = false;
@@ -265,52 +265,38 @@ async function statusAI() {
   return { chrome: await off({ op: 'aiStatus' }).then((r) => (r && r.status) || 'tidak-ada', () => 'tidak-ada'),
     kunci: !!s[KUNCI_AI], izin: await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false) };
 }
-/* ajaran bersama di server cetak (/api/ajar); disalin 60 detik supaya tiap pesan tidak memanggil server */
-let ajaran = { t: 0, d: {} };
-async function daftarAjar() {
-  if (Date.now() - ajaran.t > 60000) {
-    const s = await globalThis.ccpCetak.siap();
-    ajaran = { t: Date.now(), d: await globalThis.ccpCetak.api(s.server, '/api/ajar?grup=' + s.grup) || {} };
-  }
-  return ajaran.d;
-}
-async function simpanAjar(tanya, jawab) {   // jawab null = lupakan
-  const s = await globalThis.ccpCetak.siap();
-  await globalThis.ccpCetak.api(s.server, '/api/ajar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ grup: s.grup, tanya, jawab }) });
-  ajaran.t = 0;
-}
-async function jawabAjar(teks) {
-  const p = perintahAjar(teks);
-  try {
-    if (p) { await simpanAjar(p.tanya, p.jawab); return { jawaban: `Siap, aku ingat. Kalau ada yang bilang "${p.tanya}", aku jawab "${p.jawab}".`.slice(0, 280), emosi: 'bangga', aksi: { jenis: 'lompat' }, baju: null }; }
-    const k = kunciAjar(teks), j = k && (await daftarAjar())[k];
-    return j ? { jawaban: j, emosi: 'senang', aksi: null, baju: null, tanya: k } : null;
-  } catch (e) {
-    console.warn('[maskot] ajaran:', String(e && e.message || e));
-    return p ? { jawaban: 'Aduh, server sedang tidak terjangkau. Ajari aku lagi nanti ya.', emosi: 'sedih', aksi: null, baju: null } : null;
-  }
-}
 async function tanyaAI(msg) {
   const sm = await getSuara(), ai = sm.ai, teks = String(msg.teks || '').replace(/\s+/g, ' ').trim().slice(0, 500);
   const ctx = { tokoh: String(msg.tokoh || ''), peran: String(msg.peran || ''), ruang: String(msg.ruang || ''), bajuKini: String(msg.bajuKini || sm.baju) };
-  let hasil = teks ? await jawabAjar(teks) : null, sumber = hasil ? 'ajaran' : 'bawaan', redaksi = 0;
-  if (!hasil && teks && ai.aktif && (ai.provider === 'otomatis' || ai.provider === 'lokal')) {
-    try { const r = await off({ op: 'aiLokal', sistem: promptSistem(ctx), teks }); hasil = uraiAI(r && r.teks); if (hasil) sumber = 'chrome'; }
+  const s = await chrome.storage.local.get([KUNCI_AI, 'notifStatus', MEMORI_KEY]);
+  const baru = (s.notifStatus || {}).baru;   // nama pasien terakhir yang diumumkan ekstensi induk
+  const nama = namaDikenal().concat(baru && baru.nama ? [baru.nama] : []);
+  const memori = s[MEMORI_KEY] || null;
+  let hasil = null, ingat = null, sumber = 'bawaan', redaksi = 0;
+  if (teks && ai.aktif && (ai.provider === 'otomatis' || ai.provider === 'lokal')) {
+    try { const r = await off({ op: 'aiLokal', sistem: promptSistem(ctx, memori), teks }); ({ hasil, memori: ingat } = uraiAIPlusMemori(r && r.teks)); if (hasil) sumber = 'chrome'; }
     catch (e) { console.warn('[maskot] AI di Chrome gagal:', String(e && e.message || e)); }
   }
   if (!hasil && teks && ai.aktif && (ai.provider === 'otomatis' || ai.provider === 'api')) {
-    const s = await chrome.storage.local.get([KUNCI_AI, 'notifStatus']);
     if (s[KUNCI_AI] && await chrome.permissions.contains({ origins: [ASAL_AI] }).catch(() => false)) {
-      const baru = (s.notifStatus || {}).baru;   // nama pasien terakhir yang diumumkan ekstensi induk
-      const bersih = sanitasiPII(teks, namaDikenal().concat(baru && baru.nama ? [baru.nama] : []));
+      const bersih = sanitasiPII(teks, nama);
       redaksi = bersih.jumlah;
-      try { hasil = uraiAI(await tanyaGemini(s[KUNCI_AI], ai.model || 'gemini-3.8-flash', promptSistem(ctx), bersih.teks)); if (hasil) sumber = 'api'; }
-      catch (e) { console.warn('[maskot] AI luar gagal:', String(e && e.message || e)); }   // pesan galat tidak memuat kunci (kunci hanya ada di header)
+      try {
+        ({ hasil, memori: ingat } = uraiAIPlusMemori(await tanyaGemini(s[KUNCI_AI], ai.model || 'gemini-3.8-flash', promptSistem(ctx, memori), bersih.teks)));
+        if (hasil) { sumber = 'api'; hasil.jawaban = kembalikanNama(hasil.jawaban, bersih.nama); }   // nama pasien boleh disebut, tapi tidak pernah keluar dari komputer ini
+      } catch (e) { console.warn('[maskot] AI luar gagal:', String(e && e.message || e)); }   // pesan galat tidak memuat kunci (kunci hanya ada di header)
     }
   }
-  if (!hasil) hasil = otakLokal(teks, ctx);
+  if (!hasil) { hasil = otakLokal(teks, ctx); ingat = belajarLokal(teks); }
+  let belajar = [];
+  if (teks) {   // memori tumbuh: data pasien dibuang sebelum disimpan (gabungMemori)
+    const g = gabungMemori(memori, Object.assign({ mood_sebelumnya: hasil.emosi }, ingat || {}), nama);
+    g.memori.obrolan++;
+    belajar = g.baru;
+    await chrome.storage.local.set({ [MEMORI_KEY]: g.memori });
+  }
   if (ai.bacakan !== false && msg.bacakan !== false) globalThis.ccpSela(hasil.jawaban, ctx.tokoh, hasil.emosi);
-  return Object.assign({ ok: true, sumber, redaksi }, hasil);
+  return Object.assign({ ok: true, sumber, redaksi, belajar }, hasil);
 }
 /* baju diganti (dari Pengaturan, chat, atau tab lain): bunyi kibas kain satu kali dari sini, bukan dari tiap tab */
 chrome.storage.onChanged.addListener((ubah, area) => {
@@ -341,7 +327,6 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
         if (msg.sela) globalThis.ccpSela(teks, tokoh, msg.emosi); else globalThis.ccpSebut(teks, tokoh, false, msg.emosi);
         return { ok: true }; }
       case 'tanyaAI': return await tanyaAI(msg);
-      case 'lupakan': await simpanAjar(kunciAjar(msg.tanya), null); return { ok: true };
       case 'aiStatus': return await statusAI();
       case 'foley': { const sm = await getSuara(); if (sm.efek && ['lempar', 'ganti_baju'].includes(msg.jenis)) off({ op: 'foley', jenis: msg.jenis, volume: sm.volume }).catch(() => {}); return { ok: true }; }
       case 'henti': hentikan(); return { ok: true };
