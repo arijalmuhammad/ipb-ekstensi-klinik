@@ -5,6 +5,8 @@
 - Kartu A: **Kode ICD-10 | Diagnosa** berdampingan, Diagnosa cepat di bawahnya. Diagnosa kini ikut dihitung sebagai isian wajib.
 - **Cito** pindah ke judul kartu S·O. Surat istirahat dan Pemeriksaan lab berdampingan.
 - Tab **Riwayat kunjungan** dan **Riwayat lab** ditambahkan di samping tab tahap; klik Pemeriksaan untuk kembali.
+- Kepala halaman seperti artefak: jejak "Poli / Rekam medis / CPPT dokter" dengan tombol **Formulir** dan **Tampilan asli** di kanan atas (judul dan breadcrumb C-CARE disembunyikan). Rapikan/Timpa ulang sebaris dengan label Anamnesa.
+- Non racikan/Racikan dan Waktu (a.c/p.c) jadi tombol segmen; label "Jumlah"; tombol memori resep di bawah judul; "Total harga obat Rp …"; tombol lab putih; lencana "Belum diisi" (Diagnosa), "Otomatis dari resep" (Pengobatan), "Belum disimpan" (Tindak lanjut); urutan tindak lanjut Pulang, Rujuk, Rawat, Pulang paksa/APS, Meninggal, D.O.A.
 
 ## v3.28.0 - 2026-12-16
 - **Bidan (Poli KIA) sementara sama dengan Perawat**: profesi Bidan kini memakai skrip halaman, halaman Pengaturan, pintasan balon, tabel Data Pasien (dengan centang bersama), dan Notif Poli milik Perawat. Ruangan dan status yang dipantau notif Bidan kini mengikuti Pengaturan → Bunyi, tidak lagi terkunci ke KIA. Sakelar Aktif/Mati di balon tetap `bidanAktif`. Isian khusus Bidan menyusul; untuk memisahkan lagi, cari tanda "v3.28.0" di kode.

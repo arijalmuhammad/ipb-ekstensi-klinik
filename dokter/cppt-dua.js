@@ -190,7 +190,7 @@
   html[data-sjc-dua] section.content > h2,html[data-sjc-dua] section.content > ul.breadcrumb{display:none}
   .sjc-atas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;font:14px var(--d-f);color:var(--d-tm)}
   .sjc-atas nav{display:flex;align-items:center;gap:8px;min-width:0}.sjc-atas nav b{color:var(--d-t);font-weight:600}.sjc-atas .spasi{flex:1}
-  .sjc-atas li.sjc-fm{margin:0;padding:0}
+  .sjc-atas li.sjc-fm{margin:0;padding:0}.sjc-atas .asli svg{width:16px;height:16px;fill:currentColor}
   .sjc-atas li.sjc-fm > button,.sjc-atas .asli{display:inline-flex;align-items:center;gap:8px;height:40px;white-space:nowrap;min-height:40px;padding:0 16px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:600 14px var(--d-f);cursor:pointer}
   .sjc-atas li.sjc-fm > button:hover,.sjc-atas .asli:hover{background:var(--d-sub)}.sjc-atas .asli:focus-visible{outline:2px solid var(--d-p);outline-offset:2px}
   html[data-sjc-dua] .nav-tabs a[href="#PengkajianUlang_tab"] strong{font-size:0}html[data-sjc-dua] .nav-tabs a[href="#PengkajianUlang_tab"] strong::after{content:"Pengkajian ulang";font-size:13px;text-transform:none}
