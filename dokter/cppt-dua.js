@@ -191,33 +191,32 @@
   .sjc-atas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;font:14px var(--d-f);color:var(--d-tm)}
   .sjc-atas nav{display:flex;align-items:center;gap:8px;min-width:0}.sjc-atas nav b{color:var(--d-t);font-weight:600}.sjc-atas .spasi{flex:1}
   .sjc-atas li.sjc-fm{margin:0;padding:0}
-  .sjc-atas li.sjc-fm > button,.sjc-atas .asli{display:inline-flex;align-items:center;gap:8px;height:40px;min-height:40px;padding:0 16px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:600 14px var(--d-f);cursor:pointer}
+  .sjc-atas li.sjc-fm > button,.sjc-atas .asli{display:inline-flex;align-items:center;gap:8px;height:40px;white-space:nowrap;min-height:40px;padding:0 16px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:600 14px var(--d-f);cursor:pointer}
   .sjc-atas li.sjc-fm > button:hover,.sjc-atas .asli:hover{background:var(--d-sub)}.sjc-atas .asli:focus-visible{outline:2px solid var(--d-p);outline-offset:2px}
   html[data-sjc-dua] .nav-tabs a[href="#PengkajianUlang_tab"] strong{font-size:0}html[data-sjc-dua] .nav-tabs a[href="#PengkajianUlang_tab"] strong::after{content:"Pengkajian ulang";font-size:13px;text-transform:none}
   .sjc-dua-kiri table.table-bordered > tbody > tr > td.text-bold,.sjc-dua-kanan :is(#GrupResep,#GrupResepAlkes) > tr > td > table.no-border > tbody > tr > td:first-child{font-size:14px!important}
   .sjc-dua .form-control{font-size:14px}
   .sjc-dua-kiri tr:has(#AmnesaDokter){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 8px}
-  .sjc-dua-kiri tr:has(#AmnesaDokter) > td:has(#AmnesaDokter){display:contents!important}.sjc-dua-kiri tr:has(#AmnesaDokter) > td:has(#AmnesaDokter) > *{grid-column:1/-1}
+  .sjc-dua-kiri tr:has(#AmnesaDokter) > td:has(#AmnesaDokter){display:contents!important}.sjc-dua-kiri tr:has(#AmnesaDokter) > td:has(#AmnesaDokter) > :not(.isi-cepat-alat){grid-column:1/-1}
   .sjc-dua-kiri tr:has(#AmnesaDokter) > td.text-bold{grid-column:1;grid-row:1}.sjc-dua-kiri tr:has(#AmnesaDokter) .isi-cepat-alat{grid-column:2;grid-row:1}
   .sjc-blok > h3 .kanan{margin-left:auto}.sjc-lencana[hidden]{display:none!important}
-  .sjc-blok[data-b=a] .select2-selection__placeholder{font-size:0}.sjc-blok[data-b=a] .select2-selection__placeholder::before{content:"Ketik kode atau nama penyakit";font-size:14px}
-  .sjc-oto{float:right;height:24px;margin-top:-2px}
+  .sjc-dua-kiri tr:has(#Pengobatan) > td.text-bold{display:flex!important;align-items:center;justify-content:space-between;gap:8px}.sjc-oto{height:24px}
   .sjc-blok[data-b=resep] > .sjc-slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--d-g)}
   .sjc-blok[data-b=resep] > .sjc-slot .l{display:none}.sjc-blok[data-b=resep] > .sjc-slot [data-m=simpan]{order:2}.sjc-blok[data-b=resep] > .sjc-slot > *:not(button){order:3}
   .sjc-blok[data-b=resep] > .sjc-slot > button{height:32px;padding:0 12px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:600 13px var(--d-f)}
-  .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) > td:last-child{gap:4px!important;padding:4px!important;font-size:0!important}
+  .sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([id^="isRacikan_"]) > td:last-child{gap:4px!important;padding:4px!important;font-size:0!important}
   .sjc-dua-kanan #GrupResep [id^="isRacikan_"],.sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;width:auto;height:24px;margin:0;padding:0 12px;border-radius:4px;background:transparent;cursor:pointer}
   .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]::after{content:"Non racikan";font:600 12px var(--d-f);color:var(--d-tm)}
   .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio][id^="isRacikan_"]::after{content:"Racikan"}
   .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]:checked{background:#fff;box-shadow:0 1px 4px rgba(20,32,51,.1)}.sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]:checked::after{color:var(--d-p)}
   .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]:focus-visible{outline:2px solid var(--d-p)}
-  .sjc-dua-kanan #GrupResep tr:has([id^="jumlah_obat_"]) > td:first-child{font-size:0!important}.sjc-dua-kanan #GrupResep tr:has([id^="jumlah_obat_"]) > td:first-child::before{content:"Jumlah";font-size:14px}
+  .sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([id^="jumlah_obat_"]) > td:first-child > *{display:none}.sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([id^="jumlah_obat_"]) > td:first-child::before{content:"Jumlah"}
   .sjc-dua-kanan :is([id^="jumlah_obat_"],[id$="__JumlahAlatKesehatan"]){text-align:right}
-  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) > td:last-child{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;height:40px;padding:4px!important;border:0!important;background:var(--d-bg)!important}
-  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi{position:relative;justify-content:center;border-radius:4px;font:600 13px var(--d-f);color:var(--d-tm)}
-  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi:has(input:checked){background:#fff;color:var(--d-p);box-shadow:0 1px 4px rgba(20,32,51,.1)}
-  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi:has(input:focus-visible){outline:2px solid var(--d-p)}
+  .sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) > td:last-child{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;height:40px;padding:4px!important;border:0!important;background:var(--d-bg)!important}
+  .sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi{position:relative;justify-content:center;border-radius:4px;font:600 13px var(--d-f);color:var(--d-tm)}
+  .sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi:has(input:checked){background:#fff;color:var(--d-p);box-shadow:0 1px 4px rgba(20,32,51,.1)}
+  .sjc-dua-kanan #GrupResep > tr > td > table.no-border > tbody > tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi:has(input:focus-visible){outline:2px solid var(--d-p)}
   .sjc-dua-kanan tfoot td.h4{font-size:0!important}.sjc-dua-kanan tfoot td.h4::before{content:"Total harga obat";font:700 14px var(--d-f)}.sjc-dua-kanan #total-harga-semua-obat::before{content:"Rp "}
   .sjc-dua-kanan :is(#ResepKosong,#ResepAlkesKosong){display:none!important}
   .sjc-blok[data-b=lain] a.btn-warning{display:flex;align-items:center;justify-content:center;width:100%;height:40px;padding:0 16px;background:#fff!important;border:1px solid var(--d-gk)!important;border-radius:8px;color:var(--d-t)!important;font:600 14px var(--d-f);text-transform:none}
@@ -451,6 +450,7 @@
     kartuTl.querySelectorAll('[data-pilih]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pilih === tl)));
     kartuTl.querySelector('.sjc-st').hidden = tl !== '1';
     const sTl = kartuTl.querySelector('.st-tl'); if (sTl) sTl.hidden = tl === tlAwal;
+    const cari = kotak && kotak.querySelector('[data-b=a] .select2-search__field'); if (cari && cari.placeholder === '-- Pilih --') cari.placeholder = 'Ketik kode atau nama penyakit';
     const sA = kotak && kotak.querySelector('.st-a'), kp = document.getElementById('KodePenyakit'); if (sA && kp) { const ada = kp.multiple ? kp.selectedOptions.length > 0 : !!kp.value; sA.hidden = ada; }
     kartuTl.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', String(tl === '1' && b.dataset.st === st)));
     const ob = kartuTl.querySelector('[data-st="4"]'), kurang = !adaObat(); ob.classList.toggle('kurang', kurang); ob.title = kurang ? 'Resep masih kosong' : 'Status Menunggu Obat (belum disimpan)';
