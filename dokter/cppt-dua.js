@@ -186,10 +186,48 @@
   .sjc-bilah .spasi{flex:1}.sjc-bilah .petunjuk{font-size:12px;color:var(--d-tm)}
   .sjc-bilah button.utama{height:44px;padding:0 24px;border-color:var(--d-p);background:var(--d-p);color:#fff}.sjc-bilah button.utama:hover{background:var(--d-ph);color:#fff}
   .sjc-sorot{outline:3px solid #f6d594!important;outline-offset:2px;transition:outline-color .2s}
+  /* 3.29.0: penyamaan dengan artefak desain — kepala halaman, label, segmen, lencana */
+  html[data-sjc-dua] section.content > h2,html[data-sjc-dua] section.content > ul.breadcrumb{display:none}
+  .sjc-atas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;font:14px var(--d-f);color:var(--d-tm)}
+  .sjc-atas nav{display:flex;align-items:center;gap:8px;min-width:0}.sjc-atas nav b{color:var(--d-t);font-weight:600}.sjc-atas .spasi{flex:1}
+  .sjc-atas li.sjc-fm{margin:0;padding:0}
+  .sjc-atas li.sjc-fm > button,.sjc-atas .asli{display:inline-flex;align-items:center;gap:8px;height:40px;min-height:40px;padding:0 16px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:600 14px var(--d-f);cursor:pointer}
+  .sjc-atas li.sjc-fm > button:hover,.sjc-atas .asli:hover{background:var(--d-sub)}.sjc-atas .asli:focus-visible{outline:2px solid var(--d-p);outline-offset:2px}
+  html[data-sjc-dua] .nav-tabs a[href="#PengkajianUlang_tab"] strong{font-size:0}html[data-sjc-dua] .nav-tabs a[href="#PengkajianUlang_tab"] strong::after{content:"Pengkajian ulang";font-size:13px;text-transform:none}
+  .sjc-dua-kiri table.table-bordered > tbody > tr > td.text-bold,.sjc-dua-kanan :is(#GrupResep,#GrupResepAlkes) > tr > td > table.no-border > tbody > tr > td:first-child{font-size:14px!important}
+  .sjc-dua .form-control{font-size:14px}
+  .sjc-dua-kiri tr:has(#AmnesaDokter){display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 8px}
+  .sjc-dua-kiri tr:has(#AmnesaDokter) > td:has(#AmnesaDokter){display:contents!important}.sjc-dua-kiri tr:has(#AmnesaDokter) > td:has(#AmnesaDokter) > *{grid-column:1/-1}
+  .sjc-dua-kiri tr:has(#AmnesaDokter) > td.text-bold{grid-column:1;grid-row:1}.sjc-dua-kiri tr:has(#AmnesaDokter) .isi-cepat-alat{grid-column:2;grid-row:1}
+  .sjc-blok > h3 .kanan{margin-left:auto}.sjc-lencana[hidden]{display:none!important}
+  .sjc-blok[data-b=a] .select2-selection__placeholder{font-size:0}.sjc-blok[data-b=a] .select2-selection__placeholder::before{content:"Ketik kode atau nama penyakit";font-size:14px}
+  .sjc-oto{float:right;height:24px;margin-top:-2px}
+  .sjc-blok[data-b=resep] > .sjc-slot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--d-g)}
+  .sjc-blok[data-b=resep] > .sjc-slot .l{display:none}.sjc-blok[data-b=resep] > .sjc-slot [data-m=simpan]{order:2}.sjc-blok[data-b=resep] > .sjc-slot > *:not(button){order:3}
+  .sjc-blok[data-b=resep] > .sjc-slot > button{height:32px;padding:0 12px;border:1px solid var(--d-gk);border-radius:8px;background:#fff;color:var(--d-t);font:600 13px var(--d-f)}
+  .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) > td:last-child{gap:4px!important;padding:4px!important;font-size:0!important}
+  .sjc-dua-kanan #GrupResep [id^="isRacikan_"],.sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;width:auto;height:24px;margin:0;padding:0 12px;border-radius:4px;background:transparent;cursor:pointer}
+  .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]::after{content:"Non racikan";font:600 12px var(--d-f);color:var(--d-tm)}
+  .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio][id^="isRacikan_"]::after{content:"Racikan"}
+  .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]:checked{background:#fff;box-shadow:0 1px 4px rgba(20,32,51,.1)}.sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]:checked::after{color:var(--d-p)}
+  .sjc-dua-kanan #GrupResep tr:has([id^="isRacikan_"]) input[type=radio]:focus-visible{outline:2px solid var(--d-p)}
+  .sjc-dua-kanan #GrupResep tr:has([id^="jumlah_obat_"]) > td:first-child{font-size:0!important}.sjc-dua-kanan #GrupResep tr:has([id^="jumlah_obat_"]) > td:first-child::before{content:"Jumlah";font-size:14px}
+  .sjc-dua-kanan :is([id^="jumlah_obat_"],[id$="__JumlahAlatKesehatan"]){text-align:right}
+  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) > td:last-child{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;height:40px;padding:4px!important;border:0!important;background:var(--d-bg)!important}
+  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi{position:relative;justify-content:center;border-radius:4px;font:600 13px var(--d-f);color:var(--d-tm)}
+  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi:has(input:checked){background:#fff;color:var(--d-p);box-shadow:0 1px 4px rgba(20,32,51,.1)}
+  .sjc-dua-kanan #GrupResep tr:has([name$="IsSebelumMakan"]) .sjc-waktu-opsi:has(input:focus-visible){outline:2px solid var(--d-p)}
+  .sjc-dua-kanan tfoot td.h4{font-size:0!important}.sjc-dua-kanan tfoot td.h4::before{content:"Total harga obat";font:700 14px var(--d-f)}.sjc-dua-kanan #total-harga-semua-obat::before{content:"Rp "}
+  .sjc-dua-kanan :is(#ResepKosong,#ResepAlkesKosong){display:none!important}
+  .sjc-blok[data-b=lain] a.btn-warning{display:flex;align-items:center;justify-content:center;width:100%;height:40px;padding:0 16px;background:#fff!important;border:1px solid var(--d-gk)!important;border-radius:8px;color:var(--d-t)!important;font:600 14px var(--d-f);text-transform:none}
+  .sjc-blok[data-b=lain] a.btn-warning:hover{background:var(--d-sub)!important}
+  .sjc-blok[data-b=tlk] .sjc-st{display:block;flex-basis:auto;color:var(--d-t)}.sjc-blok[data-b=tlk] .sjc-st > span{display:block;margin-bottom:4px;font-size:14px}
+  @media (max-width:680px){.sjc-atas nav{flex:1 1 100%}}
   @media (max-width:1024px){.sjc-kepala,.sjc-dua{grid-template-columns:1fr}}
   @media (max-width:680px){.sjc-blok[data-b=lain]{grid-template-columns:1fr}.sjc-dua-kiri table.table-bordered > tbody > tr.sjc-setengah,.sjc-dua-kiri table.table-bordered > tbody > tr.sjc-sepertiga{grid-column:1/-1}.sjc-ttv{grid-template-columns:repeat(2,minmax(0,1fr))}.sjc-blok{padding:16px}.sjc-bilah .petunjuk,.sjc-bilah a.kembali{display:none}.sjc-bilah .utama{flex:1 1 100%}}`;
   /* ---------- susun ---------- */
-  let kepala = null, kotak = null, asal = [], terbuka = false, aktif = false, klip = [], ekstra = [];   // ekstra: elemen buatan di dalam elemen C-CARE, dibuang saat lepas
+  let atas = null, kepala = null, kotak = null, asal = [], terbuka = false, aktif = false, klip = [], ekstra = [];   // ekstra: elemen buatan di dalam elemen C-CARE, dibuang saat lepas
   const pindah = (el, ke) => { if (!el) return; asal.push([el, el.parentNode, el.nextSibling]); ke.appendChild(el); };
   const barisDengan = sel => { const e = pane.querySelector(sel); return e && e.closest('tr'); };
   function bangunKepala() {
@@ -203,15 +241,14 @@
     const chip = (l, v) => v ? `<span class="sjc-chip">${l ? esc(l) + ' ' : ''}<b>${esc(v)}</b></span>` : '';
     kepala.innerHTML = `<div><div class="baris"><h2 class="nm"></h2><span class="sjc-lencana${adaAlergi ? ' bahaya' : ' netral'}">${adaAlergi ? IK.alergi : ''}<span class="al"></span></span>${jp ? `<span class="sjc-lencana">${esc(jp)}</span>` : ''}</div>
       <div class="baris">${chip('RM', rm)}${umur ? `<span class="sjc-chip">${esc(umur)}</span>` : ''}${tgl ? `<span class="sjc-chip">${esc(tgl)}</span>` : ''}${jk ? `<span class="sjc-chip">${esc(jk)}</span>` : ''}${chip('Daftar', w[0] || '—')}${chip('Perawat', w[1] || '—')}</div>
-      <div class="baris" style="gap:0"><button type="button" class="tautan" data-a="identitas" aria-expanded="false" title="Identitas lengkap &amp; riwayat status kunjungan (waktu &amp; PIC tiap tahap)">Detail pasien ${IK.bawah}</button><button type="button" class="tautan" data-a="asli" title="Kembali ke tampilan C-CARE asli">${IK.tukar}Tampilan asli</button></div></div>`;
+      <div class="baris" style="gap:0"><button type="button" class="tautan" data-a="identitas" aria-expanded="false" title="Identitas lengkap &amp; riwayat status kunjungan (waktu &amp; PIC tiap tahap)">Detail pasien &amp; riwayat kunjungan ${IK.bawah}</button></div></div>`;
     kepala.querySelector('.nm').textContent = nama || 'Pasien';
     if (nama) document.title = nama;          // nama pasien di judul tab — mudah dibedakan saat banyak tab CPPT terbuka
     kepala.querySelector('.al').textContent = adaAlergi ? 'Alergi: ' + al : 'Tidak ada alergi tercatat';
     kepala.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]'); if (!b) return;
-      if (b.dataset.a === 'asli') { chrome.storage.local.get('isiCepat', s => { const ic = s.isiCepat || {}; ic.duaMati = true; chrome.storage.local.set({ isiCepat: ic }); }); return; }
       tutupRiw(); terbuka = !terbuka; kartuAtas().forEach(k => k.classList.toggle('sjc-dua-sembunyi', !terbuka));
-      b.setAttribute('aria-expanded', String(terbuka)); b.innerHTML = 'Detail pasien ' + (terbuka ? IK.atas : IK.bawah);
+      b.setAttribute('aria-expanded', String(terbuka)); b.innerHTML = 'Detail pasien &amp; riwayat kunjungan ' + (terbuka ? IK.atas : IK.bawah);
     });
     const ttvData = [
       ['TD', (() => { const s = angka(vital('Sistole', 'Sistole')), d = angka(vital('Diastole', 'Diastole')); return isNaN(s) ? null : { v: `${s}/${isNaN(d) ? '–' : d}`, k: s >= 180 || d >= 110 ? 'merah' : s >= 140 || d >= 90 ? 'kuning' : '', t: s >= 180 || d >= 110 ? 'krisis' : 'tinggi' }; })()],
@@ -240,15 +277,20 @@
     bangunKepala();
     const kartuForm = pane.closest('form') && pane.closest('form').closest('.box') || pane.closest('.card');
     kartuForm.before(kepala);
+    const ruang = bersih(((document.querySelector('section.content > ul.breadcrumb') || {}).children || [])[1]?.textContent || '') || 'Poli';
+    atas = document.createElement('div'); atas.className = 'sjc-atas';
+    atas.innerHTML = `<nav aria-label="Lokasi">${esc(ruang)}<span aria-hidden="true">/</span>Rekam medis<span aria-hidden="true">/</span><b>CPPT dokter</b></nav><span class="spasi"></span><button type="button" class="asli" title="Kembali ke tampilan C-CARE asli">${IK.tukar}Tampilan asli</button>`;
+    atas.querySelector('.asli').addEventListener('click', () => chrome.storage.local.get('isiCepat', s => { const ic = s.isiCepat || {}; ic.duaMati = true; chrome.storage.local.set({ isiCepat: ic }); }));
+    kepala.before(atas);
     kartuAtas().forEach(k => k.classList.add('sjc-dua-sembunyi'));
     kotak = document.createElement('div'); kotak.className = 'sjc-dua';
     const tabelBaru = () => '<table class="table table-bordered"><tbody></tbody></table>';
     kotak.innerHTML = `<div class="sjc-dua-kiri"><div class="sjc-blok" data-b="soa"><h3><span class="sjc-lencana">S · O</span>Anamnesa &amp; pemeriksaan fisik</h3></div>
-      <div class="sjc-blok" data-b="a"><h3><span class="sjc-lencana">A</span>Diagnosa</h3>${tabelBaru()}</div>
+      <div class="sjc-blok" data-b="a"><h3><span class="sjc-lencana">A</span>Diagnosa<span class="sjc-lencana awas kanan st-a">Belum diisi</span></h3>${tabelBaru()}</div>
       <div class="sjc-blok" data-b="p"><h3><span class="sjc-lencana">P</span>Rencana</h3>${tabelBaru()}</div></div>
       <div class="sjc-dua-kanan"><div class="sjc-blok" data-b="resep"><h3>Resep obat <small class="n-rx"></small></h3></div>
       <div class="sjc-blok" data-b="lain"><h3>Surat istirahat &amp; lab</h3></div>
-      <div class="sjc-blok" data-b="tlk"><h3>Tindak lanjut <span style="color:#dc2626">*</span></h3></div>
+      <div class="sjc-blok" data-b="tlk"><h3>Tindak lanjut <span style="color:#dc2626">*</span><span class="sjc-lencana awas kanan st-tl" hidden>Belum disimpan</span></h3></div>
       <div class="sjc-blok sjc-dua-sembunyi" data-b="tl"><h3>Tindak lanjut lengkap</h3><table class="table sjc-tl-tabel"><tbody></tbody></table></div></div>`;
     fh.prepend(kotak);
     const kiri = kotak.querySelector('[data-b=soa]'), resep = kotak.querySelector('[data-b=resep]'), tl = kotak.querySelector('[data-b=tl]'), lain = kotak.querySelector('[data-b=lain]');
@@ -265,6 +307,8 @@
     /* kartu A: label "Diagnosa *" untuk kotak teks diagnosa (C-CARE tanpa label); Cito ke judul kartu S·O */
     const rDx = barisDengan('#Diagnosa');
     if (rDx && rDx.cells[0] && rDx.cells[0].querySelector('#Diagnosa')) { const lb = document.createElement('td'); lb.className = 'text-bold'; lb.innerHTML = 'Diagnosa <span class="text-red">*</span>'; rDx.prepend(lb); ekstra.push(lb); }
+    const rPg = barisDengan('#Pengobatan');
+    if (rPg && rPg.cells[0] && !rPg.cells[0].querySelector('#Pengobatan')) { const o = document.createElement('span'); o.className = 'sjc-lencana sjc-oto'; o.textContent = 'Otomatis dari resep'; rPg.cells[0].appendChild(o); ekstra.push(o); }
     const rCito = barisDengan('#IsCito');
     if (rCito) { const t = document.createElement('table'); t.className = 'sjc-cito'; t.appendChild(document.createElement('tbody')); kiri.querySelector('h3').appendChild(t); pindah(rCito, t.tBodies[0]); }
     /* kanan: resep obat, alkes, lab, lalu tindak lanjut + kotak status kunjungan (dari luar tab) */
@@ -279,7 +323,8 @@
     const pindahSurat = () => {
       const sf = document.querySelector('.sjc-surat-fg') || (document.getElementById('sjcSurat') || {}).parentElement; if (sf && !lain.contains(sf)) pindah(sf, lain);
       const fav = pane.querySelector('.sjc-fav'), kA = kotak && kotak.querySelector('[data-b=a]'); if (fav && kA && fav.parentElement !== kA) pindah(fav, kA);          // diagnosa cepat di bawah ICD-10 & Diagnosa
-      const slot = document.querySelector('.sjc-slot'), h = resep.querySelector('h3'); if (slot && !h.contains(slot)) pindah(slot, h);                             // memori resep di judul kartu
+      const slot = document.querySelector('.sjc-slot'), h = resep.querySelector('h3'); if (slot && slot.parentElement !== resep) { pindah(slot, resep); h.after(slot); }   // memori resep di bawah judul kartu
+      const fm = document.querySelector('li.sjc-fm'); if (fm && atas && !atas.contains(fm)) { pindah(fm, atas); atas.querySelector('.asli').before(fm); }               // Formulir di kanan atas
     };
     pindahSurat(); setTimeout(pindahSurat, 900);   // ulang sekali untuk tombol surat yang datang belakangan
     if (lab) pindah(lab, lain);
@@ -344,7 +389,7 @@
     }, true);
   }
   /* ---------- bilah bawah (ikut bergulir) & kartu Tindak lanjut ---------- */
-  let bilah = null, kartuTl = null, jamWajib = 0;   // jamWajib: satu jam untuk tanda tombol, isian wajib & Pengobatan
+  let bilah = null, kartuTl = null, jamWajib = 0, tlAwal = '';   // jamWajib: satu jam untuk tanda tombol, isian wajib & Pengobatan
   const IKB = {
     simpan: '<svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z"/></svg>',
     info: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>'
@@ -405,6 +450,8 @@
     const tl = (document.getElementById('TindakLanjutPengobatanId') || {}).value || '', st = (document.getElementById('StatusKunjunganID') || {}).value || '';
     kartuTl.querySelectorAll('[data-pilih]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pilih === tl)));
     kartuTl.querySelector('.sjc-st').hidden = tl !== '1';
+    const sTl = kartuTl.querySelector('.st-tl'); if (sTl) sTl.hidden = tl === tlAwal;
+    const sA = kotak && kotak.querySelector('.st-a'), kp = document.getElementById('KodePenyakit'); if (sA && kp) { const ada = kp.multiple ? kp.selectedOptions.length > 0 : !!kp.value; sA.hidden = ada; }
     kartuTl.querySelectorAll('[data-st]').forEach(b => b.setAttribute('aria-pressed', String(tl === '1' && b.dataset.st === st)));
     const ob = kartuTl.querySelector('[data-st="4"]'), kurang = !adaObat(); ob.classList.toggle('kurang', kurang); ob.title = kurang ? 'Resep masih kosong' : 'Status Menunggu Obat (belum disimpan)';
   }
@@ -462,12 +509,14 @@
     form.appendChild(bilah);
     /* kartu Tindak lanjut: pilihan dari select C-CARE; Pulang → status Menunggu obat / Selesai */
     kartuTl = kotak.querySelector('[data-b=tlk]');
-    const opsi = [...((document.getElementById('TindakLanjutPengobatanId') || {}).options || [])].filter(o => o.value);
+    const urut = ['pulang', 'rujuk', 'rawat', 'paksa', 'meninggal', 'd.o.a'], ke = o => { const i = urut.findIndex(u => o.text.toLowerCase().includes(u) && !(u === 'pulang' && /paksa/i.test(o.text))); return i < 0 ? 99 : i; };
+    const opsi = [...((document.getElementById('TindakLanjutPengobatanId') || {}).options || [])].filter(o => o.value).sort((a, b) => ke(a) - ke(b));
+    tlAwal = (document.getElementById('TindakLanjutPengobatanId') || {}).value || '';
     const isiTl = document.createElement('div'); isiTl.className = 'sjc-tl'; isiTl.setAttribute('role', 'group'); isiTl.setAttribute('aria-label', 'Tindak lanjut');
     isiTl.innerHTML = opsi.map(o => o.value === '1' ? `<button type="button" data-a="pulang" data-pilih="1">${esc(bersih(o.text))}</button>`
       : o.value === '4' ? `<span class="sjc-pop-wadah"><button type="button" data-a="rujuk" data-pilih="4" aria-haspopup="dialog">${esc(bersih(o.text))}</button>
         <div class="sjc-pop" role="dialog" aria-label="Rujuk eksternal" hidden><h4>Rujuk eksternal</h4><div class="sp">${SPESIALIS.map(n => `<button type="button" data-sp="${n}">${n}</button>`).join('')}</div><div class="isi"></div><div class="kaki"><button type="button" data-a="tutup">Tutup</button></div></div></span>`
-      : `<button type="button" data-a="tl" data-v="${esc(o.value)}" data-pilih="${esc(o.value)}">${esc(bersih(o.text))}</button>`).join('');
+      : `<button type="button" data-a="tl" data-v="${esc(o.value)}" data-pilih="${esc(o.value)}">${esc(bersih(o.text).replace(' Paksa', ' paksa'))}</button>`).join('');
     kartuTl.appendChild(isiTl);
     const stBox = document.createElement('div'); stBox.className = 'sjc-st'; stBox.hidden = true;
     stBox.innerHTML = '<span>Status kunjungan</span><div class="sjc-seg" role="group" aria-label="Status kunjungan"><button type="button" data-a="st" data-st="4">Menunggu obat</button><button type="button" data-a="st" data-st="5">Selesai</button></div>';
@@ -494,7 +543,7 @@
     document.querySelectorAll('.sjc-rx-tutup, .sjc-hapus-ak').forEach(r => r.classList.contains('sjc-hapus-ak') ? r.remove() : r.classList.remove('sjc-rx-tutup'));
     ekstra.forEach(e => e.remove()); ekstra = []; riw = null;
     kartuAtas().forEach(k => k.classList.remove('sjc-dua-sembunyi'));
-    [kotak, kepala, bilah].forEach(e => e && e.remove()); kotak = kepala = bilah = kartuTl = null; clearInterval(jamWajib);
+    [kotak, kepala, bilah, atas].forEach(e => e && e.remove()); kotak = kepala = bilah = kartuTl = atas = null; clearInterval(jamWajib);
     klip.forEach(([x, o]) => { x.style.overflow = o; }); klip = [];
     document.documentElement.removeAttribute('data-sjc-dua'); gaya.remove();
     setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
