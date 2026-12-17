@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.34.0 - 2026-12-17
+- **Otak AI maskot menyala di semua PC dengan satu kunci**: kunci Gemini bersama disimpan sekali di server cetak Unit Kesehatan dan dipakai semua PC yang belum punya kunci sendiri. Tiap PC cukup menekan **Izinkan** sekali di Pengaturan → Maskot → Kunci API Gemini. Kunci tidak pernah ditampilkan.
+- **Model bawaan pindah ke gemini-4-hydrogen**: gemini-3.8-flash sering menolak karena antrean penuh (503). Batas tunggu jawaban dinaikkan ke 20 detik.
+
 ## v3.33.0 - 2026-12-17
 - **Memori maskot dibagi ke semua PC**: yang dipelajari maskot di satu PC (panggilan akrab, kesukaan, candaan, kebiasaan, suasana hati) kini tersimpan di server cetak Unit Kesehatan dan dipakai maskot di semua PC klinik. Hapus dan Kosongkan di Pengaturan → Maskot juga berlaku di semua PC. Data pasien tetap tidak pernah masuk memori. Memakai rute server yang sudah ada (worker cetak 3.24.5), tanpa pasang ulang server. PC tanpa kunci cetak tetap memakai memori di komputernya sendiri.
 
