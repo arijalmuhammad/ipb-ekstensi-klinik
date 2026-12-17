@@ -88,10 +88,8 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     .pb svg{display:block}
     .cakap{position:absolute;right:0;bottom:calc(100% + 24px);width:min(280px,calc(100vw - 56px));display:grid;gap:8px;padding:12px;background:#fff;
       border:2px solid var(--a);border-radius:16px;box-shadow:0 8px 24px rgba(15,23,42,.18);font-weight:500;animation:pop 220ms ease-out;transform-origin:100% 100%}
-    .ck-atas{display:grid;grid-template-columns:minmax(0,1fr) auto 24px;gap:8px;align-items:center}
+    .ck-atas{display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:8px;align-items:center}
     .ck-nama{font-size:13px;line-height:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .ck-sumber{font-size:11px;line-height:16px;padding:2px 8px;border-radius:999px;background:#F1F5F9;color:#475569;white-space:nowrap}
-    .ck-sumber:empty{display:none}
     .ck-tutup{width:24px;height:24px;padding:0;border:0;border-radius:8px;background:none;cursor:pointer;display:grid;place-items:center}
     .ck-tutup:hover{background:#F1F5F9}
     .ck-log{display:grid;gap:4px;align-content:start;max-height:160px;overflow-y:auto;overscroll-behavior:contain}
@@ -99,10 +97,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     .ck-log p{margin:0;padding:4px 8px;border-radius:12px;max-width:88%;overflow-wrap:anywhere;font-size:12px;line-height:16px}
     .ck-log .aku{justify-self:end;background:color-mix(in srgb,var(--a) 20%,#fff)}
     .ck-log .dia{justify-self:start;background:#F1F5F9}
-    .ck-cepat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-    .ck-cepat button{height:28px;padding:0 4px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;color:#1F2937;cursor:pointer;
-      font-family:inherit;font-size:11px;line-height:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ck-cepat button:hover{border-color:var(--a)}
+    .ck-log .belajar{justify-self:center;max-width:100%;background:#DCFCE7;color:#166534;font-size:11px}
     .ck-form{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:8px}
     .ck-form input{min-width:0;height:32px;padding:0 12px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;color:#1F2937;font-family:inherit;font-size:12px;line-height:16px;font-weight:500}
     .ck-form button{width:32px;height:32px;padding:0;border:0;border-radius:999px;background:var(--a);cursor:pointer;display:grid;place-items:center}
@@ -117,10 +112,9 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
       <button class="ting" type="button"><span class="aksi"><span class="gbr"></span></span><b class="n"></b><i class="titik" aria-hidden="true"><i></i><i></i><i></i></i></button>
     </div>
     <div class="cakap" role="dialog" aria-label="Ngobrol dengan maskot" hidden>
-      <div class="ck-atas"><b class="ck-nama"></b><span class="ck-sumber"></span>
+      <div class="ck-atas"><b class="ck-nama"></b>
         <button class="ck-tutup" type="button" aria-label="Tutup obrolan"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="#475569" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
       <div class="ck-log" role="log" aria-live="polite"></div>
-      <div class="ck-cepat"><button type="button" data-t="semangati aku">Semangati</button><button type="button" data-t="ingatkan aku minum air">Minum air</button><button type="button" data-t="peluk jauh">Peluk jauh</button></div>
       <form class="ck-form"><input type="text" maxlength="300" placeholder="Tulis pesan" aria-label="Pesan untuk maskot" autocomplete="off">
         <button type="submit" aria-label="Kirim"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 8h10M8.5 4l4 4-4 4" stroke="#0F172A" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
     </div>
@@ -421,7 +415,6 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
   }
   chrome.runtime.onMessage.addListener((m) => { if (m && m.maskot === 'mulut') mulut(m.fase); if (m && m.maskot === 'kabar') ucap(m.teks, '', 12000, true); });   // kabar: Pos Cetak mati (cetak/latar.js)
   /* ----- chat mini ----- */
-  const SUMBER = { chrome: 'AI di komputer', api: 'AI luar', bawaan: 'Tanpa AI' };
   const batasCakap = () => { ckLog.style.maxHeight = Math.max(32, Math.min(160, dok.getBoundingClientRect().top - 180)) + 'px'; };
   /** buka/tutup kotak chat. Tanpa argumen = balik keadaan. */
   function obrol(buka = cakap.hidden) {
@@ -461,7 +454,7 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
     dok.classList.remove('pikir');
     if (!h || !h.jawaban) h = { jawaban: 'Aku belum bisa menjawab sekarang. Coba lagi sebentar ya.', emosi: 'bingung', aksi: null, baju: null, sumber: '' };
     catat('dia', h.jawaban);
-    root.querySelector('.ck-sumber').textContent = SUMBER[h.sumber] || '';
+    if (h.belajar && h.belajar.length) catat('belajar', 'Belajar sendiri: ' + h.belajar.join(', '));
     if (cakap.hidden) ucap(h.jawaban, terakhir && terakhir.ruang, 7000, true);
     emosi(h.emosi);
     if (h.baju) baju(h.baju);
@@ -471,7 +464,6 @@ globalThis.ccpDok = globalThis.ccpDok || (() => {
   tblObrol.addEventListener('click', () => obrol());
   root.querySelector('.ck-tutup').addEventListener('click', () => obrol(false));
   root.querySelector('.ck-form').addEventListener('submit', (e) => { e.preventDefault(); const t = ckIsi.value; ckIsi.value = ''; tanya(t); });
-  root.querySelector('.ck-cepat').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tanya(b.dataset.t); });
   for (const jenis of ['keydown', 'keyup', 'keypress']) cakap.addEventListener(jenis, (e) => {
     e.stopPropagation();   // ketikan di chat tidak memicu pintasan halaman C-CARE
     if (jenis === 'keydown' && e.key === 'Escape') obrol(false);

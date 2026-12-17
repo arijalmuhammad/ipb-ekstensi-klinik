@@ -77,6 +77,48 @@ const uji = async (nama, fn) => { bersih(); try { await fn(); lulus++; } catch (
     assert.strictEqual(h.sumber, 'bawaan'); assert.strictEqual(h.baju, 'batik'); assert.strictEqual(permintaan.length, 0);
     assert.ok(terucap.some((u) => u.teks.includes('batik')));
   });
+  await uji('memori tumbuh: belajar sendiri dari AI di Chrome, nama pasien boleh disebut tapi tidak disimpan (v3.32.0)', async () => {
+    delete simpanan.maskotMemori; simpanan.notifStatus = { baru: { nama: 'BUDI SANTOSO' } };
+    aiLokalJawab = '{"jawaban":"Pak Budi Santoso sabar ya, kopinya habis lagi?","emosi":"senang","aksi":"","baju":""}\n[OTAK_MEMORI] {"preferensi":["suka kopi sore"],"candaan":["Pak Budi Santoso galak"]}';
+    const h = await tanya('kopi habis lagi nih, tiap sore begini', { bacakan: false });
+    assert.strictEqual(h.sumber, 'chrome'); assert.ok(h.jawaban.includes('Budi Santoso'), 'nama boleh disebut saat mengobrol'); assert.deepStrictEqual(h.belajar, ['suka kopi sore']);
+    const m = simpanan.maskotMemori; assert.ok(!/budi|santoso/i.test(JSON.stringify(m)), JSON.stringify(m));
+    assert.strictEqual(m.obrolan, 1); assert.strictEqual(m.mood_sebelumnya, 'senang');
+    assert.ok(pesanOff.find((x) => x.op === 'aiLokal').sistem.includes('suka kopi') === false, 'memori lama masuk prompt, bukan yang baru');
+    aiLokalJawab = ''; assert.deepStrictEqual((await tanya('panggil aku Rina', { bacakan: false })).belajar, ['panggil Rina']);
+    assert.strictEqual(simpanan.maskotMemori.obrolan, 2); assert.ok(pesanOff.filter((x) => x.op === 'aiLokal').pop().sistem.includes('suka kopi sore'));
+    delete simpanan.notifStatus; terucap.length = 0;
+  });
+  await uji('memori bersama semua PC: kirim selisih, Kosongkan, tarik dari server (v3.33.0)', async () => {
+    const server = { 'jam istirahat': 'ajaran lama' };
+    globalThis.ccpCetak = { siap: async () => ({ server: 'https://uji', grup: 'g' }),
+      api: async (_s, jalur, o) => { if (!o) return Object.assign({}, server); const b = JSON.parse(o.body); if (b.jawab === null) delete server[b.tanya]; else server[b.tanya] = b.jawab; return { ok: 1 }; } };
+    const lama = simpanan.maskotMemori;   // dari uji sebelumnya: server kosong → memori PC ini dikirim jadi awal
+    await kirim({ notif: 'tarikMemori' });
+    assert.strictEqual(server['m:preferensi:suka kopi sore'], 'suka kopi sore'); assert.strictEqual(server['m:sapaan_akrab'], 'Rina');
+    const baru = Object.assign({}, lama, { preferensi: [] });
+    pendengarSimpan({ maskotMemori: { oldValue: lama, newValue: baru } }, 'local'); await tidur(30);   // Hapus satu butir di Pengaturan
+    assert.ok(!('m:preferensi:suka kopi sore' in server));
+    server['m:candaan:pinguin kaku'] = 'pinguin kaku';   // PC lain belajar
+    await kirim({ notif: 'tarikMemori' });
+    assert.deepStrictEqual(simpanan.maskotMemori.candaan, ['pinguin kaku']); assert.strictEqual(simpanan.maskotMemori.sapaan_akrab, 'Rina');
+    const jumlah = Object.keys(server).length;
+    pendengarSimpan({ maskotMemori: { oldValue: simpanan.maskotMemori, newValue: simpanan.maskotMemori } }, 'local'); await tidur(30);   // salinan dari server tidak dikirim balik
+    assert.strictEqual(Object.keys(server).length, jumlah);
+    pendengarSimpan({ maskotMemori: { oldValue: simpanan.maskotMemori, newValue: undefined } }, 'local'); await tidur(30);   // Kosongkan
+    assert.deepStrictEqual(server, { 'jam istirahat': 'ajaran lama' });
+    delete globalThis.ccpCetak;
+  });
+  await uji('kunci Gemini bersama dari server cetak dipakai bila PC tanpa kunci (v3.34.0)', async () => {
+    globalThis.ccpCetak = { siap: async () => ({ server: 'https://uji', grup: 'g' }), api: async (_s, _j, o) => (o ? { ok: 1 } : { 'k:gemini': KUNCI_UJI }) };
+    delete simpanan.maskotKunciAI; izin = true; jawabAPI = '{"jawaban":"Halo dari Gemini.","emosi":"senang","aksi":"","baju":""}';
+    await kirim({ notif: 'tarikMemori' }); bersih();
+    const h = await tanya('halo', { bacakan: false });
+    assert.strictEqual(h.sumber, 'api'); assert.strictEqual(permintaan[0].o.headers['x-goog-api-key'], KUNCI_UJI); assert.ok(permintaan[0].url.includes('gemini-4-hydrogen'));
+    const st = await kirim({ notif: 'aiStatus' }); assert.ok(st.kunci && st.bersama);
+    izin = false; delete globalThis.ccpCetak;
+    await kirim({ notif: 'tarikMemori' });   // gagal tarik: kunci lama di ingatan tetap, tapi tanpa izin tidak dipakai
+  });
   await uji('AI jenjang 1: jawaban AI di Chrome dipakai, tidak ada permintaan keluar', async () => {
     aiLokalJawab = '```json\n{"jawaban":"Hai, Kak!","emosi":"senang","aksi":"lempar:hati","baju":""}\n```';
     const h = await tanya('halo', { bacakan: false }); await tidur(60);
@@ -95,6 +137,9 @@ const uji = async (nama, fn) => { bersih(); try { await fn(); lulus++; } catch (
     for (const bocor of ['Siti', 'Aminah', '00123456', '3201234567890123', '12/03/1999', '0812', '7890', 'rahmat', 'hidayat', KUNCI_UJI]) assert.ok(!badan.toLowerCase().includes(bocor.toLowerCase()), 'bocor di badan: ' + bocor);
     assert.ok(!url.includes(KUNCI_UJI)); assert.strictEqual(o.headers['x-goog-api-key'], KUNCI_UJI); assert.ok(url.startsWith('https://generativelanguage.googleapis.com/v1beta/models/'));
     assert.ok(badan.includes('aku capek'));
+    jawabAPI = '{"jawaban":"Sabar ya, [nama] mungkin cemas.","emosi":"sedih","aksi":"","baju":""}';
+    const n = await tanya('Ibu Siti Aminah nanya terus', { bacakan: false });
+    assert.strictEqual(n.jawaban, 'Sabar ya, Siti Aminah mungkin cemas.'); assert.ok(!permintaan[1].o.body.includes('Siti'));
   });
   await uji('AI luar gagal (500): jatuh ke jawaban bawaan, kunci tidak tercatat di log', async () => {
     statusAPI = 500;

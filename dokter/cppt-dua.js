@@ -1,4 +1,4 @@
-/* CPPT dokter "Dua kolom kerja" (desain 3.19.0, resep kartu & tab riwayat 3.29.0) — hanya susunan di layar Anda; data, nama isian, dan tombol C-CARE tidak berubah.
+/* CPPT dokter "Dua kolom kerja" (desain 3.19.0, resep kartu & tab riwayat 3.35.0) — hanya susunan di layar Anda; data, nama isian, dan tombol C-CARE tidak berubah.
  *  - Banner pasien: nama, ALERGI (merah), jenis pasien, chip RM/umur/JK/jam; 8 ubin TTV (abnormal = kuning/merah + teks).
  *  - Kiri: kartu S·O (anamnesa, pemeriksaan fisik), A (diagnosa), P (tata laksana, pengobatan).
  *  - Kanan: resep obat + alat kesehatan + total harga, surat istirahat & lab, kartu Tindak lanjut.  Bilah Simpan selalu terlihat.
@@ -112,7 +112,7 @@
   .sjc-riwayat{margin:0 0 16px;font:14px/1.5 var(--d-f);color:var(--d-t);overflow-x:auto}.sjc-riwayat > .tab-pane{display:block!important;opacity:1!important}
   .sjc-blok[data-b=lain] .btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;font:600 13px var(--d-f)}
   .sjc-dua-kiri table.table-bordered > thead,.sjc-dua-kiri table.table-bordered > tbody > tr:has(> th){display:none}   /* judul "ISIAN DOKTER" saja; baris isian tidak pernah disembunyikan */
-  /* kanan: resep obat & alkes jadi kartu per item — kisi 12 kolom, label di atas (desain artefak, 3.29.0) */
+  /* kanan: resep obat & alkes jadi kartu per item — kisi 12 kolom, label di atas (desain artefak, 3.35.0) */
   .sjc-dua-kanan table.table-bordered:has(#GrupResep),.sjc-dua-kanan table.table-bordered:has(#GrupResepAlkes){display:block;border:0;margin:0}
   .sjc-dua-kanan table:has(#GrupResep) > thead,.sjc-dua-kanan table:has(#GrupResepAlkes) > thead{display:none}   /* judul & +/− diganti judul kartu + tombol "Tambah obat/alkes" */
   .sjc-blok > h3 small,.sjc-subjudul small{font-size:12px;font-weight:600;color:var(--d-tm)}
@@ -186,7 +186,7 @@
   .sjc-bilah .spasi{flex:1}.sjc-bilah .petunjuk{font-size:12px;color:var(--d-tm)}
   .sjc-bilah button.utama{height:44px;padding:0 24px;border-color:var(--d-p);background:var(--d-p);color:#fff}.sjc-bilah button.utama:hover{background:var(--d-ph);color:#fff}
   .sjc-sorot{outline:3px solid #f6d594!important;outline-offset:2px;transition:outline-color .2s}
-  /* 3.29.0: penyamaan dengan artefak desain — kepala halaman, label, segmen, lencana */
+  /* 3.35.0: penyamaan dengan artefak desain — kepala halaman, label, segmen, lencana */
   html[data-sjc-dua] section.content > h2,html[data-sjc-dua] section.content > ul.breadcrumb{display:none}
   .sjc-atas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px;font:14px var(--d-f);color:var(--d-tm)}
   .sjc-atas nav{display:flex;align-items:center;gap:8px;min-width:0}.sjc-atas nav b{color:var(--d-t);font-weight:600}.sjc-atas .spasi{flex:1}

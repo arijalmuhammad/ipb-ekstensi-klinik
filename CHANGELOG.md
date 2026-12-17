@@ -1,12 +1,30 @@
 # Catatan perubahan CCare Klinik
 
-## v3.29.0 - 2026-12-16
+## v3.35.0 - 2026-12-17
 - **CPPT dokter mengikuti artefak desain**: tiap obat jadi kartu sendiri ("Obat 1", pilihan Non racikan/Racikan dan tombol × di kanan atas; Obat, Jumlah, Dosis, Waktu, Keterangan dalam kisi 12 kolom). Baris resep kosong disembunyikan; tombol **Tambah obat** dan **Tambah alkes** membuka baris berikutnya. Judul resep memuat jumlah item, tombol memori resep pindah ke judul.
 - Kartu A: **Kode ICD-10 | Diagnosa** berdampingan, Diagnosa cepat di bawahnya. Diagnosa kini ikut dihitung sebagai isian wajib.
 - **Cito** pindah ke judul kartu S·O. Surat istirahat dan Pemeriksaan lab berdampingan.
 - Tab **Riwayat kunjungan** dan **Riwayat lab** ditambahkan di samping tab tahap; klik Pemeriksaan untuk kembali.
 - Kepala halaman seperti artefak: jejak "Poli / Rekam medis / CPPT dokter" dengan tombol **Formulir** dan **Tampilan asli** di kanan atas (judul dan breadcrumb C-CARE disembunyikan). Rapikan/Timpa ulang sebaris dengan label Anamnesa.
 - Non racikan/Racikan dan Waktu (a.c/p.c) jadi tombol segmen; label "Jumlah"; tombol memori resep di bawah judul; "Total harga obat Rp …"; tombol lab putih; lencana "Belum diisi" (Diagnosa), "Otomatis dari resep" (Pengobatan), "Belum disimpan" (Tindak lanjut); urutan tindak lanjut Pulang, Rujuk, Rawat, Pulang paksa/APS, Meninggal, D.O.A.
+## v3.34.0 - 2026-12-17
+- **Otak AI maskot menyala di semua PC dengan satu kunci**: kunci Gemini bersama disimpan sekali di server cetak Unit Kesehatan dan dipakai semua PC yang belum punya kunci sendiri. Tiap PC cukup menekan **Izinkan** sekali di Pengaturan → Maskot → Kunci API Gemini. Kunci tidak pernah ditampilkan.
+- **Model bawaan pindah ke gemini-4-hydrogen**: gemini-3.8-flash sering menolak karena antrean penuh (503). Batas tunggu jawaban dinaikkan ke 20 detik.
+
+## v3.33.0 - 2026-12-17
+- **Memori maskot dibagi ke semua PC**: yang dipelajari maskot di satu PC (panggilan akrab, kesukaan, candaan, kebiasaan, suasana hati) kini tersimpan di server cetak Unit Kesehatan dan dipakai maskot di semua PC klinik. Hapus dan Kosongkan di Pengaturan → Maskot juga berlaku di semua PC. Data pasien tetap tidak pernah masuk memori. Memakai rute server yang sudah ada (worker cetak 3.24.5), tanpa pasang ulang server. PC tanpa kunci cetak tetap memakai memori di komputernya sendiri.
+
+## v3.32.0 - 2026-12-17
+- **Tab Maskot di Pengaturan**: semua setelan maskot kini di tab sendiri (Pengaturan → Maskot): kartu Maskot (hewan profesi, watak, jumlah memori, sakelar Otak AI), Suara maskot (pindah dari Bunyi), Penampilan dan baju, Otak maskot, dan Memori tumbuh.
+- **Otak maskot baru**: watak per hewan, membaca perasaan di balik kata, emosi berpindah pelan, menolak urusan klinis, darurat diarahkan ke dokter jaga.
+- **Maskot belajar sendiri, tanpa diajari**: tiap obrolan menambah panggilan akrab, kesukaan, candaan, kebiasaan kerja, dan suasana hati terakhir, hanya di komputer ini. Data pasien tidak disimpan ke memori; maskot tetap bisa menyebut nama pasien saat mengobrol (ke AI luar nama diganti [nama] lalu dikembalikan di komputer ini). Perintah ajari, ajaran bersama, dan tombol 👎 dari 3.30.0 dihapus.
+- **Kotak obrolan lebih bersih**: tanpa tombol pilihan cepat dan tanpa label sumber jawaban; muncul catatan kecil "Belajar sendiri: …" saat maskot mencatat hal baru.
+
+## v3.31.0 - 2026-12-17
+- **Pengaturan maskot dihapus**: kartu "Penampilan dan baju" dan "AI maskot" tidak lagi tampil di Pengaturan → Bunyi; maskot dikembangkan terpisah dulu (paket maskot-ccare-0.3.0). Kartu "Suara maskot" untuk panggilan pasien tetap ada. Baju, setelan AI, dan kunci yang sudah tersimpan di tiap PC tidak dihapus dan tetap dipakai maskot.
+
+## v3.30.0 - 2026-12-17
+- **Maskot bisa diajari, berlaku di semua PC**: di kotak chat maskot, ketik `ajari: jam istirahat = Yuk ngopi 10 menit` atau `kalau aku bilang halo, jawab Hai juga!`. Sejak itu, siapa pun di PC klinik mana pun yang mengetik "jam istirahat" mendapat jawaban itu (ajaran disimpan di server cetak Unit Kesehatan, tanpa penyaring sesuai permintaan pemilik). Ajaran didahulukan sebelum AI. Jawaban hasil ajaran diberi label "Diajari teman" dan tombol 👎 untuk melupakannya di semua PC. Butuh worker cetak 3.24.5 (rute /api/ajar); tanpa itu maskot tetap menjawab seperti biasa dan perintah ajari dibalas "server sedang tidak terjangkau".
 
 ## v3.28.0 - 2026-12-16
 - **Bidan (Poli KIA) sementara sama dengan Perawat**: profesi Bidan kini memakai skrip halaman, halaman Pengaturan, pintasan balon, tabel Data Pasien (dengan centang bersama), dan Notif Poli milik Perawat. Ruangan dan status yang dipantau notif Bidan kini mengikuti Pengaturan → Bunyi, tidak lagi terkunci ke KIA. Sakelar Aktif/Mati di balon tetap `bidanAktif`. Isian khusus Bidan menyusul; untuk memisahkan lagi, cari tanda "v3.28.0" di kode.
