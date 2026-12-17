@@ -522,7 +522,7 @@
       ['rujukanEksternal', 'keteranganRujukan'].forEach(id => { const el = document.getElementById(id); if (el) pindah(el, pop.querySelector('.isi')); });
       document.addEventListener('mousedown', e => { if (!pop.hidden && !e.target.closest('.sjc-pop-wadah')) pop.hidden = true; });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
-    } else { kartuTl.querySelector('h3').firstChild.textContent = 'Status kunjungan '; stBox.querySelector(':scope > span').hidden = true; }
+    } else { kartuTl.querySelector('h3').firstChild.textContent = 'Status kunjungan '; stBox.querySelector(':scope > span').remove(); }
     bilah.addEventListener('click', aksi); kartuTl.addEventListener('click', aksi);
     const segar = () => { stIkutResep(); tandaiTombol(); perbaruiWajib(); sinkronPengobatan(); segarResepKartu(); };
     form.addEventListener('submit', stIkutResep, true);
