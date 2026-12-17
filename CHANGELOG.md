@@ -1,5 +1,10 @@
 # Catatan perubahan CCare Klinik
 
+## v3.36.0 - 2026-12-17
+- **Kunjungan Sehat: Selesai bisa diklik lagi**: halaman ini tidak punya Tindak lanjut, sehingga kartu kanan kosong dan status tidak bisa dipilih (skrip berhenti di tengah, tombol isian wajib juga kosong). Kini kartu itu jadi **Status kunjungan** (Menunggu obat / Selesai) dan kartu resep yang kosong disembunyikan.
+- **Resep obat: 5 baris sejak awal**: baris kosong tidak lagi disembunyikan. Kurangi dengan ×, tambah dengan **Tambah obat**.
+- **Jarak CPPT dokter lebih rapat**: jarak antarkartu, isi kartu, kotak teks, dan kartu obat dikecilkan.
+
 ## v3.35.0 - 2026-12-17
 - **CPPT dokter mengikuti artefak desain**: tiap obat jadi kartu sendiri ("Obat 1", pilihan Non racikan/Racikan dan tombol × di kanan atas; Obat, Jumlah, Dosis, Waktu, Keterangan dalam kisi 12 kolom). Baris resep kosong disembunyikan; tombol **Tambah obat** dan **Tambah alkes** membuka baris berikutnya. Judul resep memuat jumlah item, tombol memori resep pindah ke judul.
 - Kartu A: **Kode ICD-10 | Diagnosa** berdampingan, Diagnosa cepat di bawahnya. Diagnosa kini ikut dihitung sebagai isian wajib.
