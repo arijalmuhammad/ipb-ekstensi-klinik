@@ -1,5 +1,12 @@
 # Catatan perubahan CCare Klinik
 
+## v3.35.0 - 2026-12-17
+- **CPPT dokter mengikuti artefak desain**: tiap obat jadi kartu sendiri ("Obat 1", pilihan Non racikan/Racikan dan tombol × di kanan atas; Obat, Jumlah, Dosis, Waktu, Keterangan dalam kisi 12 kolom). Baris resep kosong disembunyikan; tombol **Tambah obat** dan **Tambah alkes** membuka baris berikutnya. Judul resep memuat jumlah item, tombol memori resep pindah ke judul.
+- Kartu A: **Kode ICD-10 | Diagnosa** berdampingan, Diagnosa cepat di bawahnya. Diagnosa kini ikut dihitung sebagai isian wajib.
+- **Cito** pindah ke judul kartu S·O. Surat istirahat dan Pemeriksaan lab berdampingan.
+- Tab **Riwayat kunjungan** dan **Riwayat lab** ditambahkan di samping tab tahap; klik Pemeriksaan untuk kembali.
+- Kepala halaman seperti artefak: jejak "Poli / Rekam medis / CPPT dokter" dengan tombol **Formulir** dan **Tampilan asli** di kanan atas (judul dan breadcrumb C-CARE disembunyikan). Rapikan/Timpa ulang sebaris dengan label Anamnesa.
+- Non racikan/Racikan dan Waktu (a.c/p.c) jadi tombol segmen; label "Jumlah"; tombol memori resep di bawah judul; "Total harga obat Rp …"; tombol lab putih; lencana "Belum diisi" (Diagnosa), "Otomatis dari resep" (Pengobatan), "Belum disimpan" (Tindak lanjut); urutan tindak lanjut Pulang, Rujuk, Rawat, Pulang paksa/APS, Meninggal, D.O.A.
 ## v3.34.0 - 2026-12-17
 - **Otak AI maskot menyala di semua PC dengan satu kunci**: kunci Gemini bersama disimpan sekali di server cetak Unit Kesehatan dan dipakai semua PC yang belum punya kunci sendiri. Tiap PC cukup menekan **Izinkan** sekali di Pengaturan → Maskot → Kunci API Gemini. Kunci tidak pernah ditampilkan.
 - **Model bawaan pindah ke gemini-4-hydrogen**: gemini-3.8-flash sering menolak karena antrean penuh (503). Batas tunggu jawaban dinaikkan ke 20 detik.
