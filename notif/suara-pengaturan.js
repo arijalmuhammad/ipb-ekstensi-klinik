@@ -48,13 +48,13 @@
       <div class="kk mk"><div id="mkGambar" aria-hidden="true"></div><div><h2>Maskot</h2><p id="mkInfo"></p></div><label class="sk">Otak AI<input type="checkbox" role="switch" id="aiAktif"></label></div>
     </div>
     <div class="kartu" id="kartuSuara">
-      <div class="kk"><h2>Suara maskot</h2><p>Maskot menyebut pasien baru dengan suara hewannya. Suara Microsoft dibacakan di komputer ini; suara Google online, jadi teksnya (termasuk nama pasien) dikirim ke Google.</p></div>
-      <div class="baris"><div class="t"><b>Suara</b><span>Otomatis = suara di komputer dulu, bila tidak ada baru Google.</span></div><select id="smSuara" aria-label="Suara"></select></div>
+      <div class="kk"><h2>Suara maskot</h2><p>Maskot menyebut pasien baru dengan suara seperti petugas panggil. Suara Microsoft dibacakan di komputer ini; suara Google online, jadi teksnya (termasuk nama pasien) dikirim ke Google.</p></div>
+      <div class="baris"><div class="t"><b>Suara</b><span>Otomatis = suara paling alami: Natural, lalu Google, lalu suara di komputer.</span></div><select id="smSuara" aria-label="Suara"></select></div>
       <div class="baris"><div class="t"><b>Jenis suara</b><span>Pilih salah satu: suara hewan (lucu, dengan sapaan) atau suara panggilan biasa yang jernih.</span></div>
         <select id="smMode" aria-label="Jenis suara"><option value="hewan">Suara hewan</option><option value="panggilan">Suara panggilan</option></select></div>
       <div class="baris p"><div class="t"><b>Nada panggilan</b><output id="smNadaO"></output></div><input type="range" id="smNada" min="0.5" max="2" step="0.05" aria-label="Nada panggilan" style="width:280px"></div>
       <div class="baris p"><div class="t"><b>Kecepatan panggilan</b><output id="smCepatO"></output></div><input type="range" id="smCepat" min="0.6" max="1.6" step="0.05" aria-label="Kecepatan panggilan" style="width:280px"></div>
-      <div class="baris p"><div class="t"><b>Uji suara panggilan</b><span>"Ada pasien baru, Ibu Siti Aminah, mahasiswa, mau ke Poli Umum."</span></div><button type="button" class="kedua" id="smUji">Uji</button></div>
+      <div class="baris p"><div class="t"><b>Uji suara panggilan</b><span>"Pasien baru. Ibu Siti Aminah, mahasiswa, di Poli Umum."</span></div><button type="button" class="kedua" id="smUji">Uji</button></div>
       <div class="baris h"><div class="t"><b>Gaya suara</b><span>Kartun = nada tinggi dan cepat untuk semua hewan.</span></div>
         <select id="smGaya" aria-label="Gaya suara"><option value="biasa">Biasa</option><option value="kartun">Kartun</option><option value="super">Kartun super</option></select></div>
       <div class="baris"><div class="t"><b>Volume</b></div><input type="range" id="smVolume" min="0" max="1" step="0.05" aria-label="Volume suara maskot" style="width:280px"></div>

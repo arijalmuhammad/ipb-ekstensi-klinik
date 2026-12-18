@@ -32,21 +32,29 @@ let lulus = 0;
 const uji = async (nama, fn) => { bersih(); try { await fn(); lulus++; } catch (e) { console.error('GAGAL', nama, '\n  ', e.message); process.exitCode = 1; } await tidur(120); };
 
 (async () => {
-  await uji('testVoice: suara di komputer dipilih, sapaan + prosodi gaya kartun sama dengan 3.23.0', async () => {
-    simpanan.suaraMaskot = { gaya: 'kartun' };
+  await uji('testVoice mode hewan: suara paling alami (Google) dipilih, sapaan + prosodi gaya kartun sama dengan 3.23.0', async () => {
+    simpanan.suaraMaskot = { manusia: true, gaya: 'kartun' };
     await kirim({ notif: 'testVoice', tokoh: 'bidan' });
     assert.strictEqual(terucap.length, 1); assert.ok(terucap[0].teks.startsWith('Mbeee! '), terucap[0].teks);
-    assert.strictEqual(terucap[0].pitch, 1.55); assert.strictEqual(terucap[0].rate, 1.05); assert.strictEqual(terucap[0].suara, 'Microsoft Andika');
+    assert.strictEqual(terucap[0].pitch, 1.55); assert.strictEqual(terucap[0].rate, 1.05); assert.strictEqual(terucap[0].suara, 'Google Bahasa Indonesia');
     assert.deepStrictEqual(pesanOff.filter((m) => m.op === 'efek').map((m) => [m.tokoh, m.emosi]), [['bidan', 'sapa']]);
     assert.ok(siaran.some((m) => m.maskot === 'mulut' && m.fase === 'mulai') && siaran[siaran.length - 1].fase === 'selesai');
     delete simpanan.suaraMaskot;
   });
+  await uji('3.37.0 suara manusia: tanpa seruan, nada asli, laju 0,9, kalimat irama panduan, gelar tidak dibaca', async () => {
+    await kirim({ notif: 'testVoice', tokoh: 'bidan' });
+    assert.ok(/^[^!]*Ibu Siti Aminah, mahasiswa[,.] [^!]*Poli Umum\.?$/.test(terucap[0].teks), terucap[0].teks);
+    assert.strictEqual(terucap[0].pitch, 1); assert.strictEqual(terucap[0].rate, 0.9); assert.strictEqual(pesanOff.filter((m) => m.op === 'efek').length, 0);
+    assert.strictEqual(NOTIF_POLI.sebutan({ nama: 'dr. AGUS SALIM, Sp.PD', jk: 'Laki-laki' }), 'Bapak Agus Salim');
+  });
   await uji('emosi menangis: seruan sendiri, kalimat dipotong, isak di sela, nada dan kecepatan turun', async () => {
+    simpanan.suaraMaskot = { manusia: true };
     await kirim({ notif: 'ucap', teks: 'Aku tidak kuat, rasanya ingin pulang saja. Maaf ya.', tokoh: 'perawat', emosi: 'menangis', sela: true });
     await tidur(1200);
     assert.strictEqual(terucap[0].teks, 'Huuu, miaw.'); assert.ok(terucap.length >= 3, 'potongan: ' + terucap.length);
     assert.ok(terucap[0].pitch < 1.5 && terucap[0].rate < 1.08);
     assert.ok(pesanOff.some((m) => m.op === 'efek' && m.ringkas && m.emosi === 'menangis'));
+    delete simpanan.suaraMaskot;
   });
   await uji('mode Suara panggilan: tanpa seruan dan tanpa efek hewan walau ada emosi', async () => {
     simpanan.suaraMaskot = { mode: 'panggilan', panggil: { nada: 1.1, cepat: 1 } };
