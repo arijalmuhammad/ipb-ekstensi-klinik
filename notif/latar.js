@@ -137,16 +137,15 @@ function triggerPoll() {
 /* ---------- Suara ---------- */
 const titleCase = s => String(s || '').toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).trim();
 
+/** v3.37.0: urutan mutu suara sama dengan panduan pemanggilan C-CARE (pilih-suara.ts): suara alami (Natural/Neural) lalu Google,
+ *  lalu suara mutu tinggi; suara lama yang terdengar mengeja diturunkan. Hanya suara bahasa Indonesia. */
+const mutuSuara = (v) => { const n = String(v.voiceName || '').toLowerCase();
+  return (/natural|neural/.test(n) ? 40 : 0) + (n.includes('google') ? 35 : 0) + (/premium|enhanced|ditingkatkan/.test(n) ? 30 : 0) + (n.includes('damayanti') ? 20 : 0)
+    - (n.includes('multilingual') ? 20 : 0) - (/compact|eloquence|espeak/.test(n) ? 15 : 0) + (/^id[-_]id$/i.test(v.lang || '') ? 5 : 0); };
 async function pickVoice(cfg) {
   if (cfg.voiceName) return cfg.voiceName;
   const vs = await new Promise(r => chrome.tts.getVoices(r));
-  const idv = vs.filter(v => /^id/i.test(v.lang || ''));
-  const lokal = idv.find(v => v.remote === false);   // v3.23.0: suara di komputer dulu, nama pasien tidak keluar
-  if (lokal) return lokal.voiceName;
-  for (const re of [/google.*(indones|bahasa)/i, /gadis|female|perempuan|wanita|damayanti|ayu|siti|indah/i]) {
-    const v = idv.find(v => re.test(v.voiceName || ''));
-    if (v) return v.voiceName;
-  }
+  const idv = vs.filter(v => /^(id|in)([-_]|$)/i.test(v.lang || '')).sort((a, b) => mutuSuara(b) - mutuSuara(a));
   return idv[0] ? idv[0].voiceName : undefined;
 }
 

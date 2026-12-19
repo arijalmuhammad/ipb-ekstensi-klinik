@@ -41,17 +41,23 @@ const uji = (nama, fn) => Promise.resolve().then(fn).then(() => { lulus++; }, (e
     for (const k in T) for (const e of N.EMOSI) assert.ok(String(N.SUARA_EMOSI[k][e] || '').length >= 3, k + ' ' + e);
   });
   await uji('getSuara: objek lama 3.23.0 tetap terbaca, baju/ai bawaan', async () => {
-    simpanan.suaraMaskot = { mode: 'panggilan', gaya: 'kartun', hewan: { bidan: { nada: 1.9 } }, panggil: { nada: 1.1 } };
+    simpanan.suaraMaskot = { manusia: true, mode: 'panggilan', gaya: 'kartun', hewan: { bidan: { nada: 1.9 } }, panggil: { nada: 1.1 } };
     const sm = await N.getSuara();
     assert.strictEqual(sm.mode, 'panggilan'); assert.strictEqual(sm.hewan.bidan.nada, 1.9); assert.strictEqual(sm.hewan.bidan.sapa, 'Mbeee!');
-    assert.strictEqual(sm.panggil.cepat, 1); assert.strictEqual(sm.baju, 'default'); assert.deepStrictEqual(sm.ai, N.AI_BAWAAN);
+    assert.strictEqual(sm.panggil.cepat, 0.9); assert.strictEqual(sm.baju, 'default'); assert.deepStrictEqual(sm.ai, N.AI_BAWAAN);
     simpanan.suaraMaskot = { ai: { model: 'gemini-3.8-flash' } }; assert.strictEqual((await N.getSuara()).ai.model, 'gemini-4-hydrogen'); delete simpanan.suaraMaskot;
     simpanan.suaraMaskot = { baju: 'jas-hujan', ai: { aktif: false } };
     const s2 = await N.getSuara(); assert.strictEqual(s2.baju, 'default'); assert.strictEqual(s2.ai.aktif, false); assert.strictEqual(s2.ai.provider, 'otomatis');
     delete simpanan.suaraMaskot;
   });
+  await uji('3.37.0: simpanan lama sekali pindah ke suara manusia; sesudah itu pilihan hewan dihormati', async () => {
+    simpanan.suaraMaskot = { mode: 'hewan', gaya: 'kartun', panggil: { nada: 1.4, cepat: 1.3 } };
+    const a = await N.getSuara(); assert.strictEqual(a.mode, 'panggilan'); assert.deepStrictEqual(a.panggil, { nada: 1, cepat: 0.9 }); assert.strictEqual(a.manusia, true);
+    simpanan.suaraMaskot = Object.assign(a, { mode: 'hewan' }); assert.strictEqual((await N.getSuara()).mode, 'hewan');
+    delete simpanan.suaraMaskot;
+  });
   await uji('prosodi: 7 x 11 x 3 gaya dalam batas chrome.tts; tanpa emosi = 3.23.0', async () => {
-    const sm = await N.getSuara();
+    const sm = Object.assign(await N.getSuara(), { mode: 'hewan' });
     for (const gaya of Object.keys(N.GAYA)) for (const k in T) for (const e of N.EMOSI) {
       const p = N.prosodi(Object.assign({}, sm, { gaya }), k, e);
       assert.ok(p.pitch >= 0.5 && p.pitch <= 2 && p.rate >= 0.5 && p.rate <= 2 && p.volume >= 0 && p.volume <= 1, [gaya, k, e, JSON.stringify(p)].join(' '));

@@ -66,22 +66,27 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const SUARA = { perawat: ['Meong!', 1.5, 1.08], dokter: ['Uhuu.', 0.75, 0.92], gigi: ['Halo, halo!', 1.25, 1.15], gizi: ['Hop, hop!', 1.75, 1.12],
     bidan: ['Mbeee!', 1.2, 0.95], atlm: ['Kwek, kwek!', 1.05, 1.25], apoteker: ['Cit, cit!', 1.9, 1.3] };
   const judul = s => String(s || '').toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).trim();
+  /** v3.37.0 (panduan pemanggilan C-CARE): sapaan dan gelar tidak dibaca, "dr. Agus Salim, Sp.PD" → "Agus Salim" */
+  const GELAR = /^(?:tn|ny|nn|an|by|sdr|sdri|dr|drg|prof|ir|h|hj|kh)\.?\s+/i;
+  function namaBersih(nama) { let t = String(nama || '').replace(/,.*$/, '').trim(); for (let i = 0; i < 4 && GELAR.test(t); i++) t = t.replace(GELAR, ''); return t.replace(/\s+/g, ' '); }
   /** p: { nama, jk, umur, jp } → "Ibu Siti Aminah, mahasiswa" (sapaan dan jenis pasien hanya bila diketahui) */
   function sebutan(p) {
     const u = parseInt(p.umur, 10), jk = String(p.jk || '').toLowerCase();
     const sapa = u < 17 ? 'Adik ' : /^l/.test(jk) ? 'Bapak ' : /^p/.test(jk) ? 'Ibu ' : '';
     catatNama(p.nama);   // MASKOT: nama yang pernah disebut ikut disaring sebelum teks dikirim ke AI luar
-    return sapa + judul(p.nama) + (p.jp ? ', ' + String(p.jp).toLowerCase() : '');
+    return sapa + judul(namaBersih(p.nama)) + (p.jp ? ', ' + String(p.jp).toLowerCase() : '');
   }
   /* v3.23.0: Pengaturan → Bunyi → Suara maskot (semua profesi), tersimpan di storage.local suaraMaskot */
   const SUARA_KEY = 'suaraMaskot';
   const GAYA = { biasa: [0, 0], kartun: [0.35, 0.1], super: [0.6, 0.2] };   // tambahan [nada, kecepatan] untuk semua hewan
   async function getSuara() {
-    const o = (await chrome.storage.local.get(SUARA_KEY))[SUARA_KEY] || {};
+    let o = (await chrome.storage.local.get(SUARA_KEY))[SUARA_KEY] || {};
+    // v3.37.0: sekali pindah ke suara manusia (panduan pemanggilan: nada asli, laju 0,9); sesudahnya pilihan di Pengaturan dihormati
+    if (!o.manusia) o = Object.assign({}, o, { mode: 'panggilan', panggil: { nada: 1, cepat: 0.9 }, manusia: true });
     const hewan = {};
     for (const k in SUARA) hewan[k] = Object.assign({ sapa: SUARA[k][0], nada: SUARA[k][1], cepat: SUARA[k][2] }, (o.hewan || {})[k]);
     // MASKOT: baju (6 pilihan) dan setelan AI; objek suaraMaskot lama tanpa keduanya tetap terbaca (nilai bawaan)
-    return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa', mode: 'hewan' }, o, { hewan, panggil: Object.assign({ nada: 1, cepat: 1 }, o.panggil),
+    return Object.assign({ voiceName: '', volume: 0.9, sebut: true, jenis: true, sapa: true, gilir: true, efek: true, gaya: 'biasa', mode: 'hewan' }, o, { hewan, panggil: Object.assign({ nada: 1, cepat: 0.9 }, o.panggil),
       baju: BAJU.includes(o.baju) ? o.baju : 'default', ai: Object.assign({}, AI_BAWAAN, o.ai, (o.ai || {}).model === 'gemini-3.8-flash' ? { model: AI_BAWAAN.model } : {}) });   // 3.34.0: bawaan lama (sering 503) ikut pindah   // mode: 'hewan' (suara hewan) atau 'panggilan' (suara biasa), pilih salah satu
   }
 
@@ -122,8 +127,8 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   function prosodi(sm, tokoh, emosi) {
     const h = sm.mode === 'panggilan' ? null : (sm.hewan || {})[tokoh];
     const [gn, gc] = h ? (GAYA[sm.gaya] || GAYA.biasa) : [0, 0];
-    const [dn, dc, dv] = DELTA_EMOSI[emosi] || DELTA_EMOSI.netral;
-    const p = sm.panggil || { nada: 1, cepat: 1 };
+    const [dn, dc, dv] = (DELTA_EMOSI[emosi] || DELTA_EMOSI.netral).map((d) => (h ? d : d / 2));   // suara manusia: emosi terdengar, nada tidak melonjak
+    const p = sm.panggil || { nada: 1, cepat: 0.9 };
     return { pitch: jepit((h ? Number(h.nada) : Number(p.nada)) + gn + dn, 0.5, 2), rate: jepit((h ? Number(h.cepat) : Number(p.cepat)) + gc + dc, 0.5, 2), volume: jepit(Number(sm.volume) + dv, 0, 1) };
   }
   /** seruan pembuka: emosi biasa memakai sapaan dari Pengaturan (bisa diubah pengguna), emosi lain memakai SUARA_EMOSI */
@@ -336,8 +341,9 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
     return { jawaban: t ? 'Aku belum paham itu. Coba: semangati aku, ganti baju batik, atau lempar bintang.' : 'Ketik sesuatu dulu, nanti kujawab.', emosi: 'bingung', aksi: null, baju: null };
   }
   // MASKOT: selesai
-  const POLA = [(o, r) => `Ada pasien baru, ${o}, mau ke ${r}.`, (o, r) => `${o} sudah datang. Tujuannya ${r}.`,
-    (o, r) => `Pasien ${r} masuk lagi: ${o}.`, (o, r) => `Giliran ${o}, di ${r}. Siap-siap ya.`];
+  /* v3.37.0: irama panduan pemanggilan C-CARE: kalimat pendek, titik dan koma jadi jeda napas, tanpa basa-basi */
+  const POLA = [(o, r) => `Pasien baru. ${o}, di ${r}.`, (o, r) => `${o}, menunggu di ${r}.`,
+    (o, r) => `${r}. Ada pasien baru, ${o}.`, (o, r) => `${o}. Sudah menunggu di ${r}.`];
   let pola = 0;
   /** kalimat panggilan bergiliran supaya tidak itu-itu saja; r = nama ruangan; o = setelan getSuara (jenis, gilir) */
   const kalimat = (p, r, o = {}) => POLA[o.gilir === false ? 0 : pola++ % POLA.length](sebutan(o.jenis === false ? Object.assign({}, p, { jp: '' }) : p), r);
