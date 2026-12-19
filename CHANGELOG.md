@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.38.0 - 2026-12-19
+- **Otak AI maskot langsung menyala tanpa klik Izinkan**: izin situs Gemini kini bawaan ekstensi, jadi semua PC yang sudah 3.34.0 ke atas langsung memakai kunci Gemini bersama dari server cetak setelah memperbarui. Tombol Izinkan di Pengaturan → Maskot tidak diperlukan lagi.
+
 ## v3.36.0 - 2026-12-17
 - **Kunjungan Sehat: Selesai bisa diklik lagi**: halaman ini tidak punya Tindak lanjut, sehingga kartu kanan kosong dan status tidak bisa dipilih (skrip berhenti di tengah, tombol isian wajib juga kosong). Kini kartu itu jadi **Status kunjungan** (Menunggu obat / Selesai) dan kartu resep yang kosong disembunyikan.
 - **Resep obat: 5 baris sejak awal**: baris kosong tidak lagi disembunyikan. Kurangi dengan ×, tambah dengan **Tambah obat**.
