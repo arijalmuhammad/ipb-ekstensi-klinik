@@ -4,7 +4,7 @@
 (() => {
   const tab = document.getElementById('tab-maskot');
   if (!tab || document.getElementById('kartuSuara')) return;
-  const { SUARA, SUARA_KEY, getSuara, GAYA, BAJU, NAMA_BAJU, KUNCI_AI, ASAL_AI, tokohUntuk, WATAK, NAMA_EMOSI, MEMORI_KEY, DAFTAR_MEMORI, butirMemori } = NOTIF_POLI, T = globalThis.CCP_TOKOH || {}, M = globalThis.CCP_MASKOT;
+  const { SUARA, SUARA_KEY, getSuara, GAYA, BAJU, NAMA_BAJU, KUNCI_AI, ASAL_AI, tokohUntuk, WATAK, NAMA_EMOSI, MEMORI_KEY, DAFTAR_MEMORI, butirMemori, ALAMI } = NOTIF_POLI, T = globalThis.CCP_TOKOH || {}, M = globalThis.CCP_MASKOT;
   const sk = (id) => `<label class="sk"><input type="checkbox" role="switch" id="${id}"></label>`;
   tab.querySelector(':scope > .kosong-tab')?.remove();
   tab.insertAdjacentHTML('beforeend', `
@@ -48,8 +48,10 @@
       <div class="kk mk"><div id="mkGambar" aria-hidden="true"></div><div><h2>Maskot</h2><p id="mkInfo"></p></div><label class="sk">Otak AI<input type="checkbox" role="switch" id="aiAktif"></label></div>
     </div>
     <div class="kartu" id="kartuSuara">
-      <div class="kk"><h2>Suara maskot</h2><p>Maskot menyebut pasien baru dengan suara seperti petugas panggil. Suara Microsoft dibacakan di komputer ini; suara Google online, jadi teksnya (termasuk nama pasien) dikirim ke Google.</p></div>
-      <div class="baris"><div class="t"><b>Suara</b><span>Otomatis = suara paling alami: Natural, lalu Google, lalu suara di komputer.</span></div><select id="smSuara" aria-label="Suara"></select></div>
+      <div class="kk"><h2>Suara maskot</h2><p>Maskot menyebut pasien baru dengan suara seperti petugas panggil. Suara Gadis dan Ardi online lewat Microsoft, suara Google lewat Google: teksnya (termasuk nama pasien) dikirim ke sana. Suara lain dibacakan di komputer ini.</p></div>
+      <div class="baris"><div class="t"><b>Suara</b><span>Otomatis = Gadis, sama dengan Aplikasi Klinik. Tidak tersedia: Google, lalu suara di komputer.</span></div><select id="smSuara" aria-label="Suara"></select></div>
+      <div class="baris" id="smAlami" hidden><div class="t"><b>Suara Gadis dan Ardi di Chrome</b><output id="smAlamiO" aria-live="polite">Memeriksa</output></div>
+        <button type="button" class="kedua" id="smAlamiUnduh" hidden>Unduh pemasang</button></div>
       <div class="baris"><div class="t"><b>Jenis suara</b><span>Pilih salah satu: suara hewan (lucu, dengan sapaan) atau suara panggilan biasa yang jernih.</span></div>
         <select id="smMode" aria-label="Jenis suara"><option value="hewan">Suara hewan</option><option value="panggilan">Suara panggilan</option></select></div>
       <div class="baris p"><div class="t"><b>Nada panggilan</b><output id="smNadaO"></output></div><input type="range" id="smNada" min="0.5" max="2" step="0.05" aria-label="Nada panggilan" style="width:280px"></div>
@@ -226,9 +228,16 @@
     chrome.runtime.sendMessage({ notif: 'tarikMemori' }).catch(() => {});   // memori bersama terbaru dari server; daftar ikut berganti lewat onChanged
     $('mmKosong').addEventListener('click', async () => { await chrome.storage.local.remove(MEMORI_KEY); pasangMemori(); });
     chrome.storage.onChanged.addListener((u, area) => { if (area === 'local' && u[MEMORI_KEY]) pasangMemori(); });
+    $('smAlamiUnduh').addEventListener('click', () => { const a = document.createElement('a'); a.href = chrome.runtime.getURL('notif/PASANG-SUARA.bat'); a.download = 'PASANG-SUARA.bat'; a.click();
+      $('smAlamiO').textContent = 'Terunduh. Klik 2× PASANG-SUARA.bat di folder Unduhan (bila Chrome bertanya, pilih Simpan), lalu buka lagi halaman ini.'; });
+    chrome.runtime.sendMessage({ notif: 'suaraAlami' }).then((r) => {
+      $('smAlami').hidden = !r || r.status === 'bawaan';
+      $('smAlamiUnduh').hidden = !r || r.status !== 'belum';
+      $('smAlamiO').textContent = r && r.status === 'terpasang' ? 'Terpasang dan siap.' : 'Belum aktif di komputer ini: jalankan pemasangnya sekali. Sudah pernah? Periksa internet. Sementara dipakai suara Google.';
+    }).catch(() => {});
     chrome.tts.getVoices((vs) => {
       const id = (vs || []).filter((v) => /^id/i.test(v.lang || '') && v.voiceName);
-      const opsi = [new Option('Otomatis', '')]
+      const opsi = [new Option('Otomatis (Gadis)', ''), new Option('Gadis · perempuan, alami', ALAMI[0]), new Option('Ardi · laki-laki, alami', ALAMI[1])]
         .concat(id.map((v) => new Option(v.voiceName + (v.remote ? ' · online' : ' · di komputer'), v.voiceName)));
       $('smSuara').replaceChildren(...opsi);
       $('smSuara').value = sm.voiceName || '';
