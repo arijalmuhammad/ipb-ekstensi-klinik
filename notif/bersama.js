@@ -78,6 +78,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   }
   /* v3.23.0: Pengaturan → Bunyi → Suara maskot (semua profesi), tersimpan di storage.local suaraMaskot */
   const SUARA_KEY = 'suaraMaskot';
+  const ALAMI = ['Gadis', 'Ardi'];   // v3.40.0: suara alami Microsoft; yang pertama = bawaan (Otomatis)
   const GAYA = { biasa: [0, 0], kartun: [0.35, 0.1], super: [0.6, 0.2] };   // tambahan [nada, kecepatan] untuk semua hewan
   async function getSuara() {
     let o = (await chrome.storage.local.get(SUARA_KEY))[SUARA_KEY] || {};
@@ -349,7 +350,7 @@ globalThis.NOTIF_POLI = globalThis.NOTIF_POLI || (() => {
   const kalimat = (p, r, o = {}) => POLA[o.gilir === false ? 0 : pola++ % POLA.length](sebutan(o.jenis === false ? Object.assign({}, p, { jp: '' }) : p), r);
   function matchRoom(text) { const t = String(text || '').toLowerCase(); return ROOMS.find(r => r.re.test(t)) || null; }
 
-  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul, SUARA_KEY, getSuara, GAYA,
+  return { ROOMS, SOUNDS, DEFAULT_CFG, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, SUARA, sebutan, kalimat, judul, ALAMI, SUARA_KEY, getSuara, GAYA,
     EMOSI, BAJU, OBJEK, AKSI, NAMA_BAJU, NAMA_EMOSI, NAMA_OBJEK, NAMA_TOKOH, AI_BAWAAN, KUNCI_AI, ASAL_AI, SUARA_EMOSI, DELTA_EMOSI, prosodi, seruan, pecahKlausa,
     catatNama, namaDikenal, sanitasiPII, kembalikanNama, uraiAI, promptSistem, otakLokal, WATAK, MEMORI_KEY, MEMORI_KOSONG, DAFTAR_MEMORI, uraiAIPlusMemori, gabungMemori, butirMemori, belajarLokal, barisMemori, memoriDariBaris };
 })();

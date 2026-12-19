@@ -5,7 +5,7 @@
  * v3.25.0 (blok MASKOT): suara beremosi, gerak mulut, sela (ccpSela), dan AI maskot 3 jenjang. Teks ke AI luar selalu lewat sanitasiPII.
  * Dokumen offscreen dipakai bersama modul Farmasi/Dokter (farmasi/offscreen.html, satu dokumen per ekstensi). */
 (() => {
-const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, kalimat, getSuara } = NOTIF_POLI;
+const { ROOMS, CFG_KEY, normCfg, getCfg, updateCfg, cleanId, matchRoom, aktifUntuk, KUNCI_AKTIF, statusUntuk, RUANG_PERAN, tokohUntuk, kalimat, getSuara, ALAMI } = NOTIF_POLI;
 const BASE = 'https://c-care.ipb.ac.id';
 let chain = Promise.resolve();        // antrean kerja data (polling, reset catatan)
 let speechChain = Promise.resolve();  // antrean suara
@@ -142,11 +142,14 @@ const titleCase = s => String(s || '').toLowerCase().replace(/(^|[\s.'-])(\p{L})
 const mutuSuara = (v) => { const n = String(v.voiceName || '').toLowerCase();
   return (/natural|neural/.test(n) ? 40 : 0) + (n.includes('google') ? 35 : 0) + (/premium|enhanced|ditingkatkan/.test(n) ? 30 : 0) + (n.includes('damayanti') ? 20 : 0)
     - (n.includes('multilingual') ? 20 : 0) - (/compact|eloquence|espeak/.test(n) ? 15 : 0) + (/^id[-_]id$/i.test(v.lang || '') ? 5 : 0); };
-async function pickVoice(cfg) {
-  if (cfg.voiceName) return cfg.voiceName;
-  const vs = await new Promise(r => chrome.tts.getVoices(r));
+/** v3.40.0: Otomatis = Gadis (sama dengan Aplikasi Klinik). Browser punya suaranya (Edge) → dipakai langsung; tidak punya (Chrome) → agen, dengan suara
+ *  terbaik di browser sebagai cadangan. Suara lain yang dipilih sendiri di Pengaturan tetap dipakai. → { voiceName, agen } */
+async function pickVoice(pilih) {
+  if (pilih && !ALAMI.includes(pilih)) return { voiceName: pilih };
+  const nama = pilih || ALAMI[0], vs = await new Promise(r => chrome.tts.getVoices(r));
   const idv = vs.filter(v => /^(id|in)([-_]|$)/i.test(v.lang || '')).sort((a, b) => mutuSuara(b) - mutuSuara(a));
-  return idv[0] ? idv[0].voiceName : undefined;
+  const ada = idv.find(v => /natural/i.test(v.voiceName || '') && v.voiceName.includes(nama));
+  return ada ? { voiceName: ada.voiceName } : { voiceName: idv[0] ? idv[0].voiceName : undefined, agen: nama };
 }
 
 // MASKOT: mulai · suara beremosi, gerak mulut, sela, AI 3 jenjang
@@ -163,11 +166,15 @@ function siar(pesan) {
 function hentikan() {
   ttsRunId++;
   chrome.tts.stop();
+  globalThis.ccpAlami?.batal();
   off({ op: 'henti' }).catch(() => {});
   siar({ maskot: 'mulut', fase: 'selesai' });
 }
 /** satu potong ucapan; selesai saat suara habis, gagal, dihentikan, atau batas waktu (sebanding panjang teks) */
-function ucapkan(teks, opt) {
+async function ucapkan(teks, opt, agen) {
+  const run = ttsRunId;
+  if (agen && globalThis.ccpAlami && await ccpAlami.ucap(teks, Object.assign({ suara: agen }, opt), (ev) => siar({ maskot: 'mulut', fase: ev === 'start' ? 'mulai' : 'kata' }))) return;
+  if (run !== ttsRunId) return;
   return new Promise((res) => {
     const timer = setTimeout(res, Math.min(30000, 4000 + teks.length * 120));
     chrome.tts.speak(teks, Object.assign({}, opt, { enqueue: false, onEvent: (e) => {
@@ -183,7 +190,7 @@ async function speak(text, cfg, tokoh, emosi) {
   const run = ttsRunId;
   const sm = await getSuara(), hewan = sm.mode !== 'panggilan' && !!sm.hewan[tokoh];   // mode Suara panggilan: tanpa sapaan/efek/nada hewan
   if (!EMOSI.includes(emosi)) emosi = undefined;
-  const voiceName = sm.voiceName || await pickVoice(cfg);
+  const { voiceName, agen } = await pickVoice(sm.voiceName || cfg.voiceName);
   if (hewan && sm.efek) await off({ op: 'efek', tokoh, emosi: emosi || 'sapa', volume: sm.volume }).catch(() => {});
   if (run !== ttsRunId) return;
   const opt = Object.assign({ lang: 'id-ID' }, prosodi(sm, tokoh, emosi));
@@ -198,7 +205,7 @@ async function speak(text, cfg, tokoh, emosi) {
       await sleep(sela[0]);
     }
     if (run !== ttsRunId) return;
-    await ucapkan(potong[i], opt);
+    await ucapkan(potong[i], opt, agen);
   }
   if (run === ttsRunId) siar({ maskot: 'mulut', fase: 'selesai' });
 }
@@ -362,12 +369,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
       case 'tarikMemori': await tarikMemori(true); return { ok: true };
       case 'foley': { const sm = await getSuara(); if (sm.efek && ['lempar', 'ganti_baju'].includes(msg.jenis)) off({ op: 'foley', jenis: msg.jenis, volume: sm.volume }).catch(() => {}); return { ok: true }; }
       case 'henti': hentikan(); return { ok: true };
+      case 'suaraAlami': { const { agen } = await pickVoice(''); return { status: !agen ? 'bawaan' : await ccpAlami.mulai() ? 'terpasang' : 'belum' }; }   // Pengaturan → Suara maskot
       // MASKOT: selesai
     }
     return {};
   })().then(send).catch(e => send({ error: String(e) }));
   return true;
 });
+
+/* v3.40.0: Edge disiapkan sejak awal supaya kabar pasien pertama tidak menunggu pemanasan (4–10 detik) */
+(async () => { const sm = await getSuara(); if (globalThis.ccpAlami && sm.sebut && await aktif() && (await pickVoice(sm.voiceName || (await getCfg()).voiceName)).agen) ccpAlami.mulai(); })().catch(() => {});
 
 /* ---------- Pengaturan berubah: reset catatan agar tidak bunyi massal ---------- */
 chrome.storage.onChanged.addListener((ch, area) => {

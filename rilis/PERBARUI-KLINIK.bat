@@ -121,5 +121,8 @@ try {
   Tulis ''
   if ($mLama) { Tulis ('BERHASIL: v' + $mLama.version + ' -> v' + $info.versi) Green }
   else { Tulis ('BERHASIL: v' + $info.versi + ' disalin ke ' + $tujuan) Green; Tulis 'Pasang pertama kali: chrome://extensions -> Developer mode -> Load unpacked -> pilih folder itu.' }
+  # v3.40.0: suara Gadis / Ardi untuk Chrome (agen kecil, tanpa izin administrator); gagal = pembaruan tetap berhasil
+  $suara = Join-Path $tujuan 'notif\PASANG-SUARA.bat'
+  if (Test-Path -LiteralPath $suara) { $env:CJ_DIAM = '1'; try { & $suara } catch { Tulis ('Suara Gadis belum terpasang: ' + $_.Exception.Message) Yellow } }
   Tulis 'Chrome memakai versi baru setelah ekstensi dimuat ulang (chrome://extensions -> ikon muat ulang) atau Chrome ditutup-buka.'
 } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }

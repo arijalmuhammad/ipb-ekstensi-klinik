@@ -25,7 +25,15 @@ globalThis.fetch = async (url, o) => { if (String(url).startsWith('https://c-car
   permintaan.push({ url: String(url), o }); if (statusAPI !== 200) return { ok: false, status: statusAPI, json: async () => ({}) };
   return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: jawabAPI }] } }] }) }; };
 require('../notif/bersama.js');
+require('../notif/suara-alami.js');
 require('../notif/latar.js');
+/* agen suara tiruan: 'tidak-ada' (belum dipasang) | 'jalan' */
+let agen = 'tidak-ada', sambung = 0; const kirimAgen = [];
+const port = () => { const m = [], d = port.putus = [], jenis = agen; sambung++; let putus = false; const ke = (o) => !putus && m.forEach((f) => f(o));
+  setTimeout(() => (jenis === 'tidak-ada' ? d.forEach((f) => f()) : ke({ siap: true })), 1);
+  return { onMessage: { addListener: (f) => m.push(f) }, onDisconnect: { addListener: (f) => d.push(f) }, disconnect: () => { putus = true; },
+    postMessage: (o) => { kirimAgen.push(o); if (jenis === 'jalan' && o.teks) setTimeout(() => { ke({ id: o.id, ev: 'start' }); ke({ id: o.id, ev: 'end' }); }, lamaTts); } }; };
+chrome.runtime.connectNative = port;
 const kirim = (m) => new Promise((res) => pendengar(m, {}, res));
 const bersih = () => { terucap.length = terputus.length = pesanOff.length = siaran.length = permintaan.length = catatan.length = 0; };
 let lulus = 0;
@@ -46,6 +54,23 @@ const uji = async (nama, fn) => { bersih(); try { await fn(); lulus++; } catch (
     assert.ok(/^[^!]*Ibu Siti Aminah, mahasiswa[,.] [^!]*Poli Umum\.?$/.test(terucap[0].teks), terucap[0].teks);
     assert.strictEqual(terucap[0].pitch, 1); assert.strictEqual(terucap[0].rate, 0.9); assert.strictEqual(pesanOff.filter((m) => m.op === 'efek').length, 0);
     assert.strictEqual(NOTIF_POLI.sebutan({ nama: 'dr. AGUS SALIM, Sp.PD', jk: 'Laki-laki' }), 'Bapak Agus Salim');
+  });
+  await uji('3.40.0 suara Gadis: agen terpasang dipakai, Ardi bisa dipilih, agen macet = suara Google lalu agen diganti', async () => {
+    agen = 'jalan'; kirimAgen.length = 0;
+    assert.strictEqual((await kirim({ notif: 'suaraAlami' })).status, 'terpasang');
+    await kirim({ notif: 'testVoice', tokoh: 'bidan' });
+    assert.strictEqual(terucap.length, 0); assert.strictEqual(kirimAgen[0].suara, 'Gadis'); assert.strictEqual(kirimAgen[0].rate, 0.9); assert.ok(/Siti Aminah/.test(kirimAgen[0].teks));
+    simpanan.suaraMaskot = { manusia: true, mode: 'panggilan', voiceName: 'Ardi' }; await kirim({ notif: 'testVoice', tokoh: '' }); assert.strictEqual(kirimAgen[1].suara, 'Ardi');
+    simpanan.suaraMaskot.voiceName = 'Microsoft Andika'; await kirim({ notif: 'testVoice', tokoh: '' });
+    assert.strictEqual(kirimAgen.length, 2); assert.strictEqual(terucap[0].suara, 'Microsoft Andika'); delete simpanan.suaraMaskot;
+    const asli = setTimeout; globalThis.setTimeout = (f, ms, ...a) => asli(f, ms === 5000 ? 50 : ms, ...a);
+    agen = 'jalan'; const lama = lamaTts; lamaTts = 400; const n = sambung; await kirim({ notif: 'testVoice', tokoh: '' }); lamaTts = lama; globalThis.setTimeout = asli;
+    assert.strictEqual(terucap[1].suara, 'Google Bahasa Indonesia'); assert.strictEqual(sambung, n + 1);
+    await kirim({ notif: 'testVoice', tokoh: '' }); assert.strictEqual(terucap.length, 2);
+    const p = kirim({ notif: 'testVoice', tokoh: '' }); await tidur(5); await kirim({ notif: 'henti' }); await p; assert.ok(kirimAgen.some((o) => o.batal)); assert.strictEqual(terucap.length, 2);   // dihentikan: tidak diulang suara cadangan
+    const ada = chrome.tts.getVoices; chrome.tts.getVoices = (cb) => cb([{ voiceName: 'Microsoft Ardi Online (Natural) - Indonesian (Indonesia)', lang: 'id-ID' }, { voiceName: 'Microsoft Gadis Online (Natural) - Indonesian (Indonesia)', lang: 'id-ID' }]);
+    await kirim({ notif: 'testVoice', tokoh: '' }); assert.ok(/Gadis/.test(terucap[2].suara)); assert.strictEqual((await kirim({ notif: 'suaraAlami' })).status, 'bawaan'); chrome.tts.getVoices = ada;   // Edge: langsung, tanpa agen
+    agen = 'tidak-ada'; port.putus.forEach((f) => f());
   });
   await uji('emosi menangis: seruan sendiri, kalimat dipotong, isak di sela, nada dan kecepatan turun', async () => {
     simpanan.suaraMaskot = { manusia: true };

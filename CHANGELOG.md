@@ -1,5 +1,9 @@
 # Catatan perubahan CCare Klinik
 
+## v3.40.0 - 2026-12-19
+- **Suara Gadis, sama dengan Aplikasi Klinik**: panggilan pasien dan maskot dibacakan suara alami Gadis. Suara laki-laki: Pengaturan → Maskot → Suara maskot → Ardi. Suara lain yang sudah dipilih sendiri tetap dipakai.
+- **Di Edge langsung jalan.** Di Chrome jalankan PASANG-SUARA.bat sekali per komputer (tombol **Unduh pemasang** di Suara maskot; PERBARUI-KLINIK.bat memasangnya sekalian). Sebelum dipasang, atau tanpa Edge, dipakai suara Google seperti sebelumnya.
+
 ## v3.39.0 - 2026-12-19
 - **Suara pasien datang dan maskot seperti manusia** (mengikuti panduan pemanggilan C-CARE): nada asli suara (tanpa nada hewan), laju 0,9, dan emosi maskot hanya menggeser nada sedikit. Semua PC pindah sekali ke **Suara panggilan**; suara hewan tetap bisa dipilih lagi di Pengaturan → Bunyi → Suara maskot.
 - **Suara otomatis = yang paling alami**: Natural/Neural, lalu Google, lalu suara di komputer; suara lama yang terdengar mengeja diturunkan. Suara yang dipilih sendiri di Pengaturan tetap dipakai.

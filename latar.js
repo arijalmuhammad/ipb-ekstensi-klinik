@@ -2,7 +2,7 @@
  * Modul Perawat & Farmasi tetap memakai kode aslinya; skrip halaman didaftarkan sesuai PERAN yang dipilih pegawai,
  * jadi modul peran lain tidak berjalan sama sekali. Modul TTD (kirim tanda tangan ke tablet) aktif untuk semua peran.
  */
-importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js', 'farmasi/latar.js', 'ttd/latar.js', 'cetak/latar.js', 'dokter/latar.js', 'dokter/scan-latar.js', 'notif/bersama.js', 'notif/latar.js', 'sbar/latar.js', 'lab/latar.js');   // scan-core dulu: tulisLog & setelan akun milik perawat/inti.js yang dipakai
+importScripts('dokter/scan-core.js', 'perawat/inti.js', 'perawat/background.js', 'farmasi/latar.js', 'ttd/latar.js', 'cetak/latar.js', 'dokter/latar.js', 'dokter/scan-latar.js', 'notif/bersama.js', 'notif/suara-alami.js', 'notif/latar.js', 'sbar/latar.js', 'lab/latar.js');   // scan-core dulu: tulisLog & setelan akun milik perawat/inti.js yang dipakai
 
 (() => {
   const CC = 'https://c-care.ipb.ac.id', PC = 'https://pcarejkn.bpjs-kesehatan.go.id';
