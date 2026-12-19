@@ -1,9 +1,12 @@
 # Catatan perubahan CCare Klinik
 
-## v3.37.0 - 2026-12-18
+## v3.39.0 - 2026-12-19
 - **Suara pasien datang dan maskot seperti manusia** (mengikuti panduan pemanggilan C-CARE): nada asli suara (tanpa nada hewan), laju 0,9, dan emosi maskot hanya menggeser nada sedikit. Semua PC pindah sekali ke **Suara panggilan**; suara hewan tetap bisa dipilih lagi di Pengaturan → Bunyi → Suara maskot.
 - **Suara otomatis = yang paling alami**: Natural/Neural, lalu Google, lalu suara di komputer; suara lama yang terdengar mengeja diturunkan. Suara yang dipilih sendiri di Pengaturan tetap dipakai.
 - **Kalimat pendek berirama petugas panggil**, mis. "Pasien baru. Ibu Siti Aminah, mahasiswa, di Poli Umum." Sapaan dan gelar di nama (Tn., dr., Sp.PD) tidak dibaca.
+
+## v3.38.0 - 2026-12-19
+- **Otak AI maskot langsung menyala tanpa klik Izinkan**: izin situs Gemini kini bawaan ekstensi, jadi semua PC yang sudah 3.34.0 ke atas langsung memakai kunci Gemini bersama dari server cetak setelah memperbarui. Tombol Izinkan di Pengaturan → Maskot tidak diperlukan lagi.
 
 ## v3.36.0 - 2026-12-17
 - **Kunjungan Sehat: Selesai bisa diklik lagi**: halaman ini tidak punya Tindak lanjut, sehingga kartu kanan kosong dan status tidak bisa dipilih (skrip berhenti di tengah, tombol isian wajib juga kosong). Kini kartu itu jadi **Status kunjungan** (Menunggu obat / Selesai) dan kartu resep yang kosong disembunyikan.
