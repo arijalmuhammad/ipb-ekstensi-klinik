@@ -1,5 +1,8 @@
 # Catatan perubahan CCare Klinik
 
+## v3.39.1 - 2026-12-19
+- **Suara panggil Gadis didahulukan**: di Edge, suara otomatis kini Microsoft Gadis (alami), lalu Ardi atau suara Natural lain, lalu Google, lalu suara Windows, seperti aplikasi Unit Kesehatan 1.41.138. Suara yang dipilih sendiri di Pengaturan tetap dipakai.
+
 ## v3.39.0 - 2026-12-19
 - **Suara pasien datang dan maskot seperti manusia** (mengikuti panduan pemanggilan C-CARE): nada asli suara (tanpa nada hewan), laju 0,9, dan emosi maskot hanya menggeser nada sedikit. Semua PC pindah sekali ke **Suara panggilan**; suara hewan tetap bisa dipilih lagi di Pengaturan → Bunyi → Suara maskot.
 - **Suara otomatis = yang paling alami**: Natural/Neural, lalu Google, lalu suara di komputer; suara lama yang terdengar mengeja diturunkan. Suara yang dipilih sendiri di Pengaturan tetap dipakai.

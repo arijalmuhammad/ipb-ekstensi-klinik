@@ -138,9 +138,10 @@ function triggerPoll() {
 const titleCase = s => String(s || '').toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).trim();
 
 /** v3.37.0: urutan mutu suara sama dengan panduan pemanggilan C-CARE (pilih-suara.ts): suara alami (Natural/Neural) lalu Google,
- *  lalu suara mutu tinggi; suara lama yang terdengar mengeja diturunkan. Hanya suara bahasa Indonesia. */
+ *  lalu suara mutu tinggi; suara lama yang terdengar mengeja diturunkan. Hanya suara bahasa Indonesia.
+ *  v3.39.1: Gadis (Microsoft, Edge) didahulukan dari suara alami lain, seperti pilihSuara di Unit Kesehatan 1.41.138. */
 const mutuSuara = (v) => { const n = String(v.voiceName || '').toLowerCase();
-  return (/natural|neural/.test(n) ? 40 : 0) + (n.includes('google') ? 35 : 0) + (/premium|enhanced|ditingkatkan/.test(n) ? 30 : 0) + (n.includes('damayanti') ? 20 : 0)
+  return (n.includes('gadis') ? 10 : 0) + (/natural|neural/.test(n) ? 40 : 0) + (n.includes('google') ? 35 : 0) + (/premium|enhanced|ditingkatkan/.test(n) ? 30 : 0) + (n.includes('damayanti') ? 20 : 0)
     - (n.includes('multilingual') ? 20 : 0) - (/compact|eloquence|espeak/.test(n) ? 15 : 0) + (/^id[-_]id$/i.test(v.lang || '') ? 5 : 0); };
 async function pickVoice(cfg) {
   if (cfg.voiceName) return cfg.voiceName;
